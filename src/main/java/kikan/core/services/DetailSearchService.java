@@ -78,7 +78,8 @@ public final class DetailSearchService {
                 FROM dbo.t_journal_line l
                 JOIN dbo.t_journal j ON j.JournalId = l.JournalId
                 WHERE (@JnlFilter = 0
-                       OR (j.JournalType <> @Carry AND (@IncludeTransfer = 1 OR j.JournalType <> @Transfer)))""");
+                       OR (j.JournalType <> @Carry AND (@IncludeTransfer = 1 OR j.JournalType <> @Transfer)))
+                  AND (@Fy IS NULL OR (j.FiscalYear = @Fy AND j.PeriodNo BETWEEN @FromP AND @ToP))""");
 
         Parts.put(Codes.SrcExpense, """
 
@@ -158,8 +159,8 @@ public final class DetailSearchService {
 
     private static final String Filter = """
 
-            WHERE (@From IS NULL OR x.SlipDate >= @From)
-              AND (@To   IS NULL OR x.SlipDate <= @To)
+            WHERE (@From IS NULL OR x.SlipDate >= @From OR (@Fy IS NOT NULL AND x.SourceType = N'JOURNAL'))
+              AND (@To   IS NULL OR x.SlipDate <= @To   OR (@Fy IS NOT NULL AND x.SourceType = N'JOURNAL'))
               AND (@Account IS NULL OR x.AccountCode = @Account)
               AND (@AccountFrom IS NULL OR x.AccountCode >= @AccountFrom)
               AND (@AccountTo   IS NULL OR x.AccountCode <= @AccountTo)
@@ -189,6 +190,13 @@ public final class DetailSearchService {
             p("@Carry", Codes.JnlCarry),
             p("@Transfer", Codes.JnlTransfer),
             p("@IncludeTransfer", types != null && types.includeTransfer() ? 1 : 0),
+            /* 会計期間で探すときは、仕訳を日付でなく期間番号 (FiscalYear / PeriodNo) で絞る。試算表と同じ決め方。
+               不具合を修正: 第 13 期間 (決算整理) の仕訳は日付が期中のこともあり (期末日と同じ日付のことも)、
+               日付の範囲で探すと「第 1〜12 期間」に第 13 期間の決算振替まで入り、「第 13 期間」だけでは拾えず、
+               試算表 (期間番号で集計) と合わなかった。仕訳以外の伝票は、これまでどおり日付の範囲で探す。 */
+            p("@Fy", f.fiscalYear),
+            p("@FromP", f.fiscalYear == null ? null : periodFrom(f)),
+            p("@ToP", f.fiscalYear == null ? null : periodTo(f)),
             p("@From", f.from),
             p("@To", f.to),
             p("@Account", f.accountCode),
@@ -202,6 +210,16 @@ public final class DetailSearchService {
             p("@Status", f.status),
             p("@Kw", f.keyword == null || f.keyword.isBlank() ? null : "%" + f.keyword + "%"),
         };
+    }
+
+    /** 会計期間の始まり (指定が無ければ第 1 期間)。resolvePeriod と同じ決め方。 */
+    private static int periodFrom(DetailFilter f) {
+        return f.fromPeriod != null ? f.fromPeriod : 1;
+    }
+
+    /** 会計期間の終わり (指定が無ければ始まりと同じ、それも無ければ第 12 期間)。resolvePeriod と同じ決め方。 */
+    private static int periodTo(DetailFilter f) {
+        return f.toPeriod != null ? f.toPeriod : f.fromPeriod != null ? f.fromPeriod : 12;
     }
 
     /** 探す種類を決める。指定がなければ全部。 */

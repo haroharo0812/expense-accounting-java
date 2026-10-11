@@ -449,4 +449,58 @@ class G9aUiTest {
         }, "G9a_明細検索_内訳で絞る");
         assertEquals(List.of(), errors);
     }
+
+    /*================================================================
+     * 試算表からのドリルダウン : 第 13 期間 (決算整理) を期間番号で分ける
+     *==============================================================*/
+
+    @SuppressWarnings("unchecked")
+    private static <T> T field(Object owner, String name) {
+        try {
+            var f = owner.getClass().getDeclaredField(name);
+            f.setAccessible(true);
+            return (T) f.get(owner);
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    @Test
+    void 試算表の第1から12期間で決算振替を含むとき_ドリルダウンが試算表と一致する() {
+        for (var toNo : new int[] {12, 13}) {
+            var errors = openView(() -> new TrialBalanceView(s), v -> {
+                kikan.app.win.ComboBox year = field(v, "year");
+                for (int i = 0; i < year.getItemCount(); i++)
+                    if (year.getItemAt(i) instanceof kikan.core.models.FiscalYear fy && fy.year == 2026) year.setSelectedIndex(i);
+                kikan.app.win.ComboBox from = field(v, "fromPeriod");
+                kikan.app.win.ComboBox to = field(v, "toPeriod");
+                from.setSelectedIndex(0);
+                for (int i = 0; i < to.getItemCount(); i++)
+                    if (to.getItemAt(i) instanceof kikan.core.models.FiscalPeriod fp && fp.periodNo == toNo) to.setSelectedIndex(i);
+                javax.swing.JCheckBox include = field(v, "includeTransfer");
+                include.setSelected(true);
+                v.reloadData();
+
+                for (var account : List.of("6120", "1310", "1330")) {
+                    var row = -1;
+                    for (var r : v.grid().rows) if (account.equals(r.tag)) row = r.index();
+                    /* 動きの無い科目は試算表に出ない (6120 は必ずある) */
+                    if (row < 0 && !account.equals("6120")) continue;
+                    assertTrue(row >= 0, account + " が試算表に無い");
+                    v.grid().selectRow(row);
+                    var drill = v.createDrillDown();
+                    assertNotNull(drill);
+                    assertTrue(drill.footText().contains("集計と一致"), toNo + " " + account + " : " + drill.footText());
+                    if (account.equals("6120")) {
+                        drill.showModeless(null);
+                        drill.setLocation(-3000, 0);
+                        drill.validate();
+                        UiHarness.shoot(drill.getContentPane(), "G9a_試算表ドリルダウン_1から" + toNo + "期間_決算振替を含む");
+                    }
+                    drill.dispose();
+                }
+            }, "G9a_試算表_1から" + toNo + "期間_決算振替を含む");
+            assertEquals(List.of(), errors);
+        }
+    }
 }

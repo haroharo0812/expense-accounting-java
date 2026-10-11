@@ -201,4 +201,33 @@ class DetailSearchServiceTest {
         all.sources = new ArrayList<>(List.of(Codes.SrcJournal));
         assertTrue(search.search(all).rows.stream().anyMatch(r -> r.description != null && r.description.contains("次期繰越のテスト")));
     }
+
+    @Test
+    void 第1から12期間のドリルダウンは_第13期間の決算振替を拾わず試算表と一致する() {
+        var db = TestDb.database();
+        var report = new ReportService(db, new MasterService(db, new AuditService(db)));
+
+        for (var account : List.of("6120", "1330")) {
+            /* 損益振替は第 13 期間 (第 12 期間と同じ期末日) にある。1〜12 と 1〜13 で試算表が違うこと */
+            var tb12 = tbNet(report.getTrialBalance(2026, 1, 12, null, true), account);
+            var tb13 = tbNet(report.getTrialBalance(2026, 1, 13, null, true), account);
+            assertNotEquals(0, tb12.compareTo(tb13), account + " : 第 13 期間に損益振替が無く、確かめられない");
+
+            var f12 = drillFilter(account);
+            f12.toPeriod = 12;
+            var d12 = search.drillDown(f12, true);
+            assertEquals(0, tb12.compareTo(d12.totalAmount), account + " : 1〜12 試算表 " + tb12 + " / 明細 " + d12.totalAmount);
+            assertTrue(d12.rows.stream().allMatch(r -> !r.slipDate.isAfter(LocalDate.of(2027, 3, 31))));
+
+            var d13 = search.drillDown(drillFilter(account), true);
+            assertEquals(0, tb13.compareTo(d13.totalAmount), account + " : 1〜13 試算表 " + tb13 + " / 明細 " + d13.totalAmount);
+
+            /* 第 13 期間だけ */
+            var only13 = drillFilter(account);
+            only13.fromPeriod = 13;
+            only13.toPeriod = 13;
+            assertEquals(0, tbNet(report.getTrialBalance(2026, 13, 13, null, true), account)
+                    .compareTo(search.drillDown(only13, true).totalAmount), account + " : 第 13 期間だけ");
+        }
+    }
 }
