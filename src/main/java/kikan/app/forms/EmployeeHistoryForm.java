@@ -44,7 +44,8 @@ public final class EmployeeHistoryForm extends FormBase {
         this.employee = employee;
 
         setText("人事異動の登録 - " + employee.displayName());
-        size(640, 380);
+        // C# 版は 640×380 で「説明」の行が窓の外に出ていた。収まる高さにする
+        size(640, 430);
         sizable(false);
         backColor(Ui.Surface);
         font(Ui.FontBase);

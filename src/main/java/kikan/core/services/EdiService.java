@@ -476,9 +476,13 @@ public final class EdiService {
                 p("@Status", EdiCodes.StatusRunning), p("@U", runBy != null ? runBy.userId : null)));
 
         var actor = runBy != null ? runBy : master.getUser(def.runAsUserId);
-        if (actor == null) throw new BusinessException("実行する利用者が見つかりません。");
 
         try {
+            /* C# 版の不具合を修正: C# はジョブログを「実行中」で入れたあと、ここで例外を投げて抜けていた。
+               ジョブが実行中のまま残り、連携も 30 分間「実行中」扱いで止まり、予定分のまとめ実行も中断する。
+               失敗として記録し、通知まで行う。 */
+            if (actor == null) throw new BusinessException("実行する利用者が見つかりません。");
+
             var reason = def.unsupported();
             if (reason != null)
                 throw new BusinessException(reason);

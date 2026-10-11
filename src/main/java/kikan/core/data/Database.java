@@ -105,6 +105,12 @@ public final class Database {
         try {
             var con = pool().getConnection();
             con.setAutoCommit(true);
+            // C# の SqlClient はプールへ返すときに接続の状態を戻す (sp_reset_connection)。
+            // JDBC のプールは戻さないので、前の利用者が SET NOCOUNT ON などを残していても
+            // 影響しないよう、取り出すたびに既定へ戻す (残っていると DELETE の件数が 0 になる)。
+            try (var st = con.createStatement()) {
+                st.execute("SET NOCOUNT OFF; SET XACT_ABORT OFF;");
+            }
             return new DbTx(con, false);
         } catch (SQLException ex) {
             throw new DbException(ex);

@@ -481,6 +481,55 @@ class G3UiTest {
         assertEquals(Codes.RcpConfirmed, s.receipt.get(id).status);
     }
 
+    /** 最小の窓 (メイン画面 1180×720 のときの中の画面) でも開ける。重なり・はみ出しは撮影した画面で確かめる。 */
+    @Test
+    void 一覧画面を最小の窓で開ける() {
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(s, () -> new QuotationListView(s), "G3_最小_見積一覧", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new PurchaseOrderListView(s), "G3_最小_発注一覧", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new InvoiceListView(s), "G3_最小_請求一覧", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ReceiptListView(s), "G3_最小_入金一覧", w, h));
+    }
+
+    /** 折り返した部品が重ならない (検索条件・ボタン列の部品どうしの矩形が交わらない)。 */
+    @Test
+    void 最小の窓で部品が重ならない() {
+        for (var make : List.<java.util.function.Supplier<ViewBase>>of(
+                () -> new QuotationListView(s), () -> new PurchaseOrderListView(s),
+                () -> new InvoiceListView(s), () -> new ReceiptListView(s))) {
+            var problems = UiHarness.onEdt(() -> {
+                var view = make.get();
+                var frame = new javax.swing.JFrame();
+                frame.setUndecorated(true);
+                frame.getContentPane().add(view);
+                frame.setSize(UiHarness.MIN_VIEW_WIDTH, UiHarness.MIN_VIEW_HEIGHT);
+                frame.setLocation(-3000, 0);
+                frame.setVisible(true);
+                frame.validate();
+                view.reloadData();
+                frame.validate();
+                frame.validate();
+                var list = new java.util.ArrayList<String>();
+                for (var c : view.getComponents()) {
+                    if (!(c instanceof G3WrapPanel p)) continue;
+                    var kids = p.getComponents();
+                    for (var k : kids) {
+                        var r = k.getBounds();
+                        if (r.x < 0 || r.x + r.width > p.getWidth() || r.y + r.height > p.getHeight())
+                            list.add(view.getClass().getSimpleName() + ": はみ出し " + r + " / " + p.getSize());
+                    }
+                    for (int i = 0; i < kids.length; i++)
+                        for (int j = i + 1; j < kids.length; j++)
+                            if (kids[i].getBounds().intersects(kids[j].getBounds()))
+                                list.add(view.getClass().getSimpleName() + ": 重なり " + kids[i].getBounds() + " " + kids[j].getBounds());
+                }
+                frame.dispose();
+                return list;
+            });
+            assertEquals(List.of(), problems);
+        }
+    }
+
     /** 入力画面はすべて FormBase (ダイアログ) である。 */
     @Test
     void ダイアログはすべてFormBaseである() {

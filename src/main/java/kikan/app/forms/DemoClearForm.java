@@ -45,7 +45,7 @@ public final class DemoClearForm extends FormBase {
         sizable(false);
 
         audit.setFont(Ui.FontBase);
-        audit.setBackground(Ui.Surface);   // C# の CheckBox は親の背景色で塗る (下の文の上に重なる)
+        audit.setOpaque(false);
 
         var grid = Ui.grid();
         Win.dock(grid, Dock.FILL);
@@ -83,7 +83,8 @@ public final class DemoClearForm extends FormBase {
         flow.addAll(input, ok, cancel);
 
         bottom.add(flow);
-        Win.add(bottom, audit, 0, 0);
+        /* C# 版の不具合を修正: C# 版は位置を指定しておらず (0,0) で上の文に重なっていた。文の下に置く */
+        Win.add(bottom, audit, 0, 58);
         bottom.add(message);
 
         add(card);

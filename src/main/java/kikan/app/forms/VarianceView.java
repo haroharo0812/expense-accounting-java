@@ -47,6 +47,31 @@ public final class VarianceView extends ViewBase {
 
     private List<VarianceRow> rows = new ArrayList<>();
 
+    private WPanel filterPanel;
+    private List<List<RowWrap.Item>> filterGroups;
+    private WPanel bottomRow;
+    private FlowPanel buttonFlow;
+    private WPanel rightInfo;
+    private WPanel chartCard;
+
+    /**
+     * 狭い画面への対応 (C# は 1440 幅前提の固定配置で、狭いと右端が切れて重なっていた)。
+     * 条件の行はまとまりごとに折り返し、合計の説明はボタンの下の段へ回し、
+     * グラフは表と高さを分け合う (最大は C# と同じ 300)。
+     */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var width = getWidth() - in.left - in.right;
+        var lines = RowWrap.place(0, 0, width, 36, 0, filterGroups);
+        RowWrap.height(filterPanel, 10 + lines * 36);
+        var narrow = RowWrap.stack(bottomRow, rightInfo, 900, Win.widthOf(summary), buttonFlow, 48, 32, width);
+        RowWrap.move(summary, 0, narrow ? 6 : 16);
+        var rest = getHeight() - in.top - in.bottom - 62 - Win.heightOf(filterPanel) - Win.heightOf(bottomRow);
+        RowWrap.height(chartCard, RowWrap.share(rest, 160, 300));
+        super.doLayout();
+    }
+
     public VarianceView(Session session) {
         super(session);
         chart.dock(Dock.FILL);
@@ -68,7 +93,7 @@ public final class VarianceView extends ViewBase {
                 Ui.col("Judge", "評価", 90));
         card.add(grid);
 
-        var chartCard = Ui.card("月次の推移 (予算 vs 実績)");
+        chartCard = Ui.card("月次の推移 (予算 vs 実績)");
         chartCard.dock(Dock.BOTTOM);
         chartCard.height(300);
         chartCard.add(chart);
@@ -89,33 +114,34 @@ public final class VarianceView extends ViewBase {
 
     private WPanel buildFilter() {
         var panel = new WPanel().dock(Dock.TOP).height(46).back(Ui.Surface);
+        filterPanel = panel;
 
-        var x = new int[] {0};
-        java.util.function.BiConsumer<JComponent, Integer> add = (c, width) -> {
-            Win.add(panel, c, x[0], c instanceof JCheckBox ? 14 : 10);
-            x[0] += width;
+        /* C# の Add(c, width) と同じ並び。狭い画面では、まとまりごとに次の段へ折り返す (doLayout) */
+        java.util.function.Function<Object[], List<RowWrap.Item>> group = pairs -> {
+            var g = new ArrayList<RowWrap.Item>();
+            for (int i = 0; i < pairs.length; i += 2) {
+                var c = (JComponent) pairs[i];
+                var w = (Integer) pairs[i + 1];
+                panel.add(c);
+                g.add(RowWrap.Item.of(c, w, c instanceof JCheckBox ? 14 : 10));
+            }
+            return g;
         };
 
-        add.accept(Ui.caption("年度"), 40);
         year.onSelectedIndexChanged(this::reloadData);
-        add.accept(year, 114);
-
-        add.accept(Ui.caption("期間"), 40);
         from.onSelectedIndexChanged(this::reloadData);
-        add.accept(from, 120);
-        add.accept(Ui.value("〜"), 24);
         to.onSelectedIndexChanged(this::reloadData);
-        add.accept(to, 124);
-
-        add.accept(Ui.caption("部門"), 40);
         dept.onSelectedIndexChanged(this::reloadData);
-        add.accept(dept, 174);
-
         byDept.addItemListener(e -> reloadData());
-        add.accept(byDept, 130);
-
         attentionOnly.addItemListener(e -> reloadData());
-        add.accept(attentionOnly, 110);
+
+        filterGroups = List.of(
+                group.apply(new Object[] {Ui.caption("年度"), 40, year, 114}),
+                group.apply(new Object[] {Ui.caption("期間"), 40, from, 120, Ui.value("〜"), 24, to, 124}),
+                group.apply(new Object[] {Ui.caption("部門"), 40, dept, 174}),
+                group.apply(new Object[] {byDept, 130}),
+                group.apply(new Object[] {attentionOnly, 110}));
+        RowWrap.place(0, 0, Integer.MAX_VALUE, 36, 0, filterGroups);
 
         return panel;
     }
@@ -137,6 +163,9 @@ public final class VarianceView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        bottomRow = bottom;
+        buttonFlow = flow;
+        rightInfo = right;
         return bottom;
     }
 

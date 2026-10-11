@@ -109,8 +109,13 @@ class G6UiTest {
             var form = new ProjectEditForm(s, s.projects.get(jv.projectId), false);
             assertFalse(form.codeBox().isEnabled());
             assertTrue(form.jvCheck().isSelected());
-            assertEquals(p.jvMembers.size(), form.jvGrid().rows.count());
+            assertEquals(p.jvMembers.size(), form.jvGrid().rows.stream().filter(r -> !r.isNewRow()).count());
             form.nameBox().setText(p.projectName + " (画面で更新)");
+            // JV の表を画面から直す (C# 版では ReadOnly で入力できなかった不具合を修正)
+            assertFalse(form.jvGrid().isReadOnly());
+            assertTrue(form.jvGrid().isAllowUserToAddRows());
+            var first = form.jvGrid().rows.get(0);
+            first.cells("Remarks").setValue("画面で入力");
             form.save();
             form.dispose();
         });
@@ -118,6 +123,7 @@ class G6UiTest {
         var after = s.projects.get(jv.projectId);
         assertTrue(after.projectName.endsWith("(画面で更新)"));
         assertEquals(p.jvMembers.size(), after.jvMembers.size());
+        assertTrue(after.jvMembers.stream().anyMatch(m -> "画面で入力".equals(m.remarks)));
     }
 
     @Test
@@ -356,7 +362,8 @@ class G6UiTest {
         assertEquals(before + 1, list.size());
         var created = s.estimates.get(list.get(0).estimateId);
         assertEquals("G6 画面テスト積算", created.title);
-        // C# の EstimateEditForm.Collect は CompositeCode を引き継がない (C# と同じ)。展開した行は備考で分かる
+        // 複合単価コードが保存される (C# 版では落ちていた不具合を修正)
+        assertEquals(composite.compositeCode, created.lines.get(0).compositeCode);
         assertEquals("複合単価から展開", created.lines.get(0).remarks);
         assertEquals(composite.compositeName, created.lines.get(0).itemName);
 
@@ -453,5 +460,23 @@ class G6UiTest {
             assertEquals("発注額との差 : 2,000 円", form.diffText());
             form.dispose();
         });
+    }
+
+    /*================================================================
+     * 最小の窓 (メイン画面 1180×720 のときの中の画面) で重ならないこと
+     *==============================================================*/
+
+    @Test
+    @Order(12)
+    void 最小の大きさでも全画面を開ける() {
+        var s = s();
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ProjectListView(s), "G6_最小_工事マスタ", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ProjectCostView(s), "G6_最小_工事原価管理", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ProjectLaborView(s), "G6_最小_工数入力", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ProjectProgressView(s), "G6_最小_出来高査定", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new EstimateListView(s), "G6_最小_積算", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new KeishinView(s), "G6_最小_経営事項審査", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new AcceptanceView(s), "G6_最小_発注書・請書", w, h));
     }
 }

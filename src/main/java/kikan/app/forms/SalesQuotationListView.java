@@ -46,7 +46,7 @@ public final class SalesQuotationListView extends ViewBase {
         var header = Ui.pageHeader("販売見積",
                 "得意先に出す見積です。明細ごとに売価と仕入原価を持たせ、粗利を見ながら金額を決められます。受注すると発注・請求へ展開できます。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        var filter = new G5aLayout.WrapFilter();
 
         var x = 14;
         Win.add(filter, Ui.caption("状態"), x, 14); x += 40;
@@ -92,7 +92,8 @@ public final class SalesQuotationListView extends ViewBase {
         });
         card.add(grid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+        var bottom = new G5aLayout.StackBar(48, 26, 16);
+        bottom.back(Ui.Surface).padding(0, 10, 0, 0);
 
         var newBtn = Ui.primaryButton("見積を作成", 110);
         newBtn.addActionListener(e -> newQuote());
@@ -115,11 +116,10 @@ public final class SalesQuotationListView extends ViewBase {
         var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
         flow.addAll(newBtn, editBtn, copyBtn, cancelBtn, deleteBtn, csvBtn);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(480).back(Ui.Surface);
+        var right = new WPanel().dock(Dock.RIGHT).back(Ui.Surface);
         Win.add(right, summary, 0, 16);
 
-        bottom.add(flow);
-        bottom.add(right);
+        bottom.set(flow, right, 480);
 
         add(card);
         add(bottom);
@@ -150,10 +150,15 @@ public final class SalesQuotationListView extends ViewBase {
         var f = new SalesFilter();
         f.from = from.getValue();
         f.to = to.getValue();
-        f.status = selectedStatus();
+        // C# 版の不具合を修正: 「期限切れ」(EXPIRED) の状態はどこでも書き込まれないため、C# 版はこの条件で
+        // 常に 0 件だった。期限切れは「有効期限を過ぎた作成中・提出済」(SalesQuotation.isExpired) として絞り込む。
+        var expiredOnly = Codes.SqExpired.equals(selectedStatus());
+        f.status = expiredOnly ? null : selectedStatus();
         f.partnerCode = partner.getSelectedItem() instanceof Partner p ? p.partnerCode : null;
         f.keyword = keyword.getText().strip();
         rows = session.salesQuote.search(f);
+        if (expiredOnly)
+            rows = new ArrayList<>(rows.stream().filter(q -> q.isExpired() || Codes.SqExpired.equals(q.status)).toList());
 
         grid.rows.clear();
         for (var q : rows) {
@@ -287,6 +292,10 @@ public final class SalesQuotationListView extends ViewBase {
 
     public DataGridView grid() {
         return grid;
+    }
+
+    public ComboBox statusCombo() {
+        return status;
     }
 
     public TextBox keywordBox() {

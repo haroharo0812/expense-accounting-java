@@ -388,13 +388,10 @@ class IndustryTests {
             var overdue = acc(Codes.AccWaiting, LocalDate.now().minusDays(5));
             assertTrue(overdue.dueText().contains("5日超過"));
 
-            var inTime = acc(Codes.AccWaiting, LocalDate.of(2026, 9, 30));
-            if (LocalDate.now().isAfter(LocalDate.of(2026, 9, 30))) {
-                // C# のテストは 2026/09/30 より前に書かれた。期限を過ぎた今は超過日数が付く
-                assertTrue(inTime.dueText().startsWith("2026/09/30"));
-            } else {
-                assertEquals("2026/09/30", inTime.dueText());
-            }
+            // 日付に依存しないよう、期限前の日付は今日から数える (C# のテストは 2026/09/30 固定で、その日を過ぎると壊れた)
+            var due = LocalDate.now().plusDays(10);
+            var inTime = acc(Codes.AccWaiting, due);
+            assertEquals(kikan.core.Fmt.d(due, "yyyy/MM/dd"), inTime.dueText());
 
             assertEquals("", new OrderAcceptance().dueText());
         }

@@ -31,6 +31,8 @@ public final class WorkcenterLoadView extends ViewBase {
     private final ChartPanel chart = new ChartPanel();
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
 
+    private WPanel chartCard;
+
     private List<ProductionPlan> plans = new ArrayList<>();
     private List<WorkcenterLoadSummary> rows = new ArrayList<>();
 
@@ -68,17 +70,25 @@ public final class WorkcenterLoadView extends ViewBase {
         right.dock(Dock.FILL);
         right.add(days);
 
-        var chartCard = Ui.card("負荷の山積み");
+        chartCard = Ui.card("負荷の山積み");
         chartCard.dock(Dock.BOTTOM);
         chartCard.height(280);
         chartCard.add(chart);
 
-        add(right);
-        add(left);
+        // Java 版: 窓が狭いときは左の合計を縮めて、右の内訳が潰れないようにする (広いときは C# と同じ 800)
+        add(G5bLayout.row(right, left, 800, 330));
         add(buildBottom());
         add(chartCard);
         add(buildFilter());
         add(header);
+    }
+
+
+    /** Java 版: 窓が低いときは、上下のカードを縮めて真ん中の表が見えるようにする (高いときは C# と同じ高さ)。 */
+    @Override
+    public void doLayout() {
+        G5bLayout.fitHeights(this, 170, new javax.swing.JComponent[] {chartCard}, new int[] {280});
+        super.doLayout();
     }
 
     private WPanel buildFilter() {

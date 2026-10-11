@@ -579,6 +579,19 @@ class G5bUiTest {
     }
 
     @Test
+    @Order(14)
+    void 最小の窓でも全画面を開ける() {
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ProductionPlanView(s), "G5b_最小_生産計画", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new MrpView(s), "G5b_最小_所要量計算", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new WorkcenterLoadView(s), "G5b_最小_設備負荷", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new SubcontractView(s), "G5b_最小_外注加工", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new StoreView(s), "G5b_最小_店舗・店舗在庫", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new SalesPlanView(s), "G5b_最小_販売計画", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new SellThroughView(s), "G5b_最小_店舗売上・消化率", w, h));
+    }
+
+    @Test
     @Order(13)
     void 製造原価の反映画面で_候補があれば反映できる() {
         var candidates = s.spa.listCostCandidates(s.spa.costMethod());

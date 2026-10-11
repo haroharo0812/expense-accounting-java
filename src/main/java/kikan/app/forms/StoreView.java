@@ -47,6 +47,9 @@ public final class StoreView extends ViewBase {
 
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
 
+    private kikan.app.win.WPanel storeCard;
+    private kikan.app.win.WPanel moveCard;
+
     private List<Store> storeList = new ArrayList<>();
     private List<StoreStock> stockList = new ArrayList<>();
 
@@ -86,15 +89,12 @@ public final class StoreView extends ViewBase {
         var reload = Ui.normalButton("最新にする", 110);
         reload.addActionListener(e -> reloadData());
 
-        var bar = new WPanel().dock(Dock.TOP).height(48).back(Color.WHITE).padding(0, 8, 0, 0);
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Color.WHITE);
-        flow.addAll(cap("店舗"), storeFilter, cap("商品"), productFilter, hideZero,
-                newStore, editStore, ship, transfer, ret, adjust, reload);
-        bar.add(flow);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(380).back(Color.WHITE);
-        Win.add(right, summary, 0, 12);
-        bar.add(right);
+        // Java 版: C# は右端に 380 幅の集計を置き、ボタン列がその下に入り込んでいた。
+        // 集計もボタン列の続きに並べ、幅が足りなければ次の行へ折り返す
+        var bar = G5bLayout.wrapBar().dock(Dock.TOP).back(Color.WHITE).padding(0, 8, 0, 4);
+        Win.margin(summary, 12, 12, 4, 0);
+        bar.addAll(cap("店舗"), storeFilter, cap("商品"), productFilter, hideZero,
+                newStore, editStore, ship, transfer, ret, adjust, reload, summary);
 
         /*--- 店舗 ---*/
         stores.columns.addRange(
@@ -117,7 +117,7 @@ public final class StoreView extends ViewBase {
             if (e.rowIndex >= 0 && e.rowIndex < storeList.size()) editStore(storeList.get(e.rowIndex));
         });
 
-        var storeCard = Ui.card("店舗 (行を押すと、その店の在庫だけになります)");
+        storeCard = Ui.card("店舗 (行を押すと、その店の在庫だけになります)");
         storeCard.dock(Dock.TOP);
         storeCard.height(230);
         storeCard.add(stores);
@@ -156,7 +156,7 @@ public final class StoreView extends ViewBase {
                 Ui.col("Desc", "内容", 260),
                 Ui.col("User", "登録者", 110));
 
-        var moveCard = Ui.card("直近 3 か月の動き");
+        moveCard = Ui.card("直近 3 か月の動き");
         moveCard.dock(Dock.BOTTOM);
         moveCard.height(220);
         moveCard.add(moves);
@@ -166,6 +166,14 @@ public final class StoreView extends ViewBase {
         add(storeCard);
         add(bar);
         add(header);
+    }
+
+
+    /** Java 版: 窓が低いときは、上下のカードを縮めて真ん中の表が見えるようにする (高いときは C# と同じ高さ)。 */
+    @Override
+    public void doLayout() {
+        G5bLayout.fitHeights(this, 150, new javax.swing.JComponent[] {storeCard, moveCard}, new int[] {230, 220});
+        super.doLayout();
     }
 
     private static JLabel cap(String text) {

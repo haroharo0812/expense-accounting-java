@@ -105,7 +105,14 @@ class DetailSearchServiceTest {
         assertEquals(LocalDate.of(2026, 10, 1), result.rangeFrom);
         assertEquals(LocalDate.of(2026, 10, 31), result.rangeTo);
         assertEquals(List.of(Codes.SrcJournal), f.sources);
-        assertEquals(500, f.limit);   // 既定の上限が 500 なので、C# 版と同じく 1000 にはならない
+        assertEquals(1000, f.limit);  // 上限を指定していなければ、ドリルダウンは 1000 件まで
+        assertEquals(1000, result.limit);
+
+        /* 上限を指定していれば、そちらを使う */
+        var limited = new DetailFilter();
+        limited.fiscalYear = 2026;
+        limited.limit = 200;
+        assertEquals(200, search.drillDown(limited).limit);
         assertTrue(result.rows.stream().allMatch(r -> r.sourceType.equals(Codes.SrcJournal)
                 && !r.slipDate.isBefore(result.rangeFrom) && !r.slipDate.isAfter(result.rangeTo)));
 
@@ -120,5 +127,78 @@ class DetailSearchServiceTest {
         missing.toPeriod = 3;
         var ex = assertThrows(BusinessException.class, () -> search.search(missing));
         assertEquals("1990 年度の第 2〜3 期間が登録されていません。", ex.getMessage());
+    }
+
+    /*================================================================
+     * 試算表からのドリルダウン : 仕訳の種類を集計と揃える
+     *==============================================================*/
+
+    private static BigDecimal tbNet(List<kikan.core.models.TrialBalanceRow> rows, String account) {
+        return rows.stream().filter(r -> r.accountCode.equals(account)).findFirst()
+                .map(r -> r.periodDebit.subtract(r.periodCredit)).orElse(BigDecimal.ZERO);
+    }
+
+    private static DetailFilter drillFilter(String account) {
+        var f = new DetailFilter();
+        f.fiscalYear = 2026;
+        f.fromPeriod = 1;
+        f.toPeriod = 13;
+        f.accountCode = account;
+        f.status = Codes.JnlPosted;   // 試算表は転記済みだけを集計する (TrialBalanceView と同じ)
+        return f;
+    }
+
+    @Test
+    void 決算振替を外した試算表と_同じ科目と期間のドリルダウン合計が一致する() {
+        var db = TestDb.database();
+        var audit = new AuditService(db);
+        var master = new MasterService(db, audit);
+        var report = new ReportService(db, master);
+        var keiri = master.listUsers().stream().filter(u -> u.loginId.equals("keiri")).findFirst().orElseThrow();
+
+        /* 次期繰越 (CARRY) の仕訳も 1 本置く。試算表は常に除くので、明細からも除かれること */
+        db.inTransaction((kikan.core.data.DbTx tx) -> {
+            var j = new kikan.core.models.Journal();
+            j.journalDate = LocalDate.of(2026, 10, 11);
+            j.journalType = Codes.JnlNormal;
+            j.description = "次期繰越のテスト";
+            var dr = new kikan.core.models.JournalLine();
+            dr.drCr = Codes.Debit;
+            dr.accountCode = "6120";
+            dr.amount = new BigDecimal("777");
+            var cr = new kikan.core.models.JournalLine();
+            cr.drCr = Codes.Credit;
+            cr.accountCode = "1120";
+            cr.amount = new BigDecimal("777");
+            j.lines.add(dr);
+            j.lines.add(cr);
+            var id = JournalService.createInternal(tx, keiri, j);
+            JournalService.postInternal(tx, keiri, id);
+            kikan.core.data.Database.execute(tx, "UPDATE dbo.t_journal SET JournalType = @T WHERE JournalId = @Id;",
+                    kikan.core.data.Database.p("@T", Codes.JnlCarry), kikan.core.data.Database.p("@Id", id));
+        });
+
+        /* 第 13 期間に損益振替のある科目 (6120 は費用、1330 は資産) で確かめる */
+        for (var account : List.of("6120", "1330")) {
+            var withoutTransfer = report.getTrialBalance(2026, 1, 13, null, false);
+            var withTransfer = report.getTrialBalance(2026, 1, 13, null, true);
+            assertNotEquals(0, tbNet(withoutTransfer, account).compareTo(tbNet(withTransfer, account)),
+                    account + " : テスト用 DB に損益振替が無く、確かめられない");
+
+            var off = search.drillDown(drillFilter(account), false);
+            assertEquals(0, tbNet(withoutTransfer, account).compareTo(off.totalAmount),
+                    account + " : 決算振替を外した試算表 " + tbNet(withoutTransfer, account) + " / 明細 " + off.totalAmount);
+            assertTrue(off.rows.stream().noneMatch(r -> r.description != null && r.description.contains("次期繰越のテスト")));
+
+            var on = search.drillDown(drillFilter(account), true);
+            assertEquals(0, tbNet(withTransfer, account).compareTo(on.totalAmount),
+                    account + " : 決算振替を含む試算表 " + tbNet(withTransfer, account) + " / 明細 " + on.totalAmount);
+            assertEquals(0, on.totalAmount.compareTo(search.drillDown(drillFilter(account)).totalAmount), "既定は決算振替を含む");
+        }
+
+        /* 明細検索の画面 (search) は今までどおり、仕訳の種類で絞らない */
+        var all = drillFilter("6120");
+        all.sources = new ArrayList<>(List.of(Codes.SrcJournal));
+        assertTrue(search.search(all).rows.stream().anyMatch(r -> r.description != null && r.description.contains("次期繰越のテスト")));
     }
 }

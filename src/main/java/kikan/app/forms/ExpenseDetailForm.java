@@ -124,7 +124,8 @@ public final class ExpenseDetailForm extends FormBase {
         var side = new WPanel().dock(Dock.RIGHT).width(460).back(Ui.Surface).padding(10, 10, 0, 0);
 
         var taskCard = Ui.card("承認ルート");
-        taskCard.dock(Dock.TOP).height(240);
+        // C# は 240 / 220 で、最小の大きさでは処理履歴のカードが見えなくなっていた
+        taskCard.dock(Dock.TOP).height(170);
         tasks.columns.addRange(
                 Ui.col("StepNo", "段階", 44, true),
                 Ui.col("StepName", "承認ステップ", 110),
@@ -133,7 +134,7 @@ public final class ExpenseDetailForm extends FormBase {
         taskCard.add(tasks);
 
         var evidenceCard = Ui.card("証憑");
-        evidenceCard.dock(Dock.TOP).height(220);
+        evidenceCard.dock(Dock.TOP).height(196);
         evidenceCard.add(evidence);
 
         var histCard = Ui.card("処理履歴");

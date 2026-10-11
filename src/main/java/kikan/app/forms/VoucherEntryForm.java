@@ -75,11 +75,15 @@ public final class VoucherEntryForm extends FormBase {
     private final Session session;
     private final Journal journal;
     private final boolean readOnly;
+    /** 開いた時点の消費税の計算方法 (伝票単位で保存された明細の税額には調整額が含まれている)。 */
+    private final String loadedTaxCalcMode;
 
     private final List<CodeItem> accounts;
     private final List<CodeItem> departments;
     private final List<CodeItem> partners;
     private final List<CodeItem> taxes;
+    /** 税区分ごとの税率 (明細の消費税額を求めるため。大文字小文字を区別しない)。 */
+    private final java.util.Map<String, BigDecimal> taxRates = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     private final JLabel journalNo = Ui.label("", Ui.FontBold, Ui.PrimaryDark);
     private final JLabel statusLabel = Ui.label("", Ui.FontBold, Ui.TextMain);
@@ -112,6 +116,7 @@ public final class VoucherEntryForm extends FormBase {
         this.session = session;
         this.journal = journal;
         this.readOnly = readOnly;
+        this.loadedTaxCalcMode = journal.taxCalcMode;
 
         totalDebit.setHorizontalAlignment(SwingConstants.RIGHT);
         totalCredit.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -121,7 +126,9 @@ public final class VoucherEntryForm extends FormBase {
                 .filter(a -> !a.isControl).map(CodeItem::from).toList());
         departments = new ArrayList<>(session.master.listDepartments(true, true).stream().map(CodeItem::from).toList());
         partners = new ArrayList<>(session.master.listPartners().stream().map(CodeItem::from).toList());
-        taxes = new ArrayList<>(session.master.listTaxClasses().stream().map(CodeItem::from).toList());
+        var taxClasses = session.master.listTaxClasses();
+        taxes = new ArrayList<>(taxClasses.stream().map(CodeItem::from).toList());
+        for (var t : taxClasses) taxRates.put(t.taxCode, t.taxRate);
 
         setText(journal.journalId == 0 ? "振替伝票 - 新規" : "振替伝票 - " + journal.journalNo);
         font(Ui.FontBase);
@@ -232,6 +239,8 @@ public final class VoucherEntryForm extends FormBase {
         for (var c : Columns) {
             var l = Ui.label(c.caption(), Ui.FontBold, Ui.PrimaryDark);
             l.setHorizontalAlignment(alignOf(c.align()));
+            // 隣の見出しと文字がくっつかないよう左右に 3px 空ける (「貸方金額」と「税区分」など)
+            l.setBorder(BorderFactory.createEmptyBorder(0, 3, 0, 3));
             Win.bounds(l, c.x(), 0, c.width(), RowHeight);
             head.add(l);
         }
@@ -316,6 +325,12 @@ public final class VoucherEntryForm extends FormBase {
         final TextBox description = plainBox(Ui.FontBase);
 
         final TextBox creditAmount = amountBox();
+
+        /*--- 読み込んだ仕訳の消費税額 (科目・税区分・金額が変わらなければそのまま使う) ---*/
+        String debitTaxKey;
+        BigDecimal debitTaxAmount;
+        String creditTaxKey;
+        BigDecimal creditTaxAmount;
         final CodePickerBox creditTax = new CodePickerBox();
         final CodePickerBox creditPartner = new CodePickerBox();
         final CodePickerBox creditDept = new CodePickerBox();
@@ -557,6 +572,8 @@ public final class VoucherEntryForm extends FormBase {
         }
 
         try {
+            // 明細単位 (金額 × 税率 の切り捨て) の税額を基準に、伝票単位との差を求める
+            session.journal.resetLineTax(j);
             var result = session.journal.previewVoucherTax(j);
 
             if (result.groups().isEmpty()) {
@@ -585,6 +602,24 @@ public final class VoucherEntryForm extends FormBase {
         }
     }
 
+    private static String taxKey(String account, String taxCode, BigDecimal amount) {
+        return account + "|" + (taxCode == null ? "" : taxCode.toUpperCase(java.util.Locale.ROOT)) + "|" + amount.stripTrailingZeros().toPlainString();
+    }
+
+    /**
+     * 明細の消費税額。C# 版の不具合を修正: C# 版は振替伝票の明細を消費税額 0 で保存していたため、
+     * 伝票単位で計算すると税額全体が「調整額」になっていた。
+     * 読み込んだ明細で科目・税区分・金額が変わっていなければ元の税額を、そうでなければ
+     * 明細単位の計算 (金額 × 税率 の切り捨て。VoucherTaxCalculator.reset と同じ) で求める。
+     */
+    private BigDecimal lineTax(JournalLine l, String loadedKey, BigDecimal loadedTax) {
+        if (l.taxCode == null || l.taxCode.isBlank()) return BigDecimal.ZERO;
+        if (loadedTax != null && taxKey(l.accountCode, l.taxCode, l.amount).equals(loadedKey)) return loadedTax;
+        var rate = taxRates.get(l.taxCode);
+        if (rate == null || rate.signum() <= 0) return BigDecimal.ZERO;
+        return kikan.core.Dec.floor(l.amount.multiply(rate));
+    }
+
     /** 税計算のために、入力中の内容から仮の仕訳を組み立てる (検証はしない)。 */
     private Journal buildJournalForTax() {
         var j = new Journal();
@@ -602,6 +637,7 @@ public final class VoucherEntryForm extends FormBase {
                 l.deptCode = r.debitDept.selectedCode() != null ? r.debitDept.selectedCode() : Codes.DeptCommon;
                 l.taxCode = r.debitTax.selectedCode();
                 l.amount = drAmount;
+                l.taxAmount = lineTax(l, r.debitTaxKey, r.debitTaxAmount);
                 j.lines.add(l);
             }
 
@@ -615,6 +651,7 @@ public final class VoucherEntryForm extends FormBase {
                 l.deptCode = r.creditDept.selectedCode() != null ? r.creditDept.selectedCode() : Codes.DeptCommon;
                 l.taxCode = r.creditTax.selectedCode();
                 l.amount = crAmount;
+                l.taxAmount = lineTax(l, r.creditTaxKey, r.creditTaxAmount);
                 j.lines.add(l);
             }
         }
@@ -711,6 +748,8 @@ public final class VoucherEntryForm extends FormBase {
                 row.debitPartner.selectByCode(l.partnerCode);
                 row.debitTax.selectByCode(l.taxCode);
                 row.debitAmount.setText(Fmt.n0(l.amount.longValue()));
+                row.debitTaxKey = taxKey(l.accountCode, l.taxCode, l.amount);
+                row.debitTaxAmount = l.taxAmount;
                 row.description.setText(l.description == null ? "" : l.description);
             }
 
@@ -721,6 +760,8 @@ public final class VoucherEntryForm extends FormBase {
                 row.creditPartner.selectByCode(l.partnerCode);
                 row.creditTax.selectByCode(l.taxCode);
                 row.creditAmount.setText(Fmt.n0(l.amount.longValue()));
+                row.creditTaxKey = taxKey(l.accountCode, l.taxCode, l.amount);
+                row.creditTaxAmount = l.taxAmount;
                 if (row.description.getText().isEmpty()) row.description.setText(l.description == null ? "" : l.description);
             }
         }
@@ -761,6 +802,7 @@ public final class VoucherEntryForm extends FormBase {
                 l.partnerCode = r.debitPartner.selectedCode();
                 l.taxCode = r.debitTax.selectedCode();
                 l.amount = drAmount;
+                l.taxAmount = lineTax(l, r.debitTaxKey, r.debitTaxAmount);
                 l.description = desc;
                 lines.add(l);
             } else if (drAmount.signum() > 0) {
@@ -783,6 +825,7 @@ public final class VoucherEntryForm extends FormBase {
                 l.partnerCode = r.creditPartner.selectedCode();
                 l.taxCode = r.creditTax.selectedCode();
                 l.amount = crAmount;
+                l.taxAmount = lineTax(l, r.creditTaxKey, r.creditTaxAmount);
                 l.description = desc;
                 lines.add(l);
             } else if (crAmount.signum() > 0) {
@@ -812,9 +855,15 @@ public final class VoucherEntryForm extends FormBase {
         journal.recalculate();
 
         // 伝票単位を選んでいる場合は、保存する明細に対してもう一度計算し直す
+        // (C# 版の不具合を修正: 明細の税額を 0 のまま計算していたため、税額全体が調整額になっていた。
+        //  明細単位の税額に戻してから伝票単位で計算し直し、調整額を端数の差だけにする)
         if (TaxCodes.CalcVoucher.equals(journal.taxCalcMode)) {
+            session.journal.resetLineTax(journal);
             var result = session.journal.applyVoucherTax(journal);
             journal.taxAdjustment = result.adjustment();
+        } else if (TaxCodes.CalcVoucher.equals(loadedTaxCalcMode)) {
+            // 伝票単位から明細単位へ戻した : 寄せた調整額を外して明細単位の税額にする
+            session.journal.resetLineTax(journal);
         }
 
         try {

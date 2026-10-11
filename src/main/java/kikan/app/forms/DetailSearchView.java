@@ -74,6 +74,9 @@ public final class DetailSearchView extends ViewBase {
     private List<Partner> partners = new ArrayList<>();
     private List<DetailBreakdownRow> breakdownRows = new ArrayList<>();
 
+    /** 内訳を読み込み中 (表が先頭行を自動で選んでも、探す種類を絞らない)。 */
+    private boolean fillingBreakdown;
+
     public DetailSearchView(Session session) {
         super(session);
         var header = Ui.pageHeader("明細検索",
@@ -130,7 +133,10 @@ public final class DetailSearchView extends ViewBase {
      *==============================================================*/
 
     private WPanel filterPanel() {
-        var p = new WPanel().dock(Dock.TOP).height(150).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        /* C# は 1 段に横へ並べていたため、メイン画面を最小 (中の幅 約 890) にすると
+           部門が「探す明細」の見出しに重なり、探す明細の一覧が右へはみ出していた。
+           Java 版では 4 段に組み直し、探す明細を右上に置いて幅 850 に収める。 */
+        var p = new WPanel().dock(Dock.TOP).height(164).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
 
         int x = 14, y = 12;
 
@@ -144,44 +150,46 @@ public final class DetailSearchView extends ViewBase {
         add(p, Ui.caption("勘定科目"), x + 356, y + 4);
         add(p, account, x + 424, y);
 
-        add(p, Ui.caption("部門"), x + 660, y + 4);
-        add(p, dept, x + 700, y);
-
         y += 36;
         add(p, Ui.caption("取引先"), x, y + 4);
         add(p, partner, x + 56, y);
 
-        add(p, Ui.caption("金額"), x + 270, y + 4);
-        minAmount.setMaximum(new BigDecimal("999999999999"));
-        add(p, minAmount, x + 310, y);
-        add(p, Ui.value("〜"), x + 448, y + 4);
-        maxAmount.setMaximum(new BigDecimal("999999999999"));
-        add(p, maxAmount, x + 470, y);
+        add(p, Ui.caption("部門"), x + 276, y + 4);
+        add(p, dept, x + 316, y);
 
-        add(p, Ui.caption("最大件数"), x + 612, y + 4);
+        add(p, Ui.caption("最大件数"), x + 506, y + 4);
         limit.addItems("500", "1000", "2000", "5000");
         limit.setSelectedIndex(0);
-        add(p, limit, x + 680, y);
+        add(p, limit, x + 574, y);
 
         y += 36;
-        add(p, Ui.caption("摘要・伝票番号"), x, y + 4);
-        keyword.setPlaceholderText("含まれる文字");
-        add(p, keyword, x + 110, y);
+        add(p, Ui.caption("金額"), x, y + 4);
+        minAmount.setMaximum(new BigDecimal("999999999999"));
+        add(p, minAmount, x + 40, y);
+        add(p, Ui.value("〜"), x + 178, y + 4);
+        maxAmount.setMaximum(new BigDecimal("999999999999"));
+        add(p, maxAmount, x + 200, y);
 
+        add(p, Ui.caption("摘要・伝票番号"), x + 350, y + 4);
+        keyword.setPlaceholderText("含まれる文字");
+        add(p, keyword, x + 460, y);
+
+        y += 36;
         var search = Ui.primaryButton("検索", 90);
-        Win.location(search, x + 330, y - 1);
+        Win.location(search, x, y - 1);
         search.addActionListener(e -> reloadData());
         p.add(search);
 
         var clear = Ui.normalButton("条件をクリア", 110);
-        Win.location(clear, x + 430, y - 1);
+        Win.location(clear, x + 100, y - 1);
         clear.addActionListener(e -> clearFilter());
         p.add(clear);
 
         /*--- 探す種類 ---*/
-        add(p, Ui.caption("探す明細"), x + 830, 12);
+        add(p, Ui.caption("探す明細"), x + 680, 10);
         for (var s : Codes.DetailSources) sources.addItem(s.label(), true);
-        add(p, sources, x + 900, 10);
+        Win.height(sources, 126);
+        add(p, sources, x + 680, 30);
 
         return p;
     }
@@ -258,9 +266,18 @@ public final class DetailSearchView extends ViewBase {
             breakdownRows = session.detailSearch.breakdown(filter);
         });
 
-        breakdown.rows.clear();
-        for (var b : breakdownRows) {
-            breakdown.rows.add(b.sourceTypeName(), b.count, b.totalAmount);
+        /* C# 版の不具合を修正: 内訳を入れ直すと先頭行が自動で選ばれ、そのたびに「探す明細」が
+           その種類だけに絞られて、次の検索が狭くなっていた。読み込み中の選択は無視し、
+           選択も外しておく (利用者が内訳の行を選んだときだけ絞る。先頭行も選べるように)。 */
+        fillingBreakdown = true;
+        try {
+            breakdown.rows.clear();
+            for (var b : breakdownRows) {
+                breakdown.rows.add(b.sourceTypeName(), b.count, b.totalAmount);
+            }
+            breakdown.clearSelection();
+        } finally {
+            fillingBreakdown = false;
         }
 
         counts.setText("見つかった件数 " + Fmt.n0(total[0].count()) + " 件 / 金額の合計 " + Fmt.n0(total[0].totalAmount()) + " 円");
@@ -323,6 +340,7 @@ public final class DetailSearchView extends ViewBase {
 
     /** 内訳の行を選ぶと、その種類だけに絞り込む。 */
     private void narrowBySource() {
+        if (fillingBreakdown) return;
         var row = breakdown.getCurrentRow();
         if (row == null || row.index() < 0 || row.index() >= breakdownRows.size()) return;
         var i = row.index();

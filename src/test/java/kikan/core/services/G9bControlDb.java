@@ -60,13 +60,15 @@ public final class G9bControlDb {
 
         try (var con = master().openConnection()) {
             for (var b : batches) Database.execute(con, b);
+            // 使い回される接続が統制 DB を向いたまま残ると、次の DROP (ROLLBACK IMMEDIATE) で自分の接続が切られる
+            Database.execute(con, "USE master;");
         }
     }
 
     /** 使い捨ての統制データベースを消す。 */
     public static synchronized void drop() {
         Database.clearAllPools();
-        master().execute("IF DB_ID(N'" + NAME + "') IS NOT NULL BEGIN "
+        master().execute("USE master; IF DB_ID(N'" + NAME + "') IS NOT NULL BEGIN "
                 + "ALTER DATABASE [" + NAME + "] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; "
                 + "DROP DATABASE [" + NAME + "]; END");
     }

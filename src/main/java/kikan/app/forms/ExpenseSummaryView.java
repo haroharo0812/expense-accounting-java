@@ -34,26 +34,27 @@ public final class ExpenseSummaryView extends ViewBase {
         var header = Ui.pageHeader("経費集計",
                 "申請日を基準に、費目別・部門別の経費を集計します。下書き・却下・取下げの申請は含みません。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        /* 幅が足りないときは条件を次の行へ送る (C# 版は右へはみ出していた) */
+        var filter = new G2Layouts.FilterPanel(58);
 
         var x = 14;
-        add(filter, Ui.caption("申請日"), x, 14); x += 52;
+        filter.wrapPoint().put(Ui.caption("申請日"), x, 14); x += 52;
         var today = LocalDate.now();
         from.setValue(LocalDate.of(today.getYear(), 4, 1).isAfter(today)
                 ? LocalDate.of(today.getYear() - 1, 4, 1)
                 : LocalDate.of(today.getYear(), 4, 1));
-        add(filter, from, x, 10); x += 138;
-        add(filter, Ui.value("〜"), x, 14); x += 22;
+        filter.put(from, x, 10); x += 138;
+        filter.put(Ui.value("〜"), x, 14); x += 22;
         to.setValue(today);
-        add(filter, to, x, 10); x += 146;
+        filter.put(to, x, 10); x += 146;
 
         var buildBtn = Ui.primaryButton("集計", 80);
-        Win.add(filter, buildBtn, x, 9);
+        filter.wrapPoint().put(buildBtn, x, 9);
         buildBtn.addActionListener(e -> build());
         x += 96;
 
         var thisMonth = Ui.normalButton("今月", 70);
-        Win.add(filter, thisMonth, x, 9);
+        filter.put(thisMonth, x, 9);
         thisMonth.addActionListener(e -> {
             var t = LocalDate.now();
             from.setValue(LocalDate.of(t.getYear(), t.getMonthValue(), 1));
@@ -62,7 +63,7 @@ public final class ExpenseSummaryView extends ViewBase {
         });
         x += 82;
 
-        Win.add(filter, summary, x, 16);
+        filter.wrapPoint().put(summary, x, 16);
 
         var split = new PercentSplitPanel(58, 42);
         Win.dock(split, Dock.FILL);

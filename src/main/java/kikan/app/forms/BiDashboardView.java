@@ -64,6 +64,20 @@ public final class BiDashboardView extends ViewBase {
 
     private BiLayout layout = new BiLayout();
 
+    /**
+     * 狭い画面への対応 (C# は KPI の注記を x=700 に固定していて、狭いと切れていた)。
+     * 入りきらないときは、注記を売上高の下の段へ回す。
+     */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var width = getWidth() - in.left - in.right;
+        var narrow = 700 + Win.widthOf(kpiNote) + 16 > width;
+        RowWrap.move(kpiNote, narrow ? 16 : 700, narrow ? 72 : 32);
+        RowWrap.height(kpi, narrow ? 98 : 78);
+        super.doLayout();
+    }
+
     public BiDashboardView(Session session) {
         super(session);
         var header = Ui.pageHeader("経営ダッシュボード",

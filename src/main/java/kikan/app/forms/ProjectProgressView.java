@@ -113,6 +113,8 @@ public final class ProjectProgressView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        // 狭い窓 (メイン画面の最小幅) では集計を下へ回して、ボタンと重ならないようにする
+        G6Layout.wrapRight(bottom, flow, right, 560, 40);
 
         add(card);
         add(bottom);

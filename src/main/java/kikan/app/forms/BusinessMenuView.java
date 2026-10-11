@@ -42,6 +42,13 @@ public final class BusinessMenuView extends ViewBase {
             add(board, BorderLayout.CENTER);
         }
 
+        /** 幅は表示枠に合わせ、高さはその幅で盤面を並べたときの高さ (最初の配置から正しい高さにする)。 */
+        @Override
+        public Dimension getPreferredSize() {
+            int w = scroll != null && scroll.getViewport().getWidth() > 0 ? scroll.getViewport().getWidth() : getWidth();
+            return new Dimension(w > 0 ? w : 800, board.heightFor(w));
+        }
+
         @Override
         public Dimension getPreferredScrollableViewportSize() {
             return getPreferredSize();

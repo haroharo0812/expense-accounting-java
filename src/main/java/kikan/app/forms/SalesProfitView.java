@@ -48,7 +48,7 @@ public final class SalesProfitView extends ViewBase {
         var header = Ui.pageHeader("粗利管理",
                 "販売見積の予定粗利と、請求 (売上) ・検収済みの発注 (原価) から計算した実績粗利を対比します。金額はすべて税抜です。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        var filter = new G5aLayout.WrapFilter();
 
         var x = 14;
         Win.add(filter, Ui.caption("状態"), x, 14); x += 40;
@@ -97,7 +97,9 @@ public final class SalesProfitView extends ViewBase {
                 Ui.col("Docs", "伝票", 88));
         card.add(grid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(64).back(Ui.Surface).padding(0, 10, 0, 0);
+        // C# は高さ 64 で、長い注記が右端で切れていた。注記を折り返して 2 行まで出せるよう高さを 84 にする
+        var bottom = new G5aLayout.StackBar(84, 62, 6);
+        bottom.back(Ui.Surface).padding(0, 10, 0, 0);
 
         var csvBtn = Ui.normalButton("CSV出力", 100);
         csvBtn.addActionListener(e -> exportCsv());
@@ -105,12 +107,11 @@ public final class SalesProfitView extends ViewBase {
         var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
         flow.addAll(csvBtn);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(720).back(Ui.Surface);
+        var right = new WPanel().dock(Dock.RIGHT).back(Ui.Surface);
         Win.add(right, summary, 0, 6);
         Win.add(right, note, 0, 32);
 
-        bottom.add(flow);
-        bottom.add(right);
+        bottom.set(flow, right, 720);
 
         add(card);
         add(bottom);
@@ -175,12 +176,14 @@ public final class SalesProfitView extends ViewBase {
                 + (withActual.isEmpty() ? "" : "   実績粗利 " + Fmt.n0(actualProfit) + " 円 (" + withActual.size() + " 件)"));
 
         var withActualPlan = Dec.sum(withActual, r -> r.planGrossProfit);
-        note.setText(withActual.isEmpty()
+        var noteText = (withActual.isEmpty()
                 ? "実績は、見積から作成した請求書と検収済みの発注から集計します。"
                 : "実績のある " + withActual.size() + " 件の予定粗利は " + Fmt.n0(withActualPlan) + " 円 "
                         + "→ 差異 " + Fmt.n0(actualProfit.subtract(withActualPlan)) + " 円 "
                         + "(実績原価は検収済みの発注だけを数えます。未検収の発注や、セット品・加工品の"
                         + "加工費のように仕入を伴わない原価は含まれません)");
+        note.setText(Ui.toHtml(noteText, 700));
+        note.setToolTipText(noteText);
     }
 
     private void exportCsv() {

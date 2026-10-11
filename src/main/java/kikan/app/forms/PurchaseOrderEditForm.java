@@ -75,8 +75,8 @@ public final class PurchaseOrderEditForm extends FormBase {
         setText(order.purchaseOrderId == 0 ? "発注の作成" : "発注の編集 - " + order.orderNo);
         font(Ui.FontBase);
         backColor(Ui.Surface);
-        clientSize(1140, 740);
-        minimumSize(1000, 660);
+        clientSize(1140, 870);   // C# は 1140×740。証憑の一覧が見えるよう証憑欄を高くした分だけ広げる
+        minimumSize(1000, 790);
 
         hasDelivery.setFont(Ui.FontBase);
         hasDelivery.setOpaque(false);
@@ -200,7 +200,8 @@ public final class PurchaseOrderEditForm extends FormBase {
 
     private void buildBottom() {
         var evidenceCard = Ui.card("証憑 (注文書・仕様書など)");
-        evidenceCard.dock(Dock.BOTTOM).height(132);
+        // C# は 132 だが、証憑パネルのボタン列 (折り返し 84) と集計行で埋まり一覧が見えないため高くする
+        evidenceCard.dock(Dock.BOTTOM).height(262);
         Win.dock(evidence, Dock.FILL);
         evidenceCard.add(evidence);
         add(evidenceCard);

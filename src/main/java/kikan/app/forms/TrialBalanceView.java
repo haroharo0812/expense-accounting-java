@@ -55,22 +55,23 @@ public final class TrialBalanceView extends ViewBase {
         var header = Ui.pageHeader("合計残高試算表",
                 "期首残高と期間中の仕訳から、勘定科目ごとの合計と残高を集計します。転記済みの仕訳のみが対象です。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        /* 幅が足りないときは条件を次の行へ送る (C# 版は右へはみ出していた) */
+        var filter = new G2Layouts.FilterPanel(58);
 
         var x = 14;
-        add(filter, Ui.caption("会計年度"), x, 14); x += 62;
-        add(filter, year, x, 10); x += 130;
-        add(filter, Ui.caption("期間"), x, 14); x += 40;
-        add(filter, fromPeriod, x, 10); x += 168;
-        add(filter, Ui.value("〜"), x, 14); x += 22;
-        add(filter, toPeriod, x, 10); x += 172;
-        add(filter, Ui.caption("部門"), x, 14); x += 40;
-        add(filter, dept, x, 10); x += 172;
-        add(filter, hideZero, x, 15); x += 140;
-        add(filter, includeTransfer, x, 15); x += 130;
+        filter.wrapPoint().put(Ui.caption("会計年度"), x, 14); x += 62;
+        filter.put(year, x, 10); x += 130;
+        filter.wrapPoint().put(Ui.caption("期間"), x, 14); x += 40;
+        filter.put(fromPeriod, x, 10); x += 168;
+        filter.put(Ui.value("〜"), x, 14); x += 22;
+        filter.put(toPeriod, x, 10); x += 172;
+        filter.wrapPoint().put(Ui.caption("部門"), x, 14); x += 40;
+        filter.put(dept, x, 10); x += 172;
+        filter.wrapPoint().put(hideZero, x, 15); x += 140;
+        filter.wrapPoint().put(includeTransfer, x, 15); x += 130;
 
         var search = Ui.primaryButton("表示", 80);
-        Win.add(filter, search, x, 9);
+        filter.wrapPoint().put(search, x, 9);
         search.addActionListener(e -> build());
 
         var card = Ui.card();
@@ -93,8 +94,7 @@ public final class TrialBalanceView extends ViewBase {
         });
         card.add(grid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
-
+        
         var ledgerBtn = Ui.normalButton("元帳を表示", 110);
         ledgerBtn.addActionListener(e -> openLedger());
         var drillBtn = Ui.normalButton("明細を見る", 110);
@@ -102,17 +102,17 @@ public final class TrialBalanceView extends ViewBase {
         var csvBtn = Ui.normalButton("CSV出力", 100);
         csvBtn.addActionListener(e -> exportCsv());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
+        var flow = new FlowPanel().wrap(false).back(Ui.Surface);
         flow.addAll(ledgerBtn, drillBtn, csvBtn);
         flow.addAll(ReportOutput.buttons(
                 this, session, grid, ReportCatalog.TrialBalance,
                 () -> "合計残高試算表", this::filterNote));
 
-        var right = new WPanel().dock(Dock.RIGHT).width(520).back(Ui.Surface);
+        var right = new WPanel().back(Ui.Surface);
         Win.add(right, summary, 0, 14);
 
-        bottom.add(flow);
-        bottom.add(right);
+        /* 幅が足りないときは集計の文字をボタンの下の行へ回す (C# 版はボタンと重なっていた) */
+        var bottom = new G2Layouts.BottomBar(48, 10, flow, right, 520, 30);
 
         add(card);
         add(bottom);
@@ -215,6 +215,9 @@ public final class TrialBalanceView extends ViewBase {
         // 合計行
         var total = grid.rows.add("", "合計", "", tDrOpen, tCrOpen, tDrPer, tCrPer,
                 tDrOpen.add(tDrPer), tCrOpen.add(tCrPer), tDrBal, tCrBal);
+        /* C# 版の不具合を修正: 合計行も帳票の明細として出力され、印刷・Excel の合計行で二重に足されていた。
+           合計行の印を付け、帳票では (合計行を出す設定なら) 明細から外す */
+        grid.rows.get(total).tag = ReportOutput.SUMMARY_ROW;
         grid.rows.get(total).defaultCellStyle.font = Ui.FontBold;
         grid.rows.get(total).defaultCellStyle.backColor = Ui.PrimaryLight;
         grid.rows.get(total).defaultCellStyle.selectionBackColor = Ui.PrimaryLight;
@@ -254,12 +257,17 @@ public final class TrialBalanceView extends ViewBase {
         filter.fromPeriod = from.periodNo;
         filter.toPeriod = to.periodNo;
         filter.accountCode = code;
+        /* C# 版の不具合を修正: 試算表は転記済みの仕訳だけを集計するのに、明細は未転記の仕訳も出していたため
+           「集計との差」が出ていた。明細も転記済みに絞る */
+        filter.status = kikan.core.models.Codes.JnlPosted;
         filter.deptCode = dept.getSelectedItem() instanceof Department d ? d.deptCode : null;
 
         return new DetailDrillForm(session, filter,
                 row.accountCode + " " + row.accountName,
                 /* 仕訳明細は借方を正・貸方を負で返すため、集計側も同じ向きにそろえる */
-                row.periodDebit.subtract(row.periodCredit));
+                row.periodDebit.subtract(row.periodCredit),
+                /* 「決算振替を含む」を外しているときは、明細からも損益振替の仕訳を除く (集計と同じ条件) */
+                includeTransfer.isSelected());
     }
 
     private void openLedger() {
@@ -274,7 +282,8 @@ public final class TrialBalanceView extends ViewBase {
     /** 出力した紙に、どの条件で集計したかを残す。 */
     private String filterNote() {
         var deptName = dept.getSelectedItem() instanceof Department d ? d.deptName : "全部門";
-        return year.getSelectedItem() + " 年度　" + fromPeriod.getText() + " 〜 " + toPeriod.getText() + "　" + deptName
+        /* C# 版の不具合を修正: 年度の表示 (ToString は「2026年度 (期間)」) に「年度」を重ねて付けていたので、年だけにする */
+        return (year.getSelectedItem() instanceof FiscalYear fyNote ? fyNote.year : "") + " 年度　" + fromPeriod.getText() + " 〜 " + toPeriod.getText() + "　" + deptName
                 + (includeTransfer.isSelected() ? "　決算振替を含む" : "");
     }
 

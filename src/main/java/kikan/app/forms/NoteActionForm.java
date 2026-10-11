@@ -130,14 +130,21 @@ public final class NoteActionForm extends FormBase {
         add(card, Ui.caption("備考"), x, y + 4);
         add(card, remarks, x + 110, y);
 
+        /* C# はカードの高さが 190 で固定のため、項目が 5 つになるファクタリングでは
+           備考がカードの下で切れていた。Java 版では項目の数に合わせて伸ばし、ボタンと画面も下げる。 */
+        int cardHeight = Math.max(190, y + 26 + 14);
+        Win.height(card, cardHeight);
+        int buttonY = 88 + cardHeight + 10;
+        clientSize(620, buttonY + 42);
+
         add(card);
 
         var ok = Ui.primaryButton("実行", 110);
-        Win.location(ok, 374, 288);
+        Win.location(ok, 374, buttonY);
         ok.addActionListener(e -> execute());
 
         var cancel = Ui.normalButton("やめる", 110);
-        Win.location(cancel, 492, 288);
+        Win.location(cancel, 492, buttonY);
         cancel.addActionListener(e -> setDialogResult(DialogResult.CANCEL));
 
         add(ok);

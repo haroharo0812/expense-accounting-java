@@ -174,6 +174,10 @@ public final class DemoDataService {
         sql.append(String.join("\nUNION ALL\n",
                 targets.stream().map(t -> "SELECT N'" + t + "' AS TableName, COUNT_BIG(*) AS Cnt FROM dbo.[" + t + "]").toList()));
         sql.append(';');
+        /* Java 版の注意: 接続の使い回し (HikariCP) では SET の設定が次の利用者に残る
+           (C# の SqlClient は返すときに sp_reset_connection で戻す)。
+           NOCOUNT が残ると後の DELETE の件数が 0 になるので、ここで戻しておく */
+        sql.append(" SET NOCOUNT OFF;");
 
         var list = db.query(sql.toString(), r -> {
             var c = new DemoTableCount();
@@ -298,12 +302,93 @@ public final class DemoDataService {
     }
 
     private List<ForeignKey> foreignKeys() {
-        return db.query("""
+        return foreignKeyDetails().stream().map(f -> new ForeignKey(f.child(), f.parent())).toList();
+    }
 
-                SELECT OBJECT_NAME(f.parent_object_id) AS ChildTable,
-                       OBJECT_NAME(f.referenced_object_id) AS ParentTable
-                FROM sys.foreign_keys f;""",
-                r -> new ForeignKey(r.getString(0), r.getString(1)));
+    /**
+     * 外部キー 1 本の詳しい情報 (名前・参照している列・その列が NULL を許すか)。
+     * 環 (お互いに参照し合う組) を、参照の列を NULL にしてほどくために使う。
+     */
+    public record ForeignKeyDetail(String name, String child, String parent, List<String> columns, boolean nullable) { }
+
+    private List<ForeignKeyDetail> foreignKeyDetails() {
+        record Col(String name, String child, String parent, String column, boolean nullable) { }
+        var cols = db.query("""
+
+                SELECT f.name AS FkName,
+                       OBJECT_NAME(f.parent_object_id) AS ChildTable,
+                       OBJECT_NAME(f.referenced_object_id) AS ParentTable,
+                       c.name AS ColumnName, c.is_nullable AS IsNullable
+                FROM sys.foreign_keys f
+                JOIN sys.foreign_key_columns fc ON fc.constraint_object_id = f.object_id
+                JOIN sys.columns c ON c.object_id = fc.parent_object_id AND c.column_id = fc.parent_column_id
+                ORDER BY f.name, fc.constraint_column_id;""",
+                r -> new Col(r.getString(0), r.getString(1), r.getString(2), r.getString(3), r.getBool(4)));
+
+        var map = new java.util.LinkedHashMap<String, List<Col>>();
+        for (var c : cols) map.computeIfAbsent(c.name(), k -> new ArrayList<>()).add(c);
+        var list = new ArrayList<ForeignKeyDetail>();
+        for (var e : map.values()) {
+            var first = e.get(0);
+            list.add(new ForeignKeyDetail(first.name(), first.child(), first.parent(),
+                    e.stream().map(Col::column).toList(), e.stream().allMatch(Col::nullable)));
+        }
+        return list;
+    }
+
+    /** 消す順番と、その前に NULL にする参照 (環をほどくもの)。 */
+    public record DeletePlan(List<String> order, List<ForeignKeyDetail> nullFirst) { }
+
+    /**
+     * 消す順番を決める。
+     *
+     * C# 版の不具合を修正: C# 版は環 (m_project.EstimateId → t_estimate と t_estimate.ProjectId → m_project など)
+     * があると残りを名前順に並べるだけだったため、「参照されているので削除できません」(FK_es_project) で止まっていた。
+     * 環の中の外部キーのうち、列が NULL を許すものを先に NULL にしてからなら、その外部キーは順番から外せる。
+     * 環がほどけるまで繰り返す。
+     */
+    public static DeletePlan planForDelete(Collection<String> tables, Collection<ForeignKeyDetail> foreignKeys) {
+        var remainingFks = new ArrayList<>(foreignKeys);
+        var nullFirst = new ArrayList<ForeignKeyDetail>();
+        while (true) {
+            var plain = remainingFks.stream().map(f -> new ForeignKey(f.child(), f.parent())).toList();
+            var order = orderForDelete(tables, plain);
+            var stuck = stuckTables(tables, plain);
+            if (stuck.isEmpty()) return new DeletePlan(order, nullFirst);
+
+            var breakable = remainingFks.stream()
+                    .filter(f -> f.nullable() && stuck.contains(f.child()) && stuck.contains(f.parent())
+                            && !f.child().equalsIgnoreCase(f.parent()))
+                    .toList();
+            if (breakable.isEmpty()) return new DeletePlan(order, nullFirst);   // ほどけない。消すときに止まる
+
+            nullFirst.addAll(breakable);
+            remainingFks.removeAll(breakable);
+        }
+    }
+
+    /** orderForDelete で並べきれずに末尾へ回る表 (環に入っている表と、その親)。 */
+    static Set<String> stuckTables(Collection<String> tables, Collection<ForeignKey> foreignKeys) {
+        var set = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        set.addAll(tables);
+        var children = new TreeMap<String, Set<String>>(String.CASE_INSENSITIVE_ORDER);
+        for (var t : tables) children.put(t, new TreeSet<>(String.CASE_INSENSITIVE_ORDER));
+        for (var fk : foreignKeys) {
+            if (!set.contains(fk.child()) || !set.contains(fk.parent())) continue;
+            if (fk.child().equalsIgnoreCase(fk.parent())) continue;
+            children.get(fk.parent()).add(fk.child());
+        }
+        var done = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        var remaining = new ArrayList<>(tables);
+        while (true) {
+            var ready = remaining.stream().filter(t -> done.containsAll(children.get(t))).toList();
+            if (ready.isEmpty()) break;
+            done.addAll(ready);
+            remaining.removeAll(ready);
+        }
+        var stuck = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        stuck.addAll(remaining);
+        return stuck;
     }
 
     /*================================================================
@@ -349,15 +434,23 @@ public final class DemoDataService {
         var existing = existingTables();
 
         var targets = transactionTables().stream().filter(existing::contains).toList();
-        var order = orderForDelete(targets, foreignKeys());
+        var plan = planForDelete(targets, foreignKeyDetails());
+        var order = plan.order();
 
         var before = countRows().stream().collect(Collectors.toMap(
                 c -> c.tableName, c -> c.rowCount, (a, b) -> a, () -> new TreeMap<>(String.CASE_INSENSITIVE_ORDER)));
         var result = new DemoSwitchResult();
 
         db.inTransaction(tx -> {
+            /* 環をほどく: 参照の列を先に NULL にする (どうせ両方とも消す行) */
+            for (var fk : plan.nullFirst()) {
+                var set = String.join(", ", fk.columns().stream().map(c -> "[" + c + "] = NULL").toList());
+                var where = String.join(" OR ", fk.columns().stream().map(c -> "[" + c + "] IS NOT NULL").toList());
+                Database.execute(tx, "UPDATE dbo.[" + fk.child() + "] SET " + set + " WHERE " + where + ";");
+            }
+
             for (var table : order) {
-                var deleted = Database.execute(tx, "DELETE FROM dbo.[" + table + "];");
+                var deleted = Database.execute(tx, "SET NOCOUNT OFF; DELETE FROM dbo.[" + table + "];");
                 if (deleted <= 0) continue;
 
                 var c = new DemoTableCount();
@@ -471,19 +564,23 @@ public final class DemoDataService {
         if (deptCode == null)
             throw new BusinessException("部門が 1 つも登録されていません。02_master_seed.sql を先に実行してください。");
 
+        /* C# 版の不具合を修正: C# 版は m_partner.IsCustomer / IsSupplier を読んでいたが、
+           その列はスキーマ (db/01_schema.sql) に無く「列名 'IsCustomer' が無効です」で止まっていた。
+           得意先・仕入先の区別は持っていないので、グループ会社ではない有効な取引先から選ぶ */
         var customer = firstCode("""
 
                 SELECT TOP 1 PartnerCode FROM dbo.m_partner
-                WHERE IsActive = 1 AND IsCustomer = 1 ORDER BY PartnerCode;""");
+                WHERE IsActive = 1 AND GroupCompanyCode IS NULL ORDER BY PartnerCode;""");
         if (customer == null)
             customer = firstCode("SELECT TOP 1 PartnerCode FROM dbo.m_partner WHERE IsActive = 1 ORDER BY PartnerCode;");
         if (customer == null)
             throw new BusinessException("取引先が 1 つも登録されていません。");
 
-        var supplier = firstCode("""
+        var supplier = db.queryFirst("""
 
                 SELECT TOP 1 PartnerCode FROM dbo.m_partner
-                WHERE IsActive = 1 AND IsSupplier = 1 ORDER BY PartnerCode;""");
+                WHERE IsActive = 1 AND GroupCompanyCode IS NULL AND PartnerCode <> @Customer
+                ORDER BY PartnerCode DESC;""", r -> r.getString(0), p("@Customer", customer));
         if (supplier == null) supplier = customer;
 
         var managerId = Conv.toInt(db.scalar("""

@@ -43,6 +43,9 @@ public final class ClusterMonitorView extends ViewBase {
     private final Timer timer = new Timer(3000, e -> refreshQuiet());
     private final JCheckBox auto = new JCheckBox("自動更新", false);
 
+    private kikan.app.win.WPanel nodeCard;
+    private kikan.app.win.WPanel detailCard;
+
     private List<Job> jobRows = new ArrayList<>();
 
     public ClusterMonitorView(Session session) {
@@ -60,7 +63,7 @@ public final class ClusterMonitorView extends ViewBase {
                 Ui.col("Done", "処理済", 80, true),
                 Ui.col("Heartbeat", "最終通知", 160));
 
-        var nodeCard = Ui.card("ノード (処理を実行しているプロセス)");
+        nodeCard = Ui.card("ノード (処理を実行しているプロセス)");
         Win.dock(nodeCard, Dock.TOP);
         Win.height(nodeCard, 190);
         nodeCard.add(nodes);
@@ -113,7 +116,7 @@ public final class ClusterMonitorView extends ViewBase {
         tabs.addTab("実行ログ", tab(logs));
         tabs.addTab("分割の規則", tab(rules));
 
-        var detailCard = Ui.card("内訳");
+        detailCard = Ui.card("内訳");
         Win.dock(detailCard, Dock.BOTTOM);
         Win.height(detailCard, 300);
         detailCard.add(tabs);
@@ -124,6 +127,22 @@ public final class ClusterMonitorView extends ViewBase {
         add(nodeCard);
         add(buildFilter());
         add(header);
+    }
+
+    /** 幅に合わせて組み替える処理 (doLayout の前に呼ぶ)。 */
+    private final java.util.List<java.util.function.IntConsumer> relayouts = new java.util.ArrayList<>();
+
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        if (relayouts != null) for (var r : relayouts) r.accept(getWidth() - in.left - in.right);
+        /* 高さが足りないとき (メイン画面が最小のとき) は、上の段を縮めて下の一覧が見えるようにする */
+        if (relayouts != null) {
+            int h = getHeight() - in.top - in.bottom;
+            G9bLayout.setHeight(nodeCard, G9bLayout.scale(h, 578, 110, 828, 190));
+            G9bLayout.setHeight(detailCard, G9bLayout.scale(h, 578, 170, 828, 300));
+        }
+        super.doLayout();
     }
 
     /** 画面から外れたら自動更新を止める (C# の Disposed で Timer を捨てる)。 */
@@ -190,6 +209,15 @@ public final class ClusterMonitorView extends ViewBase {
         Win.add(bottom, auto, x + 8, 14);
 
         Win.add(bottom, summary, x + 100, 14);
+
+        /* C# 版の不具合を修正: 狭い画面では集計の文が右にはみ出していた。収まらないときは 2 段目へ移す */
+        final var sx = x + 100;
+        relayouts.add(width -> {
+                boolean one = sx + Math.max(260, summary.getPreferredSize().width) <= width;
+                G9bLayout.moveTo(summary, one ? sx : 0, one ? 14 : 50);
+                int h = one ? 48 : 72;
+                if (Win.heightOf(bottom) != h) Win.height(bottom, h);
+        });
         return bottom;
     }
 

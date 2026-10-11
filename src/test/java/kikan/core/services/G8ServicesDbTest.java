@@ -31,7 +31,10 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class G8ServicesDbTest {
 
-    static final String BI_DB = "ExpenseAccountingBiDb_JavaTest_G8";
+    /** 使い捨てのコピー先。テスト用 DB の名前から作る (-TestDb ごとに別になる。既定は ExpenseAccountingBiDb_JavaTest_G8)。 */
+    static final String BI_DB = TestDb.NAME.startsWith("ExpenseAccountingDb")
+            ? "ExpenseAccountingBiDb" + TestDb.NAME.substring("ExpenseAccountingDb".length())
+            : TestDb.NAME + "_Bi";
 
     static Database db;
     static AuditService audit;

@@ -162,10 +162,11 @@ public final class NoteEditForm extends FormBase {
 
         card.add(targets);
 
-        Win.location(pickedTotal, 16, 316);
+        /* C# は (16, 316) に置いていて、表の 2 行目に重なっていた。
+           Java 版では表の下 (登録ボタンの段の左) に置く。 */
+        Win.location(pickedTotal, 16, 578);
         add(card);
         add(pickedTotal);
-        Win.bringToFront(pickedTotal);
     }
 
     private void buildButtons() {

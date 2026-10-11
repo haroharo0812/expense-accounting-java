@@ -180,7 +180,9 @@ public final class SalesQuotationEditForm extends FormBase {
     }
 
     private WPanel buildBottom() {
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(92).back(Ui.Surface).padding(0, 10, 0, 0);
+        // 最小幅 (1100) ではボタンと合計表示が並びきらないため、そのときは合計表示を下の行へ回す (C# は重なる)
+        var bottom = new G5aLayout.StackBar(92, 52, 8);
+        bottom.back(Ui.Surface).padding(0, 10, 0, 0);
 
         var save = Ui.primaryButton("保存", 100);
         save.addActionListener(e -> save());
@@ -211,12 +213,10 @@ public final class SalesQuotationEditForm extends FormBase {
             flow.addAll(accept, lose, reset, order, invoice, close);
         else
             flow.addAll(save, submit, accept, lose, reset, order, invoice, close);
-        bottom.add(flow);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(560).back(Ui.Surface);
+        var right = new WPanel().dock(Dock.RIGHT).back(Ui.Surface);
         Win.add(right, totals, 0, 8);
         Win.add(right, margin, 0, 34);
-        bottom.add(right);
+        bottom.set(flow, right, 560);
 
         return bottom;
     }

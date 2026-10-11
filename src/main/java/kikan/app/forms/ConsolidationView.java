@@ -48,6 +48,27 @@ public final class ConsolidationView extends ViewBase {
     private List<Consolidation> rows = new ArrayList<>();
     private Consolidation current;
 
+    private WPanel left;
+    private WPanel bottomRow;
+    private List<List<RowWrap.Item>> buttonGroups;
+
+    /**
+     * 狭い画面への対応 (C# は左の一覧を 820px に固定していて、狭いと右の内訳が潰れ、
+     * ボタンも右端で切れていた)。一覧は幅の 55% までにし、ボタンは折り返す。
+     */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var width = getWidth() - in.left - in.right;
+        RowWrap.width(left, Math.max(360, Math.min(820, width * 55 / 100)));
+        var lines = RowWrap.place(0, 4, width, 34, 0, buttonGroups);
+        var top = 4 + lines * 34;
+        RowWrap.move(progress, 0, top);
+        RowWrap.move(summary, 0, top + 20);
+        RowWrap.height(bottomRow, top + 40);
+        super.doLayout();
+    }
+
     public ConsolidationView(Session session) {
         super(session);
         Win.size(progress, 420, 18);
@@ -64,7 +85,7 @@ public final class ConsolidationView extends ViewBase {
                 Ui.col("Companies", "対象会社", 80, true));
         list.onSelectionChanged(this::showDetail);
 
-        var left = Ui.card("連結パッケージ");
+        left = Ui.card("連結パッケージ");
         left.dock(Dock.LEFT);
         left.width(820);
         left.add(list);
@@ -148,13 +169,17 @@ public final class ConsolidationView extends ViewBase {
         del.addActionListener(e -> deletePackage());
 
         var x = 0;
+        var groups = new ArrayList<List<kikan.app.forms.RowWrap.Item>>();
         for (JButton b : new JButton[] {create, importBtn, intercoBtn, auto, add, fix, del}) {
             Win.add(bottom, b, x, 4);
             x += Win.widthOf(b) + 8;
+            groups.add(List.of(RowWrap.Item.of(b, Win.widthOf(b) + 8, 0)));
         }
 
         Win.add(bottom, progress, 0, 38);
         Win.add(bottom, summary, 0, 58);
+        buttonGroups = groups;
+        bottomRow = bottom;
         return bottom;
     }
 

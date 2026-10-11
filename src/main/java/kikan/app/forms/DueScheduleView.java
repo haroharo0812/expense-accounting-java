@@ -69,6 +69,9 @@ public final class DueScheduleView extends ViewBase {
     /** 選んだ行による絞り込み。null なら期間全体。 */
     private DueFilter drill;
 
+    /** 内訳のカード。高さを画面の高さに合わせて変える。 */
+    private final WPanel detailCard;
+
     public DueScheduleView(Session session) {
         super(session);
         Win.dock(tabs, Dock.FILL);
@@ -121,7 +124,7 @@ public final class DueScheduleView extends ViewBase {
                 Ui.moneyCol("Amount", "金額", 130),
                 Ui.col("Description", "内容", 260));
 
-        var detailCard = Ui.card("内訳");
+        detailCard = Ui.card("内訳");
         detailCard.dock(Dock.BOTTOM);
         detailCard.height(250);
         detailCard.add(detail);
@@ -145,6 +148,16 @@ public final class DueScheduleView extends ViewBase {
         add(header);
     }
 
+    /** 高さに合わせて、下の「内訳」を 150〜250 の間で縮める (C# は 250 で固定)。 */
+    @Override
+    public void doLayout() {
+        if (detailCard != null) {
+            int h = Math.clamp((getHeight() - 300) / 2, 150, 250);
+            if (Win.heightOf(detailCard) != h) Win.height(detailCard, h);
+        }
+        super.doLayout();
+    }
+
     /*================================================================
      * 組み立て
      *==============================================================*/
@@ -157,7 +170,9 @@ public final class DueScheduleView extends ViewBase {
     }
 
     private WPanel filterPanel() {
-        var p = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        /* C# は 1 段に並べていて幅が 1240 ほど要り、メイン画面を最小 (中の幅 約 890) にすると
+           「表示」ボタンがはみ出していた。Java 版では 2 段に分ける。 */
+        var p = new WPanel().dock(Dock.TOP).height(94).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
 
         var x = 14;
         Win.add(p, Ui.caption("期間"), x, 14); x += 40;
@@ -175,18 +190,20 @@ public final class DueScheduleView extends ViewBase {
         Win.add(p, Ui.caption("区分"), x, 14); x += 38;
         direction.addItems("入金と支払", "入金のみ", "支払のみ");
         direction.setSelectedIndex(0);
-        Win.add(p, direction, x, 10); x += 130;
+        Win.add(p, direction, x, 10);
 
-        Win.add(p, Ui.caption("取引先"), x, 14); x += 50;
-        Win.add(p, partnerPick, x, 10); x += 210;
+        /*--- 2 段目 ---*/
+        x = 14;
+        Win.add(p, Ui.caption("取引先"), x, 50); x += 50;
+        Win.add(p, partnerPick, x, 46); x += 210;
 
-        Win.add(p, Ui.caption("期首の残高"), x, 14); x += 78;
+        Win.add(p, Ui.caption("期首の残高"), x, 50); x += 78;
         opening.setMaximum(new BigDecimal("999999999999"));
         opening.setMinimum(new BigDecimal("-999999999999"));
-        Win.add(p, opening, x, 10); x += 160;
+        Win.add(p, opening, x, 46); x += 160;
 
         var show = Ui.primaryButton("表示", 80);
-        Win.location(show, x, 9);
+        Win.location(show, x, 45);
         show.addActionListener(e -> {
             drill = null;
             reloadData();
@@ -197,15 +214,17 @@ public final class DueScheduleView extends ViewBase {
     }
 
     private WPanel summaryBar() {
-        var p = new WPanel().dock(Dock.TOP).height(46).back(Ui.Surface).padding(12, 6, 12, 6);
+        /* C# は内訳の見出しを右端から 420 の位置に置いていて、幅が狭いと合計の文に重なった。
+           Java 版では 3 段 (合計 / 注意 / 内訳の見出し) に分け、解除ボタンだけ右寄せにする。 */
+        var p = new WPanel().dock(Dock.TOP).height(66).back(Ui.Surface).padding(12, 6, 12, 6);
 
-        Win.location(totals, 14, 6);
-        Win.location(alert, 14, 25);
+        Win.location(totals, 14, 4);
+        Win.location(alert, 14, 24);
+        Win.location(detailHead, 14, 44);
         p.add(totals);
         p.add(alert);
+        p.add(detailHead);
 
-        /* C# は作った直後 (幅 200) の位置から右寄せにしている :
-           ボタンは右端から 20、見出しは右端が右から 420 の位置 (文字が増えると左へ伸びる) */
         var clear = Ui.normalButton("絞り込みを解除", 130);
         Win.location(clear, 200 - 150, 7);
         Win.anchor(clear, Win.Anchor.TOP, Win.Anchor.RIGHT);
@@ -215,11 +234,6 @@ public final class DueScheduleView extends ViewBase {
             loadDetail();
         });
         p.add(clear);
-
-        Win.location(detailHead, 200 - 420, 12);
-        Win.anchor(detailHead, Win.Anchor.TOP, Win.Anchor.RIGHT);
-        detailHead.putClientProperty("win.anchorGap", new Point(420, 0));
-        p.add(detailHead);
 
         return p;
     }

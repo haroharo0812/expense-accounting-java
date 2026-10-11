@@ -66,7 +66,8 @@ public final class GeneralRequestEditForm extends FormBase {
 
     private final EvidencePanel evidence;
     private final DefaultListModel<String> issueModel = new DefaultListModel<>();
-    private final JList<String> issues = new JList<>(issueModel);
+    // 長い警告も読めるよう折り返す (C# の ListBox は右で切れていた)
+    private final JList<String> issues = kikan.app.controls.LabelText.wrappingList(issueModel);
 
     public GeneralRequestEditForm(Session session, GeneralRequest request, RequestType type) {
         this.session = session;
@@ -104,7 +105,8 @@ public final class GeneralRequestEditForm extends FormBase {
         var header = Ui.pageHeader(type.typeName, type.description);
 
         /*--- 共通ヘッダ ---*/
-        var top = new WPanel().dock(Dock.TOP).height(178).back(Color.WHITE).padding(16, 12, 16, 8).border(Ui.Border);
+        // C# は 178 で、本文の入力欄 (高さ 70) の下が切れていた
+        var top = new WPanel().dock(Dock.TOP).height(194).back(Color.WHITE).padding(16, 12, 16, 8).border(Ui.Border);
 
         var y = 12;
         add(top, Ui.caption("申請番号"), 16, y + 4);
@@ -193,6 +195,9 @@ public final class GeneralRequestEditForm extends FormBase {
         Win.add(parent, child, x, y);
     }
 
+    /** 入力項目の幅。C# は 430 で、画面が最小の大きさのとき入力項目の枠から右にはみ出していた。 */
+    private static final int FieldWidth = 360;
+
     /** 申請種別の定義から入力項目を組み立てる。 */
     private void buildFields() {
         fields.removeAll();
@@ -207,7 +212,7 @@ public final class GeneralRequestEditForm extends FormBase {
 
             JComponent input = switch (f.fieldType) {
                 case FieldTypes.Multiline -> {
-                    var t = new TextArea(430, 76);
+                    var t = new TextArea(FieldWidth, 76);
                     t.setFont(Ui.FontBase);
                     yield t;
                 }
@@ -224,7 +229,7 @@ public final class GeneralRequestEditForm extends FormBase {
                 }
                 case FieldTypes.Amount -> Ui.money(150);
                 case FieldTypes.Choice -> buildChoice(f);
-                default -> Ui.text(430);
+                default -> Ui.text(FieldWidth);
             };
 
             Win.add(fields, input, 160, y);
@@ -234,7 +239,7 @@ public final class GeneralRequestEditForm extends FormBase {
 
             if (f.hintText != null && !f.hintText.isBlank()) {
                 var hint = Ui.label(f.hintText, Ui.FontSub, Ui.TextSub);
-                Win.add(fields, hint, 162, y + h + 1, 430, 18);
+                Win.add(fields, hint, 162, y + h + 1, FieldWidth, 18);
                 h += 20;
             }
 

@@ -39,6 +39,17 @@ public final class GroupBiView extends ViewBase {
 
     private List<GroupPerformanceRow> rows = new ArrayList<>();
 
+    private WPanel charts;
+
+    /** 低い画面では、グラフと表で高さを分け合う (C# はグラフを 300px に固定していて、表が潰れていた)。 */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var rest = getHeight() - in.top - in.bottom - 62 - 46 - 48;
+        RowWrap.height(charts, RowWrap.share(rest, 200, 300));
+        super.doLayout();
+    }
+
     public GroupBiView(Session session) {
         super(session);
         chartSales.dock(Dock.FILL);
@@ -65,7 +76,7 @@ public final class GroupBiView extends ViewBase {
         card.add(grid);
 
         /* C# の TableLayoutPanel (2 列 × 50%)。セルの中は Margin 3 */
-        var charts = new WPanel(new GridLayout(1, 2, 6, 0)).dock(Dock.BOTTOM).height(300).back(Color.WHITE).padding(3);
+        charts = new WPanel(new GridLayout(1, 2, 6, 0)).dock(Dock.BOTTOM).height(300).back(Color.WHITE).padding(3);
 
         var c1 = Ui.card("会社別 売上と営業利益");
         c1.add(chartSales);
@@ -167,8 +178,9 @@ public final class GroupBiView extends ViewBase {
         chartTrend.kind = ChartKind.Line;
         chartTrend.setData(
                 trend.stream().map(GroupMonthlyRow::label).toList(),
-                new ChartSeries("グループ売上", ChartPanel.paletteAt(0), trend.stream().map(t -> t.totalSales).toList()),
-                new ChartSeries("グループ利益", ChartPanel.paletteAt(2), trend.stream().map(t -> t.totalProfit).toList()));
+                // C# 版の不具合を修正: 種類を Line にしても系列が AsLine でないと棒で描かれていた。線として描く
+                new ChartSeries("グループ売上", ChartPanel.paletteAt(0), trend.stream().map(t -> t.totalSales).toList()).asLine(true),
+                new ChartSeries("グループ利益", ChartPanel.paletteAt(2), trend.stream().map(t -> t.totalProfit).toList()).asLine(true));
     }
 
     /*--- テスト用 ---*/

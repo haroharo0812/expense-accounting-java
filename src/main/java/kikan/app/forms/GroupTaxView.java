@@ -30,10 +30,23 @@ public final class GroupTaxView extends ViewBase {
     private final NumericUpDown rate = new NumericUpDown();
     private final DataGridView grid = Ui.grid();
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextMain);
-    private final JLabel note = Ui.label(
-            Ui.toHtml("この画面はグループ通算の効果を掴むための試算です。通算前の欠損金の切捨てや投資簿価修正などは反映していません。"
-                    + "申告に使う前に、税理士または顧問先の確認を受けてください。", 1190),
-            Ui.FontSub, Ui.Warning);
+    private static final String NoteText = "この画面はグループ通算の効果を掴むための試算です。通算前の欠損金の切捨てや投資簿価修正などは反映していません。"
+            + "申告に使う前に、税理士または顧問先の確認を受けてください。";
+    private final JLabel note = Ui.label(Ui.toHtml(NoteText, 1190), Ui.FontSub, Ui.Warning);
+    private int noteWidth = 1190;
+
+    /** 注記は画面の幅で折り返す (C# は幅 1200 固定で、狭いと右端が切れていた)。 */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var width = Math.min(1190, getWidth() - in.left - in.right - 10);
+        if (width > 100 && width != noteWidth) {
+            noteWidth = width;
+            note.setText(Ui.toHtml(NoteText, width));
+            Win.size(note, width + 10, 32);
+        }
+        super.doLayout();
+    }
 
     private GroupTaxResult result;
 

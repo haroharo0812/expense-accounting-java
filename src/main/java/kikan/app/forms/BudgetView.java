@@ -33,6 +33,10 @@ public final class BudgetView extends ViewBase {
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
     private final JLabel status = Ui.label("", Ui.FontBold, Ui.TextMain);
 
+    private WPanel bottomRow;
+    private FlowPanel buttonFlow;
+    private WPanel rightInfo;
+
     private List<Budget> rows = new ArrayList<>();
     private Budget current;
 
@@ -124,7 +128,20 @@ public final class BudgetView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        bottomRow = bottom;
+        buttonFlow = flow;
+        rightInfo = right;
         return bottom;
+    }
+
+    /** 狭い画面では、状態と合計の説明をボタンの下の段へ回す (C# は右側に固定で、狭いと重なっていた)。 */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var width = getWidth() - in.left - in.right;
+        var content = Math.max(Win.widthOf(status), Win.widthOf(summary));
+        RowWrap.stack(bottomRow, rightInfo, 500, content, buttonFlow, 48, 42, width);
+        super.doLayout();
     }
 
     @Override

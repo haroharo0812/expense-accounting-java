@@ -39,6 +39,8 @@ public final class DetailDrillForm extends FormBase {
     private final Session session;
     private final DetailFilter filter;
     private final BigDecimal expected;
+    /** 損益振替 (TRANSFER) の仕訳を含めるか。集計 (試算表の「決算振替を含む」) と揃える。 */
+    private final boolean includeTransfer;
 
     private final DataGridView grid = Ui.grid();
     private final JLabel foot = Ui.label("", Ui.FontBase, Ui.TextSub);
@@ -53,9 +55,20 @@ public final class DetailDrillForm extends FormBase {
 
     /** @param expected 集計側の数字。渡すと突き合わせを表示する。 */
     public DetailDrillForm(Session session, DetailFilter filter, String title, BigDecimal expected) {
+        this(session, filter, title, expected, true);
+    }
+
+    /**
+     * @param expected        集計側の数字。渡すと突き合わせを表示する。
+     * @param includeTransfer 損益振替 (TRANSFER) の仕訳を含めるか。集計側の条件と同じにする
+     *                        (次期繰越 (CARRY) は集計と同じく常に除く)。
+     */
+    public DetailDrillForm(Session session, DetailFilter filter, String title, BigDecimal expected,
+                           boolean includeTransfer) {
         this.session = session;
         this.filter = filter;
         this.expected = expected;
+        this.includeTransfer = includeTransfer;
 
         setText("明細 : " + title);
         size(1120, 640);
@@ -138,7 +151,7 @@ public final class DetailDrillForm extends FormBase {
                     : new ArrayList<>(List.of(Codes.SrcJournal));
 
             var holder = new DetailResult[] {new DetailResult()};
-            Ui.busy(this, () -> holder[0] = session.detailSearch.drillDown(filter));
+            Ui.busy(this, () -> holder[0] = session.detailSearch.drillDown(filter, includeTransfer));
             var result = holder[0];
 
             rows = result.rows;

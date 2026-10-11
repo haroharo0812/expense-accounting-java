@@ -323,4 +323,15 @@ class GeneralRequestServiceTest {
         f.requestTypeCode = "TRIP";
         assertEquals(List.of(), general().search(f));
     }
+
+    @Test
+    void 保存した画面のままもう一度保存できる() {
+        var id = newRingiDraft("G1a 稟議 再保存", 10_000);
+        var r = general().get(id);
+        r.title = "1 回目";
+        general().save(user("yamada"), r);
+        r.title = "2 回目";
+        general().save(user("yamada"), r);
+        assertEquals("2 回目", general().get(id).title);
+    }
 }

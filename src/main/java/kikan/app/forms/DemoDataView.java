@@ -50,6 +50,8 @@ public final class DemoDataView extends ViewBase {
 
     private final TextBox note = Ui.text(320);
 
+    private WPanel historyCard;
+
     private DemoState current = new DemoState();
     private List<DemoDataService.PresetEntry> presets = new ArrayList<>();
 
@@ -78,7 +80,7 @@ public final class DemoDataView extends ViewBase {
         reload.addActionListener(e -> reloadData());
 
         var bar = new WPanel().dock(Dock.TOP).height(48).back(Color.WHITE).padding(0, 8, 0, 0);
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Color.WHITE);
+        var flow = new FlowPanel().back(Color.WHITE);
         flow.addAll(apply, clear, cap("メモ"), note, reload);
         bar.add(flow);
 
@@ -86,6 +88,8 @@ public final class DemoDataView extends ViewBase {
         Win.add(right, state, 0, 4);
         Win.add(right, rows, 0, 24);
         bar.add(right);
+        /* C# 版の不具合を修正: 幅が足りないと右の集計が最後のボタンに重なっていた。狭いときは下の段へ移す */
+        relayouts.add(G9bLayout.responsiveBar(bar, flow, right, 48, 400, 46, 8));
 
         /*--- 業種 ---*/
         types.columns.addRange(
@@ -107,6 +111,11 @@ public final class DemoDataView extends ViewBase {
                 Ui.col("Rows", "行数", 110, true, "#,##0"));
 
         var countCard = Ui.card("いま入っている伝票データ (切り替えると、ここが消えます)");
+        /* 狭い画面では件数の欄を細くして、業種の一覧が読めるようにする (広いときは C# と同じ 560) */
+        relayouts.add(width -> {
+            int w = Math.min(560, width * 45 / 100);
+            if (Win.widthOf(countCard) != w) Win.width(countCard, w);
+        });
         Win.dock(countCard, Dock.RIGHT);
         Win.width(countCard, 560);
         countCard.add(counts);
@@ -126,7 +135,7 @@ public final class DemoDataView extends ViewBase {
                 Ui.col("Note", "メモ", 260),
                 Ui.col("User", "実施者", 110));
 
-        var historyCard = Ui.card("切り替えた記録");
+        historyCard = Ui.card("切り替えた記録");
         Win.dock(historyCard, Dock.BOTTOM);
         Win.height(historyCard, 200);
         historyCard.add(history);
@@ -136,6 +145,21 @@ public final class DemoDataView extends ViewBase {
         add(warning);
         add(bar);
         add(header);
+    }
+
+    /** 幅に合わせて組み替える処理 (doLayout の前に呼ぶ)。 */
+    private final java.util.List<java.util.function.IntConsumer> relayouts = new java.util.ArrayList<>();
+
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        if (relayouts != null) for (var r : relayouts) r.accept(getWidth() - in.left - in.right);
+        /* 高さが足りないとき (メイン画面が最小のとき) は、上の段を縮めて下の一覧が見えるようにする */
+        if (relayouts != null) {
+            int h = getHeight() - in.top - in.bottom;
+            G9bLayout.setHeight(historyCard, G9bLayout.scale(h, 578, 130, 828, 200));
+        }
+        super.doLayout();
     }
 
     private static JLabel cap(String text) {

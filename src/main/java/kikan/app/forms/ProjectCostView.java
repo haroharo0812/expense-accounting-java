@@ -62,7 +62,8 @@ public final class ProjectCostView extends ViewBase {
         add(filter, Ui.caption("配賦基準"), x, 14); x += 66;
         add(filter, rule, x, 10); x += 252;
 
-        add(filter, Ui.caption("対象年月"), x, 14); x += 66;
+        var periodCaption = Ui.caption("対象年月");
+        add(filter, periodCaption, x, 14); x += 66;
         period.setPlaceholderText("yyyyMM");
         period.setText(Fmt.d(LocalDate.now(), "yyyyMM"));
         add(filter, period, x, 10); x += 102;
@@ -74,6 +75,9 @@ public final class ProjectCostView extends ViewBase {
         var exec = Ui.primaryButton("配賦を実行", 110);
         exec.addActionListener(e -> executeAllocation());
         Win.add(filter, exec, x, 9);
+
+        // 狭い窓では「対象年月」から後ろを 2 段目へ回す
+        G6Layout.wrapRow(filter, java.util.List.of(periodCaption, period, calc, exec), 14, 40);
 
         var card = Ui.card("工事別の予算と実績");
         card.dock(Dock.FILL);
@@ -104,6 +108,14 @@ public final class ProjectCostView extends ViewBase {
                 Ui.col("Journal", "仕訳", 130),
                 Ui.col("Status", "状態", 80));
         allocCard.add(allocGrid);
+        // 低い窓では配賦の表を低くして、上の工事の表が潰れないようにする (広い窓では C# と同じ 200)
+        G6Layout.onLayout(this, () -> {
+            var in = getInsets();
+            int inner = getHeight() - in.top - in.bottom;
+            if (inner <= 0) return;
+            int h = Math.min(200, Math.max(110, inner / 4));
+            if (kikan.app.win.Win.heightOf(allocCard) != h) kikan.app.win.Win.height(allocCard, h);
+        });
 
         var bottom = new WPanel().dock(Dock.BOTTOM).height(64).back(Ui.Surface).padding(0, 10, 0, 0);
 
@@ -125,6 +137,8 @@ public final class ProjectCostView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        // 狭い窓 (メイン画面の最小幅) では集計を下へ回して、ボタンと重ならないようにする
+        G6Layout.wrapRight(bottom, flow, right, 700, 56);
 
         add(card);
         add(bottom);

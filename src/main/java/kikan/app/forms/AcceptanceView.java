@@ -138,6 +138,9 @@ public final class AcceptanceView extends ViewBase {
         }
 
         Win.add(bottom, summary, x + 12, 14);
+        // 狭い窓では集計をボタンの下の段へ回す (幅は集計の文字が収まる大きさ)
+        Win.width(summary, 440);
+        G6Layout.wrapRow(bottom, java.util.List.of(summary), 0, 30);
         return bottom;
     }
 

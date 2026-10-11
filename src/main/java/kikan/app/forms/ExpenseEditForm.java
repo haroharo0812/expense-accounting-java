@@ -62,7 +62,8 @@ public final class ExpenseEditForm extends FormBase {
     private final DataGridView lines = Ui.grid();
     private final JLabel totals = new JLabel();
     private final DefaultListModel<String> issueModel = new DefaultListModel<>();
-    private final JList<String> issues = new JList<>(issueModel);
+    // 長い警告も読めるよう折り返す (C# の ListBox は右で切れていた)
+    private final JList<String> issues = kikan.app.controls.LabelText.wrappingList(issueModel);
     private final EvidencePanel evidence;
     private final JTabbedPane sideTabs = new JTabbedPane();
 
@@ -405,10 +406,13 @@ public final class ExpenseEditForm extends FormBase {
             lines.setCurrentCell(lines.rows.get(selectIndex).cells(0));
 
         var nonDeductible = Dec.sum(request.lines, l -> l.nonDeductibleTax);
+        // C# は 1 行に並べていたため、画面が最小の大きさのとき右端で切れていた。
+        // 件数・合計 / 消費税 / 仮払 の行に分け、行数に合わせて高さを変える。
         var text =
-                "件数 " + request.lines.size() + " 件      税込合計 " + Fmt.n0(request.totalAmount) + " 円      " +
-                "費用計上額 " + Fmt.n0(request.totalNet) + " 円      控除対象消費税 " + Fmt.n0(request.totalTax) + " 円" +
-                (nonDeductible.signum() > 0 ? "      控除対象外消費税 " + Fmt.n0(nonDeductible) + " 円 (費用算入)" : "");
+                "件数 " + request.lines.size() + " 件    税込合計 " + Fmt.n0(request.totalAmount) + " 円    " +
+                "費用計上額 " + Fmt.n0(request.totalNet) + " 円\r\n" +
+                "控除対象消費税 " + Fmt.n0(request.totalTax) + " 円" +
+                (nonDeductible.signum() > 0 ? "    控除対象外消費税 " + Fmt.n0(nonDeductible) + " 円 (費用算入)" : "");
 
         if (Codes.PayAdvance.equals(selectedMethod()) && advance.getValue().signum() > 0) {
             var diff = request.totalAmount.subtract(advance.getValue());
@@ -418,6 +422,7 @@ public final class ExpenseEditForm extends FormBase {
         }
         totalsText = text;
         totals.setText(ExpenseLineForm.preHtml(text));
+        Win.height(totals, text.split("\r\n").length > 2 ? 76 : 56);
 
         runValidation(false);
     }

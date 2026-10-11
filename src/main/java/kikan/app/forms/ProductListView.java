@@ -45,7 +45,7 @@ public final class ProductListView extends ViewBase {
         var header = Ui.pageHeader("商品マスタ",
                 "販売する商品を登録します。1 つの商品に複数の仕入先を持たせられ、セット品・加工品は構成品から原価を積み上げます。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        var filter = new G5aLayout.WrapFilter();
 
         var x = 14;
         Win.add(filter, Ui.caption("種別"), x, 14); x += 40;
@@ -87,7 +87,8 @@ public final class ProductListView extends ViewBase {
         });
         card.add(grid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+        var bottom = new G5aLayout.StackBar(48, 26, 16);
+        bottom.back(Ui.Surface).padding(0, 10, 0, 0);
 
         var newBtn = Ui.primaryButton("商品を登録", 110);
         newBtn.addActionListener(e -> newProduct());
@@ -113,11 +114,10 @@ public final class ProductListView extends ViewBase {
         var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
         flow.addAll(newBtn, editBtn, copyBtn, costBtn, refreshBtn, deleteBtn, csvBtn);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(320).back(Ui.Surface);
+        var right = new WPanel().dock(Dock.RIGHT).back(Ui.Surface);
         Win.add(right, summary, 0, 16);
 
-        bottom.add(flow);
-        bottom.add(right);
+        bottom.set(flow, right, 320);
 
         add(card);
         add(bottom);

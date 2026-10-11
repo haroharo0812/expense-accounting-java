@@ -67,8 +67,8 @@ public final class ProductionPlanView extends ViewBase {
         right.dock(Dock.FILL);
         right.add(lines);
 
-        add(right);
-        add(left);
+        // Java 版: 窓が狭いときは左の一覧を縮めて、右の明細が潰れないようにする (広いときは C# と同じ 920)
+        add(G5bLayout.row(right, left, 920, 330));
         add(buildBottom());
         add(buildFilter());
         add(header);

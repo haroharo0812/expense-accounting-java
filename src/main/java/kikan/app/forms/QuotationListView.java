@@ -48,36 +48,29 @@ public final class QuotationListView extends ViewBase {
         var header = Ui.pageHeader("見積管理",
                 "購買・稟議などの申請に紐づけて相見積を登録し、比較したうえで採用します。採用した見積から発注を作成できます。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        // 検索条件 : C# は座標で並べるが、狭い窓で右側が隠れないよう折り返して並べる
+        var filter = new G3WrapPanel(Dock.TOP, Color.WHITE);
+        filter.padding(12, 8, 12, 8).border(Ui.Border);
 
         mine.setFont(Ui.FontBase);
         mine.setOpaque(false);
 
-        var x = 14;
-        Win.add(filter, Ui.caption("状態"), x, 14); x += 40;
         status.addItems("すべて", "下書き", "入手済", "採用", "不採用");
         status.setSelectedIndex(0);
-        Win.add(filter, status, x, 10); x += 142;
-
-        Win.add(filter, Ui.caption("取引先"), x, 14); x += 52;
-        Win.add(filter, partner, x, 10); x += 212;
-
-        Win.add(filter, Ui.caption("見積日"), x, 14); x += 52;
         from.setValue(LocalDate.of(LocalDate.now().getYear(), 1, 1));
-        Win.add(filter, from, x, 10); x += 138;
-        Win.add(filter, Ui.value("〜"), x, 14); x += 22;
         to.setValue(LocalDate.now().plusMonths(3));
-        Win.add(filter, to, x, 10); x += 142;
-
-        Win.add(filter, Ui.caption("キーワード"), x, 14); x += 70;
         keyword.setPlaceholderText("件名・見積番号");
-        Win.add(filter, keyword, x, 10); x += 190;
-
-        Win.add(filter, mine, x, 14); x += 170;
 
         var search = Ui.primaryButton("検索", 80);
-        Win.add(filter, search, x, 9);
         search.addActionListener(e -> reloadData());
+
+        filter.addAll(
+                G3WrapPanel.group(Ui.caption("状態"), status),
+                G3WrapPanel.group(Ui.caption("取引先"), partner),
+                G3WrapPanel.group(Ui.caption("見積日"), from, Ui.value("〜"), to),
+                G3WrapPanel.group(Ui.caption("キーワード"), keyword),
+                G3WrapPanel.group(mine),
+                G3WrapPanel.group(search));
 
         var card = Ui.card();
         card.dock(Dock.FILL);
@@ -86,7 +79,7 @@ public final class QuotationListView extends ViewBase {
                 Ui.col("Partner", "取引先", 170),
                 Ui.col("Title", "件名", 240),
                 Ui.col("Date", "見積日", 90),
-                Ui.col("Valid", "有効期限", 130),
+                Ui.col("Valid", "有効期限", 170),
                 Ui.moneyCol("Amount", "税込金額", 120),
                 Ui.moneyCol("Net", "税抜", 110),
                 Ui.col("Delivery", "納期", 70),
@@ -97,7 +90,6 @@ public final class QuotationListView extends ViewBase {
         });
         card.add(grid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
 
         var newBtn = Ui.primaryButton("見積を登録", 110);
         newBtn.addActionListener(e -> newQuotation());
@@ -126,14 +118,12 @@ public final class QuotationListView extends ViewBase {
         var csvBtn = Ui.normalButton("CSV出力", 100);
         csvBtn.addActionListener(e -> exportCsv());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
-        flow.addAll(newBtn, editBtn, compareBtn, adoptBtn, rejectBtn, resetBtn, orderBtn, deleteBtn, csvBtn);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(300).back(Ui.Surface);
-        Win.add(right, summary, 0, 16);
-
-        bottom.add(flow);
-        bottom.add(right);
+        // ボタン列と集計 : C# は左右にドッキングして狭い窓で重なるため、折り返して並べる
+        var bottom = new G3WrapPanel(Dock.BOTTOM, Ui.Surface);
+        bottom.padding(0, 7, 0, 0);
+        bottom.addAll(newBtn, editBtn, compareBtn, adoptBtn, rejectBtn, resetBtn, orderBtn, deleteBtn, csvBtn);
+        Win.margin(summary, 16, 11, 0, 0);
+        bottom.add(summary);
 
         add(card);
         add(bottom);

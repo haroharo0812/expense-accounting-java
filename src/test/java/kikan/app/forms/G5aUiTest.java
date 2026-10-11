@@ -88,6 +88,68 @@ class G5aUiTest {
     }
 
     @Test
+    void 最小の窓でも一覧画面が重ならない() {
+        var s = s();
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ProductListView(s), "G5a_最小_商品マスタ", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new SalesQuotationListView(s), "G5a_最小_販売見積", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new SalesProfitView(s), "G5a_最小_粗利管理", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new LotListView(s), "G5a_最小_製造ロット", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new InventoryView(s), "G5a_最小_在庫管理", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ProcessListView(s), "G5a_最小_工程マスタ", w, h));
+    }
+
+    /** ダイアログを最小の大きさにして撮る。 */
+    private static java.util.function.Consumer<kikan.app.win.FormBase> shrink() {
+        return f -> {
+            var m = f.getMinimumSize();
+            f.setSize(m.width, m.height);
+            f.validate();
+        };
+    }
+
+    @Test
+    void 最小の大きさでもダイアログが重ならない() {
+        var s = s();
+        assertEquals(List.of(), UiHarness.openDialog(() -> new ProductEditForm(s, s.product.get("B1010"), false), shrink(), "G5a_最小_商品の編集"));
+        assertEquals(List.of(), UiHarness.openDialog(() -> new ProductCostForm(s), shrink(), "G5a_最小_製造原価の反映"));
+        var q = s.salesQuote.createNew(s.currentUser());
+        q.lines.add(s.salesQuote.buildLine("A1010", BigDecimal.ONE, q.deptCode));
+        assertEquals(List.of(), UiHarness.openDialog(() -> new SalesQuotationEditForm(s, q, false), f -> {
+            shrink().accept(f);
+            ((SalesQuotationEditForm) f).linesGrid();
+        }, "G5a_最小_販売見積の編集"));
+        assertEquals(List.of(), UiHarness.openDialog(() -> new LotEditForm(s, null), shrink(), "G5a_最小_製造ロットの発行"));
+    }
+
+    @Test
+    void 期限切れで絞り込むと有効期限を過ぎた見積が出る() {
+        var s = s();
+        var q = s.salesQuote.createNew(s.currentUser());
+        q.partnerCode = "P0040";
+        q.title = "G5a 期限切れの見積";
+        q.quoteDate = LocalDate.now().minusDays(40);
+        q.expiryDate = LocalDate.now().minusDays(10);
+        q.lines.add(s.salesQuote.buildLine("A3010", BigDecimal.ONE, q.deptCode));
+        var id = s.salesQuote.save(s.currentUser(), q);
+
+        var view = new AtomicReference<SalesQuotationListView>();
+        assertEquals(List.of(), UiHarness.openView(s, () -> {
+            var v = new SalesQuotationListView(s);
+            view.set(v);
+            return v;
+        }, "G5a_販売見積_期限切れ"));
+        UiHarness.onEdt(() -> {
+            view.get().statusCombo().setSelectedIndex(5);
+            view.get().reloadData();
+        });
+        var ids = new ArrayList<Object>();
+        for (var r : view.get().grid().rows) ids.add(r.tag);
+        assertTrue(ids.contains(id), ids.toString());
+        for (var r : view.get().grid().rows) assertNotEquals(Codes.SqAccepted, s.salesQuote.get((Integer) r.tag, false).status);
+    }
+
+    @Test
     void 商品マスタの一覧に件数と仕入先が出る() {
         var s = s();
         var view = new AtomicReference<ProductListView>();

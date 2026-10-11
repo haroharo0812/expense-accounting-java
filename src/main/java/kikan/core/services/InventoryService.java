@@ -156,13 +156,10 @@ public final class InventoryService {
             var amount = Dec.roundHalfUp(diff.multiply(current.unitCost));
             var balance = actualQuantity;
 
-            Database.execute(tx, """
-
-                    UPDATE dbo.t_inventory
-                    SET Quantity = @Qty, Amount = @Amount, UpdatedAt = SYSDATETIME()
-                    WHERE ProductCode = @Code AND StockState = @State;""",
-                    p("@Code", productCode), p("@State", stockState), p("@Qty", actualQuantity),
-                    p("@Amount", Dec.roundHalfUp(actualQuantity.multiply(current.unitCost))));
+            // C# 版の不具合を修正: C# 版は UPDATE だけだったため、まだ在庫の行が無い商品 (帳簿 0) を棚卸で増やすと
+            // 入出庫の履歴だけが残り、在庫の行ができなかった。入庫と同じく、無ければ作る。
+            upsertStock(tx, productCode, stockState, actualQuantity, current.unitCost,
+                    Dec.roundHalfUp(actualQuantity.multiply(current.unitCost)));
 
             insertMove(tx, actor, moveDate, productCode, stockState, Codes.MoveAdjust,
                     diff, current.unitCost, amount, balance, "MANUAL", null, reason.strip());

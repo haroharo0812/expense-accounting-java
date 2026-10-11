@@ -109,8 +109,9 @@ public final class SubcontractView extends ViewBase {
         return panel;
     }
 
-    private WPanel buildBottom() {
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+    private kikan.app.win.FlowPanel buildBottom() {
+        // Java 版: 最小幅で集計が右端から切れないよう、ボタンと集計を折り返す列にした (並びは C# と同じ)
+        var bottom = G5bLayout.wrapBar().dock(Dock.BOTTOM).back(Ui.Surface).padding(0, 7, 0, 3);
 
         var add = Ui.primaryButton("新規作成", 100);
         add.addActionListener(e -> edit(true));
@@ -130,13 +131,13 @@ public final class SubcontractView extends ViewBase {
         var cancel = Ui.dangerButton("取消", 90);
         cancel.addActionListener(e -> cancel());
 
-        var x = 0;
         for (var b : new JButton[] {add, edit, place, supply, receive, cancel}) {
-            Win.add(bottom, b, x, 6);
-            x += Win.widthOf(b) + 8;
+            Win.margin(b, 0, 3, 8, 3);
+            bottom.add(b);
         }
 
-        Win.add(bottom, summary, x + 12, 14);
+        Win.margin(summary, 12, 11, 0, 3);
+        bottom.add(summary);
         return bottom;
     }
 

@@ -8,6 +8,7 @@ import kikan.core.models.ApprovalHistory;
 import kikan.core.models.ApprovalInboxItem;
 import kikan.core.models.ApprovalTask;
 import kikan.core.models.Codes;
+import kikan.core.models.EvidenceSource;
 import kikan.core.models.FieldTypes;
 import kikan.core.models.GeneralRequest;
 import kikan.core.models.GeneralRequestFilter;
@@ -462,6 +463,11 @@ public final class GeneralRequestService {
                         p("@Id", req.requestId), p("@No", entry.getKey()), p("@Value", value.strip()));
             }
 
+            // C# 版の不具合を修正: 保存後に RowVer を読み直していなかったため、同じ画面で
+            // もう一度保存する (申請に失敗して直してから再保存する) と「他の利用者が更新しました」で止まっていた。
+            req.rowVer = Database.queryFirst(tx, "SELECT RowVer FROM dbo.t_general_request WHERE RequestId = @Id;",
+                    r -> r.getBytes(0), p("@Id", req.requestId));
+
             return req.requestId;
         });
     }
@@ -478,6 +484,16 @@ public final class GeneralRequestService {
 
             if (!Codes.ReqDraft.equals(cur.status()))
                 throw new BusinessException("下書きの申請のみ削除できます。申請済みのものは取下げてください。");
+
+            // C# 版の不具合を修正: 下書きを削除しても証憑の登録 (t_evidence) が残り、どの申請にも属さない証憑になっていた。
+            // 登録だけを消す (ファイルの実体は消さない。証憑の「登録解除」と同じ)。フォルダをロックした証憑があれば削除しない。
+            var locked = Conv.toInt(Database.scalar(tx,
+                    "SELECT COUNT(*) FROM dbo.t_evidence WHERE SourceType = @T AND SourceId = @Id AND IsFolderLocked = 1;",
+                    p("@T", EvidenceSource.GeneralRequest), p("@Id", requestId)));
+            if (locked > 0)
+                throw new BusinessException("フォルダをロックした証憑があるため削除できません。先にロックを解除してください。");
+            Database.execute(tx, "DELETE FROM dbo.t_evidence WHERE SourceType = @T AND SourceId = @Id;",
+                    p("@T", EvidenceSource.GeneralRequest), p("@Id", requestId));
 
             Database.execute(tx, "DELETE FROM dbo.t_general_request WHERE RequestId = @Id;", p("@Id", requestId));
             AuditService.log(tx, actor, "GENERAL_DELETED", "GENERAL", String.valueOf(requestId), cur.no());

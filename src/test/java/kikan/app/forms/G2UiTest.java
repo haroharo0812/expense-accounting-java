@@ -145,7 +145,14 @@ class G2UiTest {
         /*--- 印刷プレビュー ---*/
         var layout = ReportOutput.resolve(s, ReportCatalog.TrialBalance);
         var table = ReportOutput.buildTable(grid, layout, "合計残高試算表", "テスト");
-        assertEquals(grid.rows.count(), table.rows.size());
+        // 画面の合計行は帳票の明細に入れない (帳票の合計行で二重に足さないため)
+        assertTrue(layout.showTotalRow);
+        assertEquals(grid.rows.count() - 1, table.rows.size());
+        var totalRow = table.buildTotalRow();
+        var bdIdx = -1;
+        for (var i = 0; i < table.columns.size(); i++) if (table.columns.get(i).columnKey.equals("BalanceDebit")) bdIdx = i;
+        assertTrue(bdIdx >= 0);
+        assertEquals(0, ((BigDecimal) last.cells("BalanceDebit").getValue()).compareTo((BigDecimal) totalRow[bdIdx]));
         assertFalse(table.columns.isEmpty());
         var printer = new ReportPrinter(table, layout, s.companyName());
         assertTrue(printer.pageCount() >= 1);
@@ -414,5 +421,40 @@ class G2UiTest {
         assertDec(calc.totalTaxDue, copy.totalTaxDue);
         assertEquals(calc.taxCalculation.stream().filter(l -> !"NOTE".equals(l.category)).map(l -> l.itemName + "=" + l.amount).toList(),
                 copy.taxCalculation.stream().map(l -> l.itemName + "=" + l.amount).toList());
+    }
+
+    /*================================================================
+     * 最小の窓 (メイン画面 1180×720 → 中の画面 890×610) で重ならないこと
+     *==============================================================*/
+
+    private static void openMin(Session s, Supplier<ViewBase> create, String shot) {
+        var errors = UiHarness.openView(s, create, shot, UiHarness.MIN_VIEW_WIDTH, UiHarness.MIN_VIEW_HEIGHT);
+        assertEquals(List.of(), errors, shot);
+    }
+
+    @Test
+    @Order(10)
+    void 最小の大きさでも全画面を開ける() {
+        var s = admin();
+        openMin(s, () -> new DashboardView(s), "G2_最小_ダッシュボード");
+        openMin(s, () -> new TrialBalanceView(s), "G2_最小_合計残高試算表");
+        openMin(s, () -> new LedgerView(s), "G2_最小_総勘定元帳");
+        openMin(s, () -> new StatementView(s), "G2_最小_損益計算書");
+        openMin(s, () -> new ExpenseSummaryView(s), "G2_最小_経費集計");
+        for (var i = 0; i < 3; i++) {
+            var tab = i;
+            openMin(s, () -> {
+                var x = new ClosingView(s);
+                x.tabs().setSelectedIndex(tab);
+                return x;
+            }, "G2_最小_締め_" + tab);
+            openMin(s, () -> {
+                var x = new TaxReturnView(s);
+                x.tabs().setSelectedIndex(tab);
+                return x;
+            }, "G2_最小_税務申告_" + tab);
+        }
+        var y = UiHarness.session("yamada");
+        openMin(y, () -> new DashboardView(y), "G2_最小_ダッシュボード_yamada");
     }
 }

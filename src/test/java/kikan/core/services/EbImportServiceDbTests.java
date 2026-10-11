@@ -291,4 +291,24 @@ class EbImportServiceDbTests {
         var used = assertThrows(BusinessException.class, () -> eb.deleteFormat(admin, "ZENGIN200"));
         assertTrue(used.getMessage().startsWith("この形式で取り込んだ記録が "), used.getMessage());
     }
+
+    @Test
+    @Order(10)
+    void 勘定日を読めない行は取り込まず理由を残す() throws IOException {
+        // C# 版は取り込んでしまい、入金伝票が今日の日付で計上されていた (Java 版で修正)
+        var format = eb.getFormat("CSV_STD");
+        var lines = new java.util.ArrayList<String>();
+        if (format.hasHeaderLine) lines.add("勘定日,入出金区分,金額,振込依頼人名,摘要");
+        lines.add("2026/10/01,1,1000,ｹﾞﾝｷｼｮｳｼﾞ,ﾌﾘｺﾐ");
+        lines.add("ﾋﾂﾞｹﾅｼ,1,2000,ｹﾞﾝｷｼｮｳｼﾞ,ﾌﾘｺﾐ");
+        var file = write("eb_baddate.csv", lines);
+
+        var result = eb.importFile(admin, file.toString(), "CSV_STD");
+
+        assertEquals(1, result.depositCount);
+        assertEquals(1, result.skippedCount);
+        int lineNo = format.hasHeaderLine ? 3 : 2;
+        assertTrue(result.warnings.contains(lineNo + " 行目 : 勘定日を読めないため取り込みません。"), result.warnings.toString());
+        assertTrue(eb.listLines(result.importId).stream().allMatch(l -> l.valueDate != null));
+    }
 }

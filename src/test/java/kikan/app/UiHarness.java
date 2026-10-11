@@ -97,6 +97,15 @@ public final class UiHarness {
      * 戻り値は、その間に出たエラー (例外・エラーメッセージ)。空なら成功。
      */
     public static List<String> openView(Session session, Supplier<ViewBase> create, String shotName) {
+        return openView(session, create, shotName, 1440, 860);
+    }
+
+    /** メイン画面が最小 (1180×720) のときの中の画面の大きさ。 */
+    public static final int MIN_VIEW_WIDTH = 890;
+    public static final int MIN_VIEW_HEIGHT = 610;
+
+    /** 大きさを指定して開く (最小の窓で重なりが無いかを見るとき: MIN_VIEW_WIDTH, MIN_VIEW_HEIGHT)。 */
+    public static List<String> openView(Session session, Supplier<ViewBase> create, String shotName, int width, int height) {
         Ui.testMessages.clear();
         var errors = new ArrayList<String>();
         onEdt(() -> {
@@ -106,7 +115,7 @@ public final class UiHarness {
                 frame = new JFrame(shotName);
                 frame.setUndecorated(true);
                 frame.getContentPane().add(view);
-                frame.setSize(1440, 860);
+                frame.setSize(width, height);
                 frame.setLocation(-3000, 0);
                 frame.setVisible(true);
                 frame.validate();

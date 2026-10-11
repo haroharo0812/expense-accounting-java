@@ -329,6 +329,16 @@ class ConstructionFlowTest {
 
         allocation.cancel(admin, id, "テスト");
         assertTrue(allocation.listHistory("202609").stream().anyMatch(h -> h.allocationId == id && Codes.AllocCanceled.equals(h.status)));
+
+        // 取り消した月に同じ基準で配賦し直せる (C# 版では UQ_t_allocation で失敗していた不具合を修正)
+        var redo = allocation.calculate("ALLOC_COMMON", "202609");
+        var id2 = allocation.execute(admin, redo, LocalDate.of(2026, 9, 30), true);
+        var after = allocation.listHistory("202609").stream().filter(h -> h.ruleCode.equals("ALLOC_COMMON")).toList();
+        assertEquals(1, after.size());
+        assertEquals(id2, after.get(0).allocationId);
+        assertTrue(after.get(0).isPosted());
+        assertEquals(redo.lines.size(), allocation.listLines(id2).size());
+        assertDec("80000", Dec.sum(allocation.listLines(id2), l -> l.amount));
     }
 
     @Test

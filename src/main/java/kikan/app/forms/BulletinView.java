@@ -105,9 +105,16 @@ public final class BulletinView extends ViewBase {
         var detailCard = Ui.card("本文");
         detailCard.dock(Dock.FILL);
 
-        var detailHeader = new WPanel().dock(Dock.TOP).height(66).back(Color.WHITE);
-        Win.add(detailHeader, detailTitle, 6, 6);
-        Win.add(detailHeader, detailInfo, 6, 38);
+        // C# 版は情報の行 (分類・期間・宛先・作成者) が 1 行で、本文欄が狭いと右が切れていた。
+        // 欄の幅で折り返すようにする (高さも 2 行分に広げた)
+        var detailHeader = new WPanel().dock(Dock.TOP).height(76).back(Color.WHITE).padding(6, 6, 0, 0);
+        Win.dock(detailTitle, Dock.TOP);
+        Win.height(detailTitle, 32);
+        detailTitle.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        Win.dock(detailInfo, Dock.FILL);
+        detailInfo.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        detailHeader.add(detailInfo);
+        detailHeader.add(detailTitle);
 
         detailCard.add(body);
         detailCard.add(detailHeader);
@@ -143,6 +150,8 @@ public final class BulletinView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        // 狭い窓ではボタンと件数の表示が重なっていた (C# 版の不具合を修正)。並びきらなければ表示を下の行へ回す
+        G7Responsive.wrapInfo(bottom, flow, right, 400, 48, 34);
 
         add(layout);
         add(bottom);
@@ -157,6 +166,12 @@ public final class BulletinView extends ViewBase {
         c.setForeground(Ui.TextMain);
         c.setOpaque(false);
         return c;
+    }
+
+    /** 欄の幅で折り返す文字 (連続した空白は詰めずに残す)。 */
+    private static String wrapping(String text) {
+        var esc = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("   ", "&nbsp;&nbsp; ");
+        return "<html>" + esc + "</html>";
     }
 
     private static void add(Container parent, JComponent child, int x, int y) {
@@ -235,8 +250,8 @@ public final class BulletinView extends ViewBase {
         }
 
         detailTitle.setText(b.title);
-        detailInfo.setText(b.categoryName() + " / " + b.importanceName() + "   " + b.periodText() + "   "
-                + "宛先 : " + b.targetText() + "   作成 : " + (b.createdByName != null ? b.createdByName : ""));
+        detailInfo.setText(wrapping(b.categoryName() + " / " + b.importanceName() + "   " + b.periodText() + "   "
+                + "宛先 : " + b.targetText() + "   作成 : " + (b.createdByName != null ? b.createdByName : "")));
         body.setText(b.body);
 
         if (!b.isRead && b.isPublished()) {

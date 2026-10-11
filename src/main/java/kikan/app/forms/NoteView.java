@@ -55,17 +55,18 @@ public final class NoteView extends ViewBase {
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
     private final JLabel detailHead = Ui.label("", Ui.FontBold, Ui.PrimaryDark);
 
-    private final JButton receive = Ui.primaryButton("受取を登録", 110);
-    private final JButton issue = Ui.normalButton("振出を登録", 110);
-    private final JButton settle = Ui.primaryButton("決済", 80);
-    private final JButton discount = Ui.normalButton("割引", 80);
-    private final JButton endorse = Ui.normalButton("裏書譲渡", 90);
-    private final JButton factor = Ui.normalButton("ファクタリング", 120);
-    private final JButton dishonor = Ui.dangerButton("不渡", 70);
-    private final JButton jump = Ui.normalButton("期日の延期", 100);
-    private final JButton cancel = Ui.dangerButton("取り消し", 90);
+    private final JButton receive = Ui.primaryButton("受取を登録", 96);
+    private final JButton issue = Ui.normalButton("振出を登録", 96);
+    private final JButton settle = Ui.primaryButton("決済", 72);
+    private final JButton discount = Ui.normalButton("割引", 72);
+    private final JButton endorse = Ui.normalButton("裏書譲渡", 86);
+    private final JButton factor = Ui.normalButton("ファクタリング", 104);
+    private final JButton dishonor = Ui.dangerButton("不渡", 64);
+    private final JButton jump = Ui.normalButton("期日の延期", 92);
+    private final JButton cancel = Ui.dangerButton("取り消し", 84);
 
     private List<Note> rows = new ArrayList<>();
+    private final WPanel bottom;
     private Note current;
     private List<Partner> partners = new ArrayList<>();
 
@@ -114,7 +115,7 @@ public final class NoteView extends ViewBase {
         top.add(grid);
         Win.dock(grid, Dock.FILL);
 
-        var bottom = Ui.card("この証書の動き");
+        bottom = Ui.card("この証書の動き");
         bottom.dock(Dock.BOTTOM);
         bottom.height(210);
         bottom.add(events);
@@ -134,12 +135,24 @@ public final class NoteView extends ViewBase {
         wireActions();
     }
 
+    /** 高さに合わせて、下の「この証書の動き」を 150〜210 の間で縮める (C# は 210 で固定)。 */
+    @Override
+    public void doLayout() {
+        if (bottom != null) {
+            int h = Math.clamp((getHeight() - 300) / 2, 150, 210);
+            if (Win.heightOf(bottom) != h) Win.height(bottom, h);
+        }
+        super.doLayout();
+    }
+
     /*================================================================
      * 組み立て
      *==============================================================*/
 
     private WPanel filterPanel() {
-        var p = new WPanel().dock(Dock.TOP).height(62).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        /* C# は 1 段に並べていて、幅が 1460 ほど要り「検索」ボタンが右端からはみ出していた。
+           Java 版では 2 段に分け、メイン画面が最小 (中の幅 約 890) でも収まるようにする。 */
+        var p = new WPanel().dock(Dock.TOP).height(98).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
 
         var x = 14;
         Win.add(p, Ui.caption("区分"), x, 14); x += 36;
@@ -158,22 +171,24 @@ public final class NoteView extends ViewBase {
         Win.add(p, status, x, 10); x += 120;
 
         Win.add(p, Ui.caption("取引先"), x, 14); x += 50;
-        Win.add(p, partner, x, 10); x += 210;
+        Win.add(p, partner, x, 10);
 
-        Win.add(p, Ui.caption("期日"), x, 14); x += 36;
+        /*--- 2 段目 ---*/
+        x = 14;
+        Win.add(p, Ui.caption("期日"), x, 50); x += 36;
         from.setValue(LocalDate.of(LocalDate.now().getYear(), 1, 1));
-        Win.add(p, from, x, 10); x += 138;
-        Win.add(p, Ui.value("〜"), x, 14); x += 22;
+        Win.add(p, from, x, 46); x += 138;
+        Win.add(p, Ui.value("〜"), x, 50); x += 22;
         to.setValue(LocalDate.now().plusYears(1));
-        Win.add(p, to, x, 10); x += 142;
+        Win.add(p, to, x, 46); x += 142;
 
-        Win.add(p, openOnly, x, 15); x += 100;
+        Win.add(p, openOnly, x, 51); x += 100;
 
         keyword.setPlaceholderText("番号・振出人");
-        Win.add(p, keyword, x, 10); x += 170;
+        Win.add(p, keyword, x, 46); x += 170;
 
         var search = Ui.primaryButton("検索", 80);
-        Win.location(search, x, 9);
+        Win.location(search, x, 45);
         search.addActionListener(e -> reloadData());
         p.add(search);
 
@@ -181,7 +196,9 @@ public final class NoteView extends ViewBase {
     }
 
     private WPanel actionPanel() {
-        var p = new WPanel().dock(Dock.TOP).height(46).back(Ui.Surface).padding(12, 7, 12, 7);
+        /* C# はボタンの右に件数と金額を並べていたが、最小幅では収まらないので
+           Java 版ではボタンを少し詰め、件数と金額は 2 段目に出す。 */
+        var p = new WPanel().dock(Dock.TOP).height(72).back(Ui.Surface).padding(12, 7, 12, 7);
 
         var x = 14;
         for (var b : new JButton[] {
@@ -192,7 +209,7 @@ public final class NoteView extends ViewBase {
             x += Win.widthOf(b) + 6;
         }
 
-        Win.location(summary, x + 10, 14);
+        Win.location(summary, 16, 46);
         p.add(summary);
 
         Win.location(detailHead, 14, 26);
@@ -301,8 +318,6 @@ public final class NoteView extends ViewBase {
         summary.setText(rows.size() + " 枚 (保有 " + held.size() + " 枚)   " +
                 "受取 " + Fmt.n0(inAmount) + " 円 / 支払 " + Fmt.n0(outAmount) + " 円 / 差引 " + Fmt.n0(inAmount.subtract(outAmount)) + " 円");
 
-        /* C# は最初の行が現在行のまま残る。Java の表は 2 行目以降を足すと選択が外れるので、選び直す */
-        if (grid.getCurrentRow() == null && grid.rows.count() > 0) grid.selectRow(0);
         loadDetail();
     }
 

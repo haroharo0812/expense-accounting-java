@@ -41,6 +41,27 @@ public final class ConsolWorksheetView extends ViewBase {
     private List<Consolidation> packages = new ArrayList<>();
     private List<ConsolWorksheetRow> rows = new ArrayList<>();
 
+    private WPanel profitCard;
+    private String profitText = "";
+
+    /** 連結損益の要約は幅で折り返し、入る高さにする (C# は幅 1200 固定で、狭いと右端が切れていた)。 */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var width = getWidth() - in.left - in.right - 28;
+        if (!profitText.isEmpty()) {
+            var html = Ui.toHtml(profitText, Math.max(200, width));
+            var plainWidth = profitText.lines().mapToDouble(l -> Ui.measure(l, Ui.FontBase).getWidth()).max().orElse(0);
+            var text = plainWidth <= width ? Ui.toHtml(profitText, 0) : html;
+            if (!text.equals(profit.getText())) profit.setText(text);
+            var h = profit.getPreferredSize().height;
+            RowWrap.width(profit, width);
+            RowWrap.height(profit, h);
+            RowWrap.height(profitCard, Math.max(92, 38 + h + 12));
+        }
+        super.doLayout();
+    }
+
     public ConsolWorksheetView(Session session) {
         super(session);
         Win.size(profit, 1200, 40);
@@ -53,7 +74,7 @@ public final class ConsolWorksheetView extends ViewBase {
         card.dock(Dock.FILL);
         card.add(grid);
 
-        var profitCard = Ui.card("連結損益");
+        profitCard = Ui.card("連結損益");
         profitCard.dock(Dock.BOTTOM);
         profitCard.height(92);
         Win.location(profit, 14, 38);
@@ -201,7 +222,9 @@ public final class ConsolWorksheetView extends ViewBase {
                 + "税引前当期純利益 " + Fmt.n0(s.pretaxProfit()) + "　　当期純利益 " + Fmt.n0(s.netProfit()) + "　　"
                 + "うち非支配株主に帰属 " + Fmt.n0(s.minorityProfit) + "　　親会社株主に帰属する当期純利益 " + Fmt.n0(s.parentNetProfit());
 
+        profitText = text;
         profit.setText(Ui.toHtml(text, 0));
+        revalidate();
         profit.setForeground(s.parentNetProfit().signum() >= 0 ? Ui.TextMain : Ui.Danger);
     }
 

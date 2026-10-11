@@ -547,6 +547,34 @@ class ManufacturingFlowTest {
         assertEquals(Codes.StockMaterial, summary.get(0).stockState());
     }
 
+    @Test
+    void 製造や在庫で使われた商品の削除は業務のメッセージで止める() {
+        // C# 版は外部キーの SQL エラーがそのまま出ていた
+        var keiri = user("keiri");
+        var np = product().createNew();
+        np.productCode = "G5A-DEL";
+        np.productName = "削除できない商品";
+        product().save(keiri, np, true);
+        inventory().receive(keiri, "G5A-DEL", Codes.StockMaterial, d("1"), d("100"), LocalDate.now(), "MANUAL", null, null);
+
+        var ex = assertThrows(BusinessException.class, () -> product().delete(keiri, "G5A-DEL"));
+        assertEquals("この商品は製造ロット・在庫・計画などの記録で使われているため削除できません。使わない場合は「無効」にしてください。",
+                ex.getMessage());
+        assertNotNull(product().get("G5A-DEL"));
+    }
+
+    @Test
+    void 在庫の行が無い商品も棚卸で数量を入れられる() {
+        // C# 版は履歴だけが残り、在庫の行ができなかった
+        var inv = inventory();
+        assertNull(inv.getStock("A1020", Codes.StockMaterial));
+        inv.adjust(user("keiri"), "A1020", Codes.StockMaterial, d("3"), LocalDate.now(), "初回棚卸");
+        var s = inv.getStock("A1020", Codes.StockMaterial);
+        assertNotNull(s);
+        assertDec("3", s.quantity);
+        assertEquals(1, inv.listMoves(filter("A1020", Codes.StockMaterial)).size());
+    }
+
     private static ManufacturingFilter filter(String product, String state) {
         var f = new ManufacturingFilter();
         f.productCode = product;

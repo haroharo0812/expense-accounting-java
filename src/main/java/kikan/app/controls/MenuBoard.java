@@ -141,6 +141,21 @@ public final class MenuBoard extends JComponent {
         repaint();
     }
 
+    /** 指定の幅で並べたときに必要な高さ (スクロールの中身の推奨サイズに使う)。 */
+    public int heightFor(int width) {
+        if (width <= 0) return measuredHeight;
+        if (width != measuredWidth) {
+            measuredWidth = width;
+            renderWidth = width;
+            try {
+                measuredHeight = measureHeight();
+            } finally {
+                renderWidth = 0;
+            }
+        }
+        return measuredHeight;
+    }
+
     /** 描画せずに配置だけ計算し、必要な高さを返す。 */
     public int measureHeight() {
         var img = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);

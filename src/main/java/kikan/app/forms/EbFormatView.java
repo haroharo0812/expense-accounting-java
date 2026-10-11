@@ -61,7 +61,6 @@ public final class EbFormatView extends ViewBase {
     }
 
     private WPanel buildBottom() {
-        var panel = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
 
         var addBtn = Ui.primaryButton("新規作成", 100);
         addBtn.addActionListener(e -> edit(true));
@@ -75,15 +74,8 @@ public final class EbFormatView extends ViewBase {
         var del = Ui.normalButton("削除", 90);
         del.addActionListener(e -> delete());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
-        flow.addAll(addBtn, editBtn, copy, del);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(520).back(Ui.Surface);
-        Win.add(right, summary, 0, 16);
-
-        panel.add(flow);
-        panel.add(right);
-        return panel;
+        // 狭い画面でも説明が切れないよう、ボタンに続けて並べ、入りきらなければ次の段へ (C# は右端の固定幅)
+        return G4Layout.bottomBar(Ui.Surface, summary, addBtn, editBtn, copy, del);
     }
 
     @Override
@@ -92,22 +84,23 @@ public final class EbFormatView extends ViewBase {
 
         formats.rows.clear();
         for (var f : rows) {
-            Ui.addRow(formats,
+            var ri = Ui.addRow(formats,
                     f.formatCode, f.formatName,
                     EbCodes.fileFormatName(f.fileFormat), f.fileEncoding,
                     f.isFixedLength() ? EbCodes.lengthUnitName(f.lengthUnit) : "—",
                     f.fields.size(), f.dateFormat,
                     f.isDefault ? "○" : "", f.isActive ? "○" : "",
                     f.description);
+            formats.rows.get(ri).tag = f;
         }
 
         var def = rows.stream().filter(f -> f.isDefault).findFirst().orElse(null);
         summary.setText(rows.size() + " 形式　既定 : " + (def != null ? def.formatName : "(未設定)"));
     }
 
+    /** 選んでいる形式 (C# 版の不具合を修正: 見出しで並べ替えても正しい形式を指すよう、行に結び付けた値で引く)。 */
     private EbFormat selected() {
-        var row = formats.getCurrentRow();
-        return row != null && row.index() >= 0 && row.index() < rows.size() ? rows.get(row.index()) : null;
+        return formats.currentTag() instanceof EbFormat f ? f : null;
     }
 
     private void edit(boolean isNew) {

@@ -26,7 +26,8 @@ public final class DashboardView extends ViewBase {
     /** 承認待ちの行に付ける目印 (C# の ValueTuple&lt;bool, int&gt;)。 */
     private record InboxTag(boolean isExpense, int requestId) { }
 
-    private final FlowPanel tiles = new FlowPanel();
+    private final TileFlow tiles = new TileFlow();
+    private final TileArea tileArea = new TileArea(tiles);
 
     private final DataGridView recent = Ui.grid();
     private final DataGridView approval = Ui.grid();
@@ -35,7 +36,7 @@ public final class DashboardView extends ViewBase {
 
     public DashboardView(Session session) {
         super(session);
-        tiles.dock(Dock.TOP).height(260).back(Ui.Surface).padding(0, 6, 0, 0);
+        tiles.back(Ui.Surface).padding(0, 6, 0, 0);
 
         var header = Ui.pageHeader("ダッシュボード", "自分の申請状況と、対応が必要な業務をまとめて表示します。");
         var body = new WPanel().dock(Dock.FILL).back(Ui.Surface);
@@ -68,7 +69,7 @@ public final class DashboardView extends ViewBase {
 
         body.add(split);
         body.add(new WPanel().dock(Dock.TOP).height(8).back(Ui.Surface));
-        body.add(tiles);
+        body.add(tileArea);
 
         add(body);
         add(header);
@@ -188,6 +189,7 @@ public final class DashboardView extends ViewBase {
 
         tiles.add(makeTile("今月の経費申請", Ui.yen(s.monthExpenseAmount), s.currentPeriodLabel, Ui.Accent));
         tiles.revalidate();
+        tileArea.revalidate();
         tiles.repaint();
 
         /*--- 自分の申請 ---*/
@@ -246,6 +248,72 @@ public final class DashboardView extends ViewBase {
             f.showDialog(this);
             reloadData();
         });
+    }
+
+    /*================================================================
+     * タイルの並ぶ領域
+     *==============================================================*/
+
+    /** タイル 1 枚の幅と高さ (余白を含む)。 */
+    private static final int TILE_W = 218 + 12, TILE_H = 108 + 12;
+
+    /** 幅に合わせて折り返すタイルの並び。スクロールの中で幅に追従する。 */
+    private static final class TileFlow extends FlowPanel implements javax.swing.Scrollable {
+        @Override public java.awt.Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+        @Override public int getScrollableUnitIncrement(java.awt.Rectangle r, int o, int d) { return 24; }
+        @Override public int getScrollableBlockIncrement(java.awt.Rectangle r, int o, int d) { return TILE_H; }
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+        @Override public boolean getScrollableTracksViewportHeight() { return false; }
+
+        /** 幅 width のときに必要な高さ。 */
+        int neededHeight(int width) {
+            var n = getComponentCount();
+            if (n == 0) return 6;
+            var perRow = Math.max(1, width / TILE_W);
+            return 6 + (n + perRow - 1) / perRow * TILE_H;
+        }
+
+        @Override
+        public java.awt.Dimension getPreferredSize() {
+            var w = getWidth() > 0 ? getWidth() : 1400;
+            return new java.awt.Dimension(w, neededHeight(w));
+        }
+    }
+
+    /**
+     * タイルの領域 (C# は高さ 260 固定。画面が狭いとタイルが 3 段以上になり、下の段が切れて見えなかった)。
+     * 必要な段数ぶん高くするが、下の表が使えるだけの高さ (220) は残し、入りきらなければスクロールする。
+     */
+    private static final class TileArea extends javax.swing.JScrollPane {
+        private final TileFlow flow;
+
+        TileArea(TileFlow flow) {
+            super(flow, VERTICAL_SCROLLBAR_AS_NEEDED, HORIZONTAL_SCROLLBAR_NEVER);
+            this.flow = flow;
+            setBorder(javax.swing.BorderFactory.createEmptyBorder());
+            getViewport().setBackground(Ui.Surface);
+            getVerticalScrollBar().setUnitIncrement(24);
+            Win.dock(this, Dock.TOP);
+        }
+
+        @Override
+        public java.awt.Dimension getPreferredSize() {
+            var parent = getParent();
+            int width = parent != null && parent.getWidth() > 0 ? parent.getWidth() : 1400;
+            int available = parent != null && parent.getHeight() > 0 ? parent.getHeight() - 8 - 220 : 1000;
+            var needed = flow.neededHeight(width);
+            if (needed > Math.max(available, TILE_H + 6)) {
+                // スクロールバーの分だけ幅が狭まるので、その幅で数え直す
+                needed = flow.neededHeight(width - getVerticalScrollBar().getPreferredSize().width);
+            }
+            var target = Math.max(needed, Math.min(260, Math.max(available, 0)));
+            var cap = Math.max(available, TILE_H + 6);
+            if (target > cap) {
+                // 入りきらないときは段の切れ目で止める (タイルが途中で切れて見えないように)
+                target = Math.max(1, (cap - 6) / TILE_H) * TILE_H + 6;
+            }
+            return new java.awt.Dimension(width, target);
+        }
     }
 
     /** タイルの数 (テスト用)。 */

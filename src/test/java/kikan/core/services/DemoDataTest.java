@@ -170,6 +170,46 @@ class DemoDataTest {
             assertTrue(order.contains("t_b"));
         }
 
+        private static DemoDataService.ForeignKeyDetail fkd(String name, String child, String parent, boolean nullable) {
+            return new DemoDataService.ForeignKeyDetail(name, child, parent, List.of(parent + "Id"), nullable);
+        }
+
+        @Test
+        void 環は_NULLにできる参照を先に外してほどく() {
+            /* m_project.EstimateId → t_estimate と t_estimate.ProjectId → m_project のような環。
+               C# 版は名前順に消して FK_es_project で止まっていた */
+            var tables = List.of("m_project", "t_estimate", "t_estimate_line");
+            var fks = List.of(
+                    fkd("FK_pj_estimate", "m_project", "t_estimate", true),
+                    fkd("FK_es_project", "t_estimate", "m_project", true),
+                    fkd("FK_esl_head", "t_estimate_line", "t_estimate", false));
+
+            var plan = DemoDataService.planForDelete(tables, fks);
+
+            assertEquals(2, plan.nullFirst().size());
+            assertTrue(plan.order().indexOf("t_estimate_line") < plan.order().indexOf("t_estimate"));
+            assertTrue(plan.order().containsAll(tables));
+        }
+
+        @Test
+        void 環で片方だけNULLにできるなら_そちらを外して親子の順に消す() {
+            var tables = List.of("t_a", "t_b");
+            var fks = List.of(fkd("FK_a_b", "t_a", "t_b", true), fkd("FK_b_a", "t_b", "t_a", false));
+
+            var plan = DemoDataService.planForDelete(tables, fks);
+
+            assertEquals(List.of("FK_a_b"), plan.nullFirst().stream().map(DemoDataService.ForeignKeyDetail::name).toList());
+            assertEquals(List.of("t_b", "t_a"), plan.order());   // t_b が t_a を参照しているので t_b が先
+        }
+
+        @Test
+        void 環が無ければ_何もNULLにしない() {
+            var plan = DemoDataService.planForDelete(List.of("t_parent", "t_child"),
+                    List.of(fkd("FK_c_p", "t_child", "t_parent", true)));
+            assertTrue(plan.nullFirst().isEmpty());
+            assertEquals(List.of("t_child", "t_parent"), plan.order());
+        }
+
         @Test
         void 消す対象は_伝票の表と_業務データを持つ表だけ() {
             /* 科目・部門・取引先のような設定は消さない。

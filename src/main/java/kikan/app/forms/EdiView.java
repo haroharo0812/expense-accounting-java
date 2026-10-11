@@ -96,7 +96,7 @@ public final class EdiView extends ViewBase {
         });
         card.add(interfaces);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+        WPanel bottom;
 
         var newBtn = Ui.primaryButton("連携を追加", 120);
         newBtn.addActionListener(e -> newInterface());
@@ -113,14 +113,8 @@ public final class EdiView extends ViewBase {
         var deleteBtn = Ui.normalButton("削除", 80);
         deleteBtn.addActionListener(e -> deleteInterface());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
-        flow.addAll(newBtn, editBtn, runBtn, runDueBtn, deleteBtn);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(420).back(Ui.Surface);
-        Win.add(right, interfaceSummary, 0, 16);
-
-        bottom.add(flow);
-        bottom.add(right);
+        // 狭い画面でも説明が切れないよう、ボタンに続けて並べ、入りきらなければ次の段へ (C# は右端の固定幅)
+        bottom = G4Layout.bottomBar(Ui.Surface, interfaceSummary, newBtn, editBtn, runBtn, runDueBtn, deleteBtn);
 
         page.add(card);
         page.add(bottom);
@@ -138,7 +132,9 @@ public final class EdiView extends ViewBase {
 
         var x = 14;
         Win.add(filter, Ui.caption("連携"), x, 14); x += 40;
-        Win.add(filter, logInterface, x, 10); x += 232;
+        // C# は 220 幅。メイン画面が最小のとき [検索] が右端で切れるため少し詰める
+        Win.width(logInterface, 170);
+        Win.add(filter, logInterface, x, 10); x += 182;
 
         Win.add(filter, Ui.caption("実行日"), x, 14); x += 52;
         from.setValue(LocalDate.now().plusMonths(-1));
@@ -147,7 +143,7 @@ public final class EdiView extends ViewBase {
         to.setValue(LocalDate.now());
         Win.add(filter, to, x, 10); x += 142;
 
-        Win.add(filter, failureOnly, x, 14); x += 160;
+        Win.add(filter, failureOnly, x, 14); x += 154;
 
         var search = Ui.primaryButton("検索", 80);
         Win.add(filter, search, x, 9);
@@ -171,7 +167,7 @@ public final class EdiView extends ViewBase {
         });
         card.add(jobs);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+        WPanel bottom;
 
         var detailBtn = Ui.primaryButton("詳細表示", 110);
         detailBtn.addActionListener(e -> openJob());
@@ -182,14 +178,7 @@ public final class EdiView extends ViewBase {
         var csvBtn = Ui.normalButton("CSV出力", 100);
         csvBtn.addActionListener(e -> exportCsv());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
-        flow.addAll(detailBtn, refreshBtn, csvBtn);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(380).back(Ui.Surface);
-        Win.add(right, logSummary, 0, 16);
-
-        bottom.add(flow);
-        bottom.add(right);
+        bottom = G4Layout.bottomBar(Ui.Surface, logSummary, detailBtn, refreshBtn, csvBtn);
 
         page.add(card);
         page.add(bottom);

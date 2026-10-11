@@ -187,7 +187,9 @@ public final class EmployeeEditForm extends FormBase {
                 itemCol,
                 Ui.col("Amount", "金額", 110, true),
                 Ui.col("Remarks", "備考", 400));
-        // C# 版は Ui.Grid() の ReadOnly = true のまま (行の追加・削除だけを許す設定)。同じにしている。
+        // C# 版の不具合を修正: C# 版は Ui.Grid() の ReadOnly = true のままで、固定の手当を追加・編集できなかった。
+        pays.setReadOnly(false);
+        pays.setSelectionMode(DataGridView.SelectionMode.CELL_SELECT);
         pays.setAllowUserToAddRows(true);
         pays.setAllowUserToDeleteRows(true);
         pays.onDataError(() -> { });
@@ -423,8 +425,25 @@ public final class EmployeeEditForm extends FormBase {
             if (item instanceof Department d && d.deptCode.equals(deptCode)) dept.setSelectedItem(item);
     }
 
-    void addPayRow(String itemName, String amount) {
-        pays.rows.add(itemName, amount, "");
+    /** 固定の手当の入力用の空行に、利用者と同じように項目と金額を入れる (テスト用)。入れられなければ false。 */
+    boolean typePayRow(String itemName, String amount) {
+        var t = pays.table();
+        int r = t.getRowCount() - 1;
+        int itemCol = pays.columns.indexOf("Item");
+        int amountCol = pays.columns.indexOf("Amount");
+        if (!t.isCellEditable(r, itemCol) || !t.isCellEditable(r, amountCol)) return false;
+        t.setValueAt(itemName, r, itemCol);
+        t.setValueAt(amount, r, amountCol);
+        return true;
+    }
+
+    /** 既存の行の金額を書き換える (テスト用)。 */
+    boolean editPayAmount(int row, String amount) {
+        var t = pays.table();
+        int amountCol = pays.columns.indexOf("Amount");
+        if (!t.isCellEditable(row, amountCol)) return false;
+        t.setValueAt(amount, row, amountCol);
+        return true;
     }
 
     String estimateText() { return estimate.getText(); }

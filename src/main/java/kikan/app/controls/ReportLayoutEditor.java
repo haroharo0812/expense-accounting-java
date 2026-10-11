@@ -2,6 +2,7 @@ package kikan.app.controls;
 
 import kikan.app.Session;
 import kikan.app.Ui;
+import kikan.app.forms.RowWrap;
 import kikan.app.printing.ReportPrinter;
 import kikan.app.win.CellStyle;
 import kikan.app.win.ComboBox;
@@ -69,9 +70,11 @@ public final class ReportLayoutEditor extends WPanel {
     private final NumericUpDown marginRight = spin(0, 60, 12);
     private final NumericUpDown fontSize = spin(6, 20, 9);
 
-    private final TextBox title = Ui.text(240);
-    private final TextBox headerText = Ui.text(240);
-    private final TextBox footerText = Ui.text(240);
+    /* C# は幅 240 を 126px の位置に置いていて、340px の列に収まらず右が切れていた。
+       見出しの幅を 100px、入力欄を 200px にして収める */
+    private final TextBox title = Ui.text(200);
+    private final TextBox headerText = Ui.text(200);
+    private final TextBox footerText = Ui.text(200);
     private final TextBox layoutName = Ui.text(160);
 
     private final JCheckBox showCompany = check("会社名を出す");
@@ -88,6 +91,22 @@ public final class ReportLayoutEditor extends WPanel {
     private final JLabel widthNote = Ui.label("", Ui.FontBase, Ui.TextSub);
 
     private ReportLayout layout = new ReportLayout();
+
+    private WPanel columnTools;
+    private WPanel columnCard;
+    private java.util.List<java.util.List<RowWrap.Item>> toolGroups;
+
+    /** 列の一覧の下のボタン行は、狭いと折り返す (C# は固定位置で、狭いと右端が切れていた)。 */
+    @Override
+    public void doLayout() {
+        if (toolGroups != null) {
+            var in = columnCard.getInsets();
+            var width = getWidth() - 334 - 15 - in.left - in.right;
+            var lines = RowWrap.place(0, 6, width, 34, 0, toolGroups);
+            RowWrap.height(columnTools, 6 + lines * 34);
+        }
+        super.doLayout();
+    }
     private boolean loading;
 
     public ReportLayoutEditor(Session session) {
@@ -256,6 +275,12 @@ public final class ReportLayoutEditor extends WPanel {
         Win.location(widthNote, 536, 12);
 
         for (var c : new JComponent[] {up, down, all, none, fit, widthNote}) bottom.add(c);
+        columnTools = bottom;
+        columnCard = card;
+        toolGroups = java.util.List.of(
+                java.util.List.of(RowWrap.Item.of(up, 90, 0), RowWrap.Item.of(down, 96, 0), RowWrap.Item.of(all, 96, 0), RowWrap.Item.of(none, 96, 0)),
+                java.util.List.of(RowWrap.Item.of(fit, 158, 0)),
+                java.util.List.of(RowWrap.Item.of(widthNote, 0, 6)));
 
         card.add(columns);
         card.add(bottom);
@@ -326,7 +351,7 @@ public final class ReportLayoutEditor extends WPanel {
     private static void rowOf(WPanel panel, int[] y, String caption, JComponent control, int height) {
         var label = Ui.caption(caption);
         Win.add(panel, label, 0, y[0] + 5);
-        Win.add(panel, control, 126, y[0]);
+        Win.add(panel, control, 100, y[0]);
         y[0] += height;
     }
 

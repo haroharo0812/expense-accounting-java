@@ -53,6 +53,11 @@ public final class SellThroughView extends ViewBase {
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
     private final JLabel slow = Ui.label("", Ui.FontSub, Ui.Warning);
 
+    private WPanel topPanel;
+    private WPanel headerPanel;
+    private static final String Description = "店頭売上を登録し、店舗別・商品別の売上と粗利、消化率 (店に入れた数のうち売れた割合) を見ます。"
+            + "売上・粗利は期間のぶん、投入数・販売数・消化率は期末までの累計です。";
+
     private List<Store> stores = new ArrayList<>();
     private SellThroughResult result = new SellThroughResult();
 
@@ -66,9 +71,8 @@ public final class SellThroughView extends ViewBase {
         Win.padding(slow, 2, 6, 2, 0);
         slow.setVerticalAlignment(JLabel.TOP);
 
-        var header = Ui.pageHeader("店舗売上・消化率",
-                "店頭売上を登録し、店舗別・商品別の売上と粗利、消化率 (店に入れた数のうち売れた割合) を見ます。"
-                        + "売上・粗利は期間のぶん、投入数・販売数・消化率は期末までの累計です。");
+        var header = Ui.pageHeader("店舗売上・消化率", Description);
+        headerPanel = header;
 
         /*--- 操作 ---*/
         from.onValueChanged(this::reloadData);
@@ -87,14 +91,10 @@ public final class SellThroughView extends ViewBase {
         var reload = Ui.normalButton("最新にする", 110);
         reload.addActionListener(e -> reloadData());
 
-        var bar = new WPanel().dock(Dock.TOP).height(48).back(Color.WHITE).padding(0, 8, 0, 0);
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Color.WHITE);
-        flow.addAll(cap("期間"), from, cap("〜"), to, cap("店舗"), store, sell, cost, csv, reload);
-        bar.add(flow);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(400).back(Color.WHITE);
-        Win.add(right, summary, 0, 12);
-        bar.add(right);
+        // Java 版: 集計もボタン列の続きに並べ、幅が足りなければ次の行へ折り返す (C# は右端に重ねていた)
+        var bar = G5bLayout.wrapBar().dock(Dock.TOP).back(Color.WHITE).padding(0, 8, 0, 4);
+        Win.margin(summary, 12, 12, 4, 0);
+        bar.addAll(cap("期間"), from, cap("〜"), to, cap("店舗"), store, sell, cost, csv, reload, summary);
 
         /*--- 店舗別 ---*/
         byStore.columns.addRange(
@@ -125,6 +125,7 @@ public final class SellThroughView extends ViewBase {
         chartCard.add(chart);
 
         var top = new WPanel().dock(Dock.TOP).height(250).back(Ui.Surface);
+        topPanel = top;
         top.add(storeCard);
         top.add(chartCard);
 
@@ -157,6 +158,15 @@ public final class SellThroughView extends ViewBase {
         var first = LocalDate.now().withDayOfMonth(1);
         from.setValue(first);
         to.setValue(first.plusMonths(1).plusDays(-1));
+    }
+
+
+    /** Java 版: 窓が低いときは、上下のカードを縮めて真ん中の表が見えるようにする (高いときは C# と同じ高さ)。 */
+    @Override
+    public void doLayout() {
+        G5bLayout.fitHeader(this, headerPanel, Description);
+        G5bLayout.fitHeights(this, 150, new javax.swing.JComponent[] {topPanel}, new int[] {250});
+        super.doLayout();
     }
 
     private static JLabel cap(String text) {

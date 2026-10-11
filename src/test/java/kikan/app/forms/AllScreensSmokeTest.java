@@ -55,6 +55,23 @@ class AllScreensSmokeTest {
     }
 
     @Test
+    void 管理者で全画面を最小の大きさで開ける() {
+        Session s = UiHarness.session("admin");
+        var failures = new ArrayList<String>();
+        var keys = new ArrayList<String>();
+        keys.add(MenuLayout.HomeKey);
+        keys.addAll(s.visibleFeatures());
+        for (var key : keys) {
+            if (DIALOG_KEYS.contains(key)) continue;
+            if (UiHarness.onEdt(() -> MainForm.createView(s, key)) == null) continue;
+            var errors = UiHarness.openView(s, () -> MainForm.createView(s, key), "最小_" + key,
+                    UiHarness.MIN_VIEW_WIDTH, UiHarness.MIN_VIEW_HEIGHT);
+            for (var e : errors) failures.add(key + " : " + e);
+        }
+        assertEquals(List.of(), failures);
+    }
+
+    @Test
     void 経理担当で見える画面を開ける() {
         assertEquals(List.of(), openAll("keiri"));
     }
@@ -78,6 +95,15 @@ class AllScreensSmokeTest {
             var main = new MainForm(s);
             try {
                 main.setExtendedState(java.awt.Frame.NORMAL);
+                // 最小の大きさ (C# の MinimumSize と同じ) で重なりが無いかも見る
+                main.setBounds(-3000, 0, 1180, 720);
+                main.setVisible(true);
+                main.validate();
+                UiHarness.shoot(main.getContentPane(), "メイン画面_最小_業務メニュー");
+                main.navigate(kikan.core.models.Codes.Features.ExpenseList);
+                main.validate();
+                UiHarness.shoot(main.getContentPane(), "メイン画面_最小_経費申請一覧");
+                main.navigate(MenuLayout.HomeKey);
                 main.setBounds(-3000, 0, 1400, 860);
                 main.setVisible(true);
                 main.validate();

@@ -32,10 +32,10 @@ import java.util.List;
 public final class EmployeeListView extends ViewBase {
     private final DataGridView grid = Ui.grid();
     private final DataGridView history = Ui.grid();
-    private final ComboBox dept = Ui.combo(160);
-    private final ComboBox status = Ui.combo(120);
-    private final ComboBox type = Ui.combo(140);
-    private final TextBox keyword = Ui.text(180);
+    private final ComboBox dept = Ui.combo(140);
+    private final ComboBox status = Ui.combo(110);
+    private final ComboBox type = Ui.combo(130);
+    private final TextBox keyword = Ui.text(140);
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
 
     private List<Employee> rows = new ArrayList<>();
@@ -94,25 +94,26 @@ public final class EmployeeListView extends ViewBase {
             x[0] += width;
         };
 
+        // 最小の窓 (中の画面の幅 約 890) に収まるよう、C# 版より入力欄を少し狭めた
         add.accept(Ui.caption("所属"), 40);
         dept.onSelectedIndexChanged(this::reloadData);
-        add.accept(dept, 174);
+        add.accept(dept, 154);
 
         add.accept(Ui.caption("在籍"), 40);
         status.addItems("在籍", "休職", "退職", "すべて");
         status.setSelectedIndex(0);
         status.onSelectedIndexChanged(this::reloadData);
-        add.accept(status, 134);
+        add.accept(status, 124);
 
         add.accept(Ui.caption("雇用区分"), 68);
         type.addItems("すべて", "正社員", "契約社員", "パート・アルバイト", "役員");
         type.setSelectedIndex(0);
         type.onSelectedIndexChanged(this::reloadData);
-        add.accept(type, 154);
+        add.accept(type, 144);
 
         add.accept(Ui.caption("検索"), 40);
         keyword.onEnter(this::reloadData);
-        add.accept(keyword, 190);
+        add.accept(keyword, 150);
 
         var search = Ui.normalButton("絞り込み", 90);
         search.addActionListener(e -> reloadData());
@@ -144,6 +145,8 @@ public final class EmployeeListView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        // 狭い窓ではボタンと件数の表示が重なっていた (C# 版の不具合を修正)。並びきらなければ表示を下の行へ回す
+        G7Responsive.wrapInfo(bottom, flow, right, 460, 48, 36);
         return bottom;
     }
 

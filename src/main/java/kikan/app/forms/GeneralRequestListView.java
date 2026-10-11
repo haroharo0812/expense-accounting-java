@@ -2,6 +2,7 @@ package kikan.app.forms;
 
 import kikan.app.Session;
 import kikan.app.Ui;
+import kikan.app.controls.WrapFlowPanel;
 import kikan.app.win.ComboBox;
 import kikan.app.win.DataGridView;
 import kikan.app.win.DatePicker;
@@ -47,37 +48,28 @@ public final class GeneralRequestListView extends ViewBase {
         var header = Ui.pageHeader("申請一覧 (稟議など)",
                 "稟議・購買・出張・押印・休暇などの申請を確認します。種別ごとに入力項目と承認ルートが決まっています。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        // 狭い画面 (メイン画面の最小幅) では折り返す。C# は座標で 1 行に並べ、右端がはみ出していた。
+        var filter = new WrapFlowPanel().dock(Dock.TOP).back(Color.WHITE).padding(12, 8, 12, 8);
+        filter.border(Ui.Border);
 
-        var x = 14;
-        add(filter, Ui.caption("対象"), x, 14); x += 40;
         scope.addItems("自分の申請", "部門の申請", "すべて");
         scope.setSelectedIndex(0);
-        add(filter, scope, x, 10); x += 152;
-
-        add(filter, Ui.caption("種別"), x, 14); x += 40;
         type.displayMember(o -> o instanceof RequestType t ? t.typeName : String.valueOf(o));
-        add(filter, type, x, 10); x += 172;
-
-        add(filter, Ui.caption("状態"), x, 14); x += 40;
         status.addItems("すべて", "下書き", "承認待ち", "差戻し", "却下", "取下げ", "承認済");
         status.setSelectedIndex(0);
-        add(filter, status, x, 10); x += 142;
-
-        add(filter, Ui.caption("申請日"), x, 14); x += 52;
         from.setValue(LocalDate.of(LocalDate.now().getYear(), 1, 1));
-        add(filter, from, x, 10); x += 138;
-        add(filter, Ui.value("〜"), x, 14); x += 22;
         to.setValue(LocalDate.now());
-        add(filter, to, x, 10); x += 142;
-
-        add(filter, Ui.caption("キーワード"), x, 14); x += 70;
         keyword.setPlaceholderText("件名・本文");
-        add(filter, keyword, x, 10); x += 180;
 
         var search = Ui.primaryButton("検索", 80);
-        Win.add(filter, search, x, 9);
         search.addActionListener(e -> reloadData());
+
+        filter.addAll(
+                WrapFlowPanel.group(Ui.caption("対象"), scope),
+                WrapFlowPanel.group(Ui.caption("種別"), type),
+                WrapFlowPanel.group(Ui.caption("状態"), status),
+                WrapFlowPanel.group(Ui.caption("申請日"), from, Ui.value("〜"), to),
+                WrapFlowPanel.group(Ui.caption("キーワード"), keyword, search));
 
         var card = Ui.card();
         card.dock(Dock.FILL);
@@ -94,7 +86,8 @@ public final class GeneralRequestListView extends ViewBase {
         grid.onCellDoubleClick(e -> { if (e.rowIndex >= 0) openDetail(); });
         card.add(grid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+        // 狭い画面では折り返す (C# は右の件数表示と重なっていた)
+        var bottom = new WrapFlowPanel().dock(Dock.BOTTOM).back(Ui.Surface).padding(0, 10, 0, 0);
 
         var newBtn = Ui.primaryButton("新規申請", 110);
         newBtn.addActionListener(e -> newRequest());
@@ -114,14 +107,9 @@ public final class GeneralRequestListView extends ViewBase {
         var csvBtn = Ui.normalButton("CSV出力", 100);
         csvBtn.addActionListener(e -> exportCsv());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
-        flow.addAll(newBtn, editBtn, detailBtn, cancelBtn, deleteBtn, csvBtn);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(320).back(Ui.Surface);
-        Win.add(right, summary, 0, 16);
-
-        bottom.add(flow);
-        bottom.add(right);
+        bottom.addAll(newBtn, editBtn, detailBtn, cancelBtn, deleteBtn, csvBtn);
+        Win.margin(summary, 24, 11, 3, 3);
+        bottom.add(summary);
 
         add(card);
         add(bottom);

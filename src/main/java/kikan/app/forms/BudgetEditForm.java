@@ -148,7 +148,9 @@ public final class BudgetEditForm extends FormBase {
 
         if (year.getItemCount() == 0) year.addItems(LocalDate.now().getYear());
 
-        for (var d : session.master.listDepartments()) dept.addItems(d);
+        // C# 版の不具合を修正: 全社共通 (*) が選択肢に無く、全社共通の予算を開くと先頭の部門に変わり、
+        // 保存するとその部門の予算になってしまっていた。全社共通も選べるようにする
+        for (var d : session.master.listDepartments(true, true)) dept.addItems(d);
 
         // 予算に載せるのは損益に出る科目だけ (資産・負債は予算の対象にしない)
         accounts = session.master.listAccounts().stream()
@@ -339,6 +341,10 @@ public final class BudgetEditForm extends FormBase {
 
     public DataGridView linesGrid() {
         return grid;
+    }
+
+    public ComboBox deptBox() {
+        return dept;
     }
 
     public TextBox titleBox() {

@@ -29,6 +29,19 @@ public final class GroupCompanyView extends ViewBase {
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
     private List<Company> rows = new ArrayList<>();
 
+    private WPanel bottomRow;
+    private List<List<RowWrap.Item>> bottomGroups;
+
+    /** 狭い画面では、会社数の説明をボタンの下の段へ回す (C# は固定位置で、狭いと右端が切れていた)。 */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var width = getWidth() - in.left - in.right;
+        var lines = RowWrap.place(0, 6, width, 38, 0, bottomGroups);
+        RowWrap.height(bottomRow, 10 + lines * 38);
+        super.doLayout();
+    }
+
     public GroupCompanyView(Session session) {
         super(session);
         var header = Ui.pageHeader("グループ会社",
@@ -72,12 +85,18 @@ public final class GroupCompanyView extends ViewBase {
         create.addActionListener(e -> createDatabase());
 
         var x = 0;
+        var groups = new ArrayList<List<RowWrap.Item>>();
         for (JButton b : new JButton[] {add, edit, test, create}) {
             Win.add(bottom, b, x, 6);
             x += Win.widthOf(b) + 8;
+            groups.add(List.of(RowWrap.Item.of(b, Win.widthOf(b) + 8, 0)));
         }
 
         Win.add(bottom, summary, x + 12, 14);
+        // 説明は最後のボタンの 12px 右 (C# と同じ)。狭いと次の段へ回す
+        groups.add(List.of(RowWrap.Item.of(new JLabel(), 12, 0), RowWrap.Item.of(summary, 0, 8)));
+        bottomGroups = groups;
+        bottomRow = bottom;
         return bottom;
     }
 

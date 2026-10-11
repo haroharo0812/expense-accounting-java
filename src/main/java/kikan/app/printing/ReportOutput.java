@@ -35,6 +35,17 @@ import java.util.function.Supplier;
 public final class ReportOutput {
     private ReportOutput() { }
 
+    /**
+     * 画面の表の合計行に付ける印 (GridRow.tag)。帳票の設定で合計行を出すときは、この行を明細から外す。
+     * (C# 版は画面の合計行も明細として出力し、帳票の合計行で二重に足していた)
+     */
+    public static final Object SUMMARY_ROW = new Object() {
+        @Override
+        public String toString() {
+            return "SUMMARY_ROW";
+        }
+    };
+
     /*================================================================
      * ボタン
      *==============================================================*/
@@ -223,6 +234,7 @@ public final class ReportOutput {
 
         for (var row : grid.rows) {
             if (row.isNewRow()) continue;
+            if (layout.showTotalRow && row.tag == SUMMARY_ROW) continue;
 
             var values = new Object[picked.size()];
             for (var i = 0; i < picked.size(); i++) values[i] = row.cells(picked.get(i).index()).getValue();

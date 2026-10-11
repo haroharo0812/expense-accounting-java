@@ -123,7 +123,10 @@ public final class BulletinEditForm extends FormBase {
 
         targets.columns.addRange(typeCol, keyCol, Ui.col("Note", "説明", 380));
         targets.columns.get("Note").readOnly = true;
-        // C# 版は Ui.Grid() の ReadOnly = true のまま (行の追加・削除だけを許す設定)。同じにしている。
+        // C# 版の不具合を修正: C# 版は Ui.Grid() の ReadOnly = true のままで、宛先の行を追加・編集できなかった。
+        // 種別と宛先は編集できるようにする (説明は自動で入るので読み取り専用のまま)。
+        targets.setReadOnly(false);
+        targets.setSelectionMode(DataGridView.SelectionMode.CELL_SELECT);
         targets.setAllowUserToAddRows(true);
         targets.setAllowUserToDeleteRows(true);
         targets.onDataError(() -> { });
@@ -298,10 +301,26 @@ public final class BulletinEditForm extends FormBase {
         pinned.setSelected(isPinned);
     }
 
-    /** 宛先の行を足す (テスト用。C# 版では表を直接編集する)。 */
-    void addTargetRow(String type, String key) {
-        var i = targets.rows.add(type, key, "");
-        updateTargetNote(i);
+    /** 宛先の表の入力用の空行に、利用者と同じように種別と宛先を入れる (テスト用)。入れられなければ false。 */
+    boolean typeTargetRow(String type, String key) {
+        var t = targets.table();
+        int r = t.getRowCount() - 1;
+        int typeCol = targets.columns.indexOf("Type");
+        int keyCol = targets.columns.indexOf("Key");
+        if (!t.isCellEditable(r, typeCol) || !t.isCellEditable(r, keyCol)) return false;
+        t.setValueAt(type, r, typeCol);
+        t.setValueAt(key, r, keyCol);
+        return true;
+    }
+
+    /** 説明の列が書き換えられないこと (テスト用)。 */
+    boolean noteEditable() {
+        return targets.table().isCellEditable(0, targets.columns.indexOf("Note"));
+    }
+
+    String noteOf(int row) {
+        var v = targets.rows.get(row).cells("Note").getValue();
+        return v == null ? null : v.toString();
     }
 
     void clearTargets() {

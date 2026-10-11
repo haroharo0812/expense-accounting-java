@@ -168,8 +168,8 @@ class G1bUiTest {
             assertEquals(1, v.paymentDetailGrid().rows.count());
             assertEquals("0001-009 5555555 ｶ)ｶｰﾄﾞｻｰﾋﾞｽ", v.paymentDetailGrid().rows.get(0).cells("Bank").getValue());
             v.exportZengin();
-            // 出力後に一覧を読み直すので、確定する支払データを選び直す
-            v.paymentsGrid().selectRow(rowOfTag(v.paymentsGrid(), paymentIdOf(v)));
+            // 出力後に一覧を読み直しても、先頭行 (作ったばかりの支払データ) が選ばれている
+            assertEquals(paymentIdOf(v), v.paymentsGrid().currentTag());
             Ui.testConfirmAnswer = true;
             v.confirmPayment();
         });
@@ -309,6 +309,10 @@ class G1bUiTest {
         assertEquals(List.of("D:6210:11000:T10", "C:1110:3000:null", "D:6220:4000:T10", "C:1120:12000:null"),
                 got.lines.stream().map(l -> l.drCr + ":" + l.accountCode + ":" + l.amount.stripTrailingZeros().toPlainString() + ":" + l.taxCode).toList());
         assertEquals("出張", got.lines.get(1).description);   // 行の摘要は貸方にも付く
+        // 明細の消費税額 (金額 × 税率 の切り捨て) も保存する (C# 版は 0 で保存していた)
+        assertEquals(List.of("1100", "0", "400", "0"),
+                got.lines.stream().map(l -> l.taxAmount.stripTrailingZeros().toPlainString()).toList());
+        assertEquals(TaxCodes.CalcLine, got.taxCalcMode);
         assertTrue(infoMessages().stream().anyMatch(m -> m.endsWith("伝票 " + got.journalNo + " を保存しました。(未転記)")));
     }
 
@@ -375,7 +379,7 @@ class G1bUiTest {
             Ui.testConfirmAnswer = true;
             form.toggleVoucherTax();
             assertEquals(TaxCodes.CalcVoucher, form.journal().taxCalcMode);
-            assertEquals("消費税 : 伝票単位で計算 (調整額 300 円)", form.taxInfoText());
+            assertEquals("消費税 : 伝票単位で計算 (調整額 1 円)", form.taxInfoText());
 
             form.save(true);
         }, "G1b_振替伝票_既存"));
@@ -384,6 +388,10 @@ class G1bUiTest {
         assertEquals(Codes.JnlPosted, got.status, UiHarness.messages().toString());
         assertEquals(TaxCodes.CalcVoucher, got.taxCalcMode);
         assertEquals(0, BigDecimal.valueOf(300).compareTo(got.totalTax()));
+        // 明細単位 100 + 100 + 99 = 299 との差 1 円だけが調整額 (C# 版は明細の税額を 0 で保存し、300 円全体が調整額になっていた)
+        assertEquals(0, BigDecimal.ONE.compareTo(got.taxAdjustment));
+        assertEquals(List.of("101", "0", "100", "99"),   // 保存は行の順 (借方1・貸方1・借方2・借方3)
+                got.lines.stream().map(l -> l.taxAmount.stripTrailingZeros().toPlainString()).toList());
         assertTrue(UiHarness.messages().stream().anyMatch(m -> m.contains("消費税を伝票単位で計算し直します。")));
 
         // 転記済みは参照のみ
@@ -421,6 +429,34 @@ class G1bUiTest {
             assertEquals(LocalDate.now(), form.paymentDate());
             assertTrue(form.remarks().endsWith(" 支払分"));
         }, "G1b_支払データの作成"));
+    }
+
+    /*================================================================
+     * 最小の大きさ (メイン画面 1180×720 のときの中の画面) で重ならないか
+     *==============================================================*/
+
+    @Test
+    void 最小幅で各画面を開く() {
+        var s = UiHarness.session("keiri");
+        var w = UiHarness.MIN_VIEW_WIDTH;
+        var h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(s, () -> new JournalizeView(s), "G1b_最小_経費の仕訳起票", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new JournalListView(s), "G1b_最小_仕訳一覧", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new PayableView(s), "G1b_最小_債務支払管理", w, h));
+
+        // ダイアログも最小の大きさ (MinimumSize) にして撮る
+        var j = new Journal();
+        j.journalDate = LocalDate.of(2026, 9, 13);
+        assertEquals(List.of(), UiHarness.openDialog(() -> new VoucherEntryForm(s, j, false), f -> {
+            f.setSize(f.getMinimumSize());
+            f.validate();
+        }, "G1b_最小_振替伝票"));
+        var j2 = new Journal();
+        j2.journalDate = LocalDate.of(2026, 9, 13);
+        assertEquals(List.of(), UiHarness.openDialog(() -> new JournalEditForm(s, j2, false), f -> {
+            f.setSize(f.getMinimumSize());
+            f.validate();
+        }, "G1b_最小_仕訳の入力"));
     }
 
     /*================================================================

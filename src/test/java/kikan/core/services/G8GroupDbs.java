@@ -21,15 +21,16 @@ import static kikan.core.data.Database.p;
  *
  * <ul>
  *   <li>親会社 (C001) の業務 DB … テスト用 DB (TestDb = ExpenseAccountingDb_JavaTest_G8) をそのまま使う</li>
- *   <li>子会社の業務 DB … ExpenseAccountingDb_JavaTest_G8_{会社コード} (本番の各社 DB の複製)</li>
- *   <li>統制 DB … ExpenseAccountingDb_JavaTest_G8_Ctl (ExpenseAccountingCtlDb の複製。会社の DB 名を上の複製へ向け直す)</li>
+ *   <li>子会社の業務 DB … {テスト用 DB 名}_{会社コード} (本番の各社 DB の複製)</li>
+ *   <li>統制 DB … {テスト用 DB 名}_Ctl (ExpenseAccountingCtlDb の複製。会社の DB 名を上の複製へ向け直す)</li>
  * </ul>
  * 本番の DB は BACKUP (COPY_ONLY) で読むだけ。テストの後で複製を消す。
  */
 public final class G8GroupDbs {
     private G8GroupDbs() { }
 
-    public static final String PREFIX = "ExpenseAccountingDb_JavaTest_G8_";
+    /** 複製の名前はテスト用 DB の名前から作る (-TestDb を変えれば別の名前になり、他の実行と奪い合わない)。 */
+    public static final String PREFIX = TestDb.NAME + "_";
     public static final String CONTROL = PREFIX + "Ctl";
 
     private static final List<String> created = new ArrayList<>();
@@ -97,7 +98,7 @@ public final class G8GroupDbs {
         if (!CONTROL.equalsIgnoreCase(db))
             throw new IllegalStateException("テストが本番の統制データベースを向いています: " + db);
         for (var c : companies.listCompanies(false)) {
-            if (!c.databaseName.startsWith("ExpenseAccountingDb_JavaTest"))
+            if (!c.databaseName.equalsIgnoreCase(TestDb.NAME) && !c.databaseName.startsWith(PREFIX))
                 throw new IllegalStateException("会社 " + c.companyCode + " が本番の DB を向いています: " + c.databaseName);
         }
     }

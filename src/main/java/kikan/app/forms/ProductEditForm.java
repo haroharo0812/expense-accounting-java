@@ -142,7 +142,7 @@ public final class ProductEditForm extends FormBase {
         add(card, unit, 520, y);
         y += 34;
 
-        add(card, Ui.separator(), 20, y); y += 14;
+        add(card, rule(), 20, y); y += 14;
 
         add(card, Ui.caption("標準売価 (税込)"), 20, y + 4);
         price.alignRight();
@@ -165,7 +165,7 @@ public final class ProductEditForm extends FormBase {
         Win.add(card, costInfo, 130, y);
         y += 26;
 
-        add(card, Ui.separator(), 20, y); y += 14;
+        add(card, rule(), 20, y); y += 14;
 
         add(card, Ui.caption("売上の税区分"), 20, y + 4);
         add(card, salesTax, 130, y);
@@ -290,6 +290,17 @@ public final class ProductEditForm extends FormBase {
         flow.addAll(applyCost, save, close);
         bottom.add(flow);
         return bottom;
+    }
+
+    /**
+     * 区切り線。C# 版は Ui.Separator() (Dock = Top) を位置指定で置いていたため、線がカードの上端に寄ってしまい
+     * 意図した位置 (金額欄の上下) に出なかった。位置どおりに出し、幅はカードに合わせて伸ばす。
+     */
+    private static WPanel rule() {
+        var p = new WPanel().back(Ui.Border);
+        Win.size(p, 760, 1);
+        Win.anchor(p, Win.Anchor.TOP, Win.Anchor.LEFT, Win.Anchor.RIGHT);
+        return p;
     }
 
     private static void add(Container parent, JComponent child, int x, int y) {

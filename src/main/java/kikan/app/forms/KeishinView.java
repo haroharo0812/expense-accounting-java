@@ -53,6 +53,18 @@ public final class KeishinView extends ViewBase {
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
 
     private List<Keishin> rows = new ArrayList<>();
+    private WPanel warnPanel;
+    private String warningText = "";
+
+    /** 注意書きを、いまの幅で折り返して出す。 */
+    private void renderWarning() {
+        if (warningText.isEmpty()) {
+            warning.setText("");
+            return;
+        }
+        int w = warnPanel == null || warnPanel.getWidth() <= 0 ? 1190 : warnPanel.getWidth() - 10;
+        warning.setText(Ui.toHtml(warningText, w));
+    }
     private Keishin current;
 
     public KeishinView(Session session) {
@@ -73,6 +85,14 @@ public final class KeishinView extends ViewBase {
         left.dock(Dock.LEFT);
         left.width(760);
         left.add(list);
+        // 狭い窓では一覧の幅を半分までにして、右の内訳が潰れないようにする (右に 500 以上残る広い窓では C# と同じ 760)
+        G6Layout.onLayout(this, () -> {
+            var in = getInsets();
+            int inner = getWidth() - in.left - in.right;
+            if (inner <= 0) return;
+            int w = inner >= 1260 ? 760 : Math.max(360, inner / 2);
+            if (Win.widthOf(left) != w) Win.width(left, w);
+        });
 
         /*--- 明細タブ ---*/
         works.columns.addRange(
@@ -144,15 +164,18 @@ public final class KeishinView extends ViewBase {
         var scoreCard = Ui.card("評点");
         scoreCard.dock(Dock.BOTTOM);
         scoreCard.height(120);
-        // C# は AutoSize = false の Label を位置指定なし (0, 0) で置いている
-        scores.setOpaque(true);
-        scores.setBackground(Color.WHITE);
+        // C# 版の不具合を修正: C# は Label を位置指定なし (0, 0) で置いていたため、カードの見出し「評点」を覆っていた。
+        // カードの内側 (見出しの下) いっぱいに置く。
         scores.setVerticalAlignment(SwingConstants.TOP);
-        Win.add(scoreCard, scores, 0, 0, 1200, 56);
+        Win.dock(scores, Dock.FILL);
+        scoreCard.add(scores);
 
-        var warnPanel = new WPanel().dock(Dock.BOTTOM).height(36).back(Ui.Surface);
+        warnPanel = new WPanel().dock(Dock.BOTTOM).height(36).back(Ui.Surface);
         warning.setVerticalAlignment(SwingConstants.TOP);
-        Win.add(warnPanel, warning, 0, 0, 1200, 32);
+        Win.dock(warning, Dock.FILL);
+        warnPanel.add(warning);
+        // 注意書きは窓の幅で折り返す (C# は幅 1200 固定で、狭い窓では切れていた)
+        G6Layout.onLayout(warnPanel, this::renderWarning);
 
         add(right);
         add(left);
@@ -196,7 +219,7 @@ public final class KeishinView extends ViewBase {
         var x = 0;
         for (var b : new JButton[] {create, collectWorks, collectEng, calc, addEng, export, del}) {
             Win.add(bottom, b, x, 4);
-            x += Win.widthOf(b) + 8;
+            x += Win.widthOf(b) + 6;   // C# は 8。最小幅 (890) でも「削除」まで収まるよう少し詰める
         }
 
         Win.add(bottom, summary, 0, 44);
@@ -235,10 +258,11 @@ public final class KeishinView extends ViewBase {
         loadRules();
 
         var provisional = session.keishin.countProvisionalRules();
-        warning.setText(provisional > 0
-                ? Ui.toHtml("評点の換算表に、告示の数値へ入れ替えていない行が " + provisional + " 件あります。"
-                + "この画面で出る評点は仮の値です。申請の前に「評点の換算表」タブで最新の告示の数値へ置き換えてください。", 1190)
-                : "");
+        warningText = provisional > 0
+                ? "評点の換算表に、告示の数値へ入れ替えていない行が " + provisional + " 件あります。"
+                + "この画面で出る評点は仮の値です。申請の前に「評点の換算表」タブで最新の告示の数値へ置き換えてください。"
+                : "";
+        renderWarning();
 
         summary.setText("経審の申請 " + rows.size() + " 件 ／ 技術職員 " + roster.rows.count() + " 名");
     }

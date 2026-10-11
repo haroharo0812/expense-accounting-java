@@ -168,6 +168,8 @@ public final class AssignmentView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        // 狭い窓ではボタンと件数の表示が重なっていた (C# 版の不具合を修正)。並びきらなければ表示を下の行へ回す
+        G7Responsive.wrapInfo(bottom, flow, right, 470, 48, 36);
         return bottom;
     }
 

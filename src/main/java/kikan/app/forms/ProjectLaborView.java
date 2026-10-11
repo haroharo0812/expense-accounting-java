@@ -72,15 +72,20 @@ public final class ProjectLaborView extends ViewBase {
         to.setValue(LocalDate.now().plusMonths(1));
         add(filter, to, x, 10); x += 142;
 
-        add(filter, Ui.caption("工事"), x, 14); x += 40;
+        var projectCaption = Ui.caption("工事");
+        add(filter, projectCaption, x, 14); x += 40;
         add(filter, project, x, 10); x += 292;
 
-        add(filter, Ui.caption("作業者"), x, 14); x += 52;
+        var userCaption = Ui.caption("作業者");
+        add(filter, userCaption, x, 14); x += 52;
         add(filter, user, x, 10); x += 172;
 
         var search = Ui.primaryButton("検索", 80);
         search.addActionListener(e -> reloadData());
         Win.add(filter, search, x, 9);
+
+        // 狭い窓では「工事」から後ろを 2 段目へ回す
+        G6Layout.wrapRow(filter, java.util.List.of(projectCaption, project, userCaption, user, search), 14, 40);
 
         var card = Ui.card();
         card.dock(Dock.FILL);
@@ -147,6 +152,9 @@ public final class ProjectLaborView extends ViewBase {
         clear.addActionListener(e -> clearInput());
         Win.add(panel, clear, 1008, y - 2);
 
+        // 狭い窓では「登録」「クリア」を作業内容の下の段へ回す
+        G6Layout.wrapRow(panel, java.util.List.of(addBtn, clear), 610, 36);
+
         return panel;
     }
 
@@ -171,6 +179,8 @@ public final class ProjectLaborView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        // 狭い窓 (メイン画面の最小幅) では集計を下へ回して、ボタンと重ならないようにする
+        G6Layout.wrapRight(bottom, flow, right, 640, 56);
         return bottom;
     }
 

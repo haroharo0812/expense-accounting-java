@@ -47,6 +47,37 @@ public final class ManagementView extends ViewBase {
     private List<ManagementProfit> rows = new ArrayList<>();
     private ManagementProfit company;
 
+    private WPanel filterPanel;
+    private List<List<RowWrap.Item>> filterGroups;
+    private WPanel bottomRow;
+    private FlowPanel buttonFlow;
+    private WPanel chartCard;
+    private String detailText = "";
+
+    /**
+     * 狭い画面への対応 (C# は 1440 幅前提の固定配置で、狭いと説明が切れていた)。
+     * 条件の行はまとまりごとに折り返し、採算の説明は幅に合わせて折り返し、
+     * グラフは表と高さを分け合う (最大は C# と同じ 290)。
+     */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var width = getWidth() - in.left - in.right;
+        var lines = RowWrap.place(0, 0, width, 36, 0, filterGroups);
+        RowWrap.height(filterPanel, 10 + lines * 36);
+
+        var room = width - Win.widthOf(buttonFlow) - 12;
+        var plain = (int) Math.ceil(Ui.measure(detailText, Ui.FontBase).getWidth());
+        var text = plain <= room ? detailText : Ui.toHtml(detailText, Math.max(200, room));
+        if (!text.equals(detail.getText())) detail.setText(text);
+        var detailHeight = detail.getPreferredSize().height;
+        RowWrap.height(bottomRow, Math.max(84, 8 + 44 + detailHeight + 4));
+
+        var rest = getHeight() - in.top - in.bottom - 62 - Win.heightOf(filterPanel) - Win.heightOf(bottomRow);
+        RowWrap.height(chartCard, RowWrap.share(rest, 150, 290));
+        super.doLayout();
+    }
+
     public ManagementView(Session session) {
         super(session);
         chart.dock(Dock.FILL);
@@ -70,7 +101,7 @@ public final class ManagementView extends ViewBase {
                 Ui.col("Safety", "安全余裕率", 95, true));
         card.add(grid);
 
-        var chartCard = Ui.card("部門別の営業利益");
+        chartCard = Ui.card("部門別の営業利益");
         chartCard.dock(Dock.BOTTOM);
         chartCard.height(290);
         chartCard.add(chart);
@@ -84,25 +115,28 @@ public final class ManagementView extends ViewBase {
 
     private WPanel buildFilter() {
         var panel = new WPanel().dock(Dock.TOP).height(46).back(Ui.Surface);
+        filterPanel = panel;
 
-        var x = new int[] {0};
-        java.util.function.BiConsumer<JComponent, Integer> add = (c, width) -> {
-            Win.add(panel, c, x[0], 10);
-            x[0] += width;
+        year.onSelectedIndexChanged(this::reloadData);
+        from.onSelectedIndexChanged(this::reloadData);
+        to.onSelectedIndexChanged(this::reloadData);
+
+        java.util.function.Function<Object[], List<RowWrap.Item>> group = pairs -> {
+            var g = new ArrayList<RowWrap.Item>();
+            for (int i = 0; i < pairs.length; i += 3) {
+                var c = (JComponent) pairs[i];
+                panel.add(c);
+                g.add(RowWrap.Item.of(c, (Integer) pairs[i + 1], (Integer) pairs[i + 2]));
+            }
+            return g;
         };
 
-        add.accept(Ui.caption("年度"), 40);
-        year.onSelectedIndexChanged(this::reloadData);
-        add.accept(year, 114);
-
-        add.accept(Ui.caption("期間"), 40);
-        from.onSelectedIndexChanged(this::reloadData);
-        add.accept(from, 120);
-        add.accept(Ui.value("〜"), 24);
-        to.onSelectedIndexChanged(this::reloadData);
-        add.accept(to, 124);
-
-        Win.add(panel, warning, x[0] + 20, 14);
+        /* C# の並び (注意は最後の部品の 20px 右)。狭い画面では、まとまりごとに折り返す */
+        filterGroups = List.of(
+                group.apply(new Object[] {Ui.caption("年度"), 40, 10, year, 114, 10}),
+                group.apply(new Object[] {Ui.caption("期間"), 40, 10, from, 120, 10, Ui.value("〜"), 24, 10, to, 144, 10}),
+                group.apply(new Object[] {warning, 0, 14}));
+        RowWrap.place(0, 0, Integer.MAX_VALUE, 36, 0, filterGroups);
 
         return panel;
     }
@@ -125,6 +159,8 @@ public final class ManagementView extends ViewBase {
 
         bottom.add(left);
         bottom.add(flow);
+        bottomRow = bottom;
+        buttonFlow = flow;
         return bottom;
     }
 
@@ -178,10 +214,11 @@ public final class ManagementView extends ViewBase {
         var bep = c.breakEvenSales() != null ? Fmt.n0(c.breakEvenSales()) + " 円" : "求められません (限界利益が出ていません)";
         var safety = c.safetyMarginRate() != null ? Fmt.n(c.safetyMarginRate(), "0.0") + "%" : "-";
 
-        detail.setText(
+        detailText = (
                 "売上高 " + Fmt.n0(c.revenue) + " − 変動費 " + Fmt.n0(c.variableCost) + " = 限界利益 " + Fmt.n0(c.marginalProfit())
                 + " 円 (" + Fmt.n(c.marginalRate(), "0.0") + "%)　"
                 + "固定費 " + Fmt.n0(c.fixedCost) + " 円　損益分岐点売上高 " + bep + "　安全余裕率 " + safety);
+        detail.setText(detailText);
 
         var target = session.management.targetMarginRate();
         var unclassified = session.management.listUnclassifiedAccounts();
@@ -197,6 +234,7 @@ public final class ManagementView extends ViewBase {
         total.revalidate();
         detail.revalidate();
         warning.revalidate();
+        revalidate();
     }
 
     private void loadChart() {

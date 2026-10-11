@@ -551,7 +551,10 @@ public final class DbStatService {
         var to = getSnapshot(toId);
         if (to == null) throw new BusinessException("比べる先の記録が見つかりません。");
 
-        if (from.takenAt.isAfter(to.takenAt)) {
+        /* C# 版の不具合を修正: 記録の時刻は秒までなので、同じ秒に取った 2 つは前後が決まらず、
+           逆の順に比べてしまうことがあった。同じ時刻なら番号の小さいほうを前とする (一覧の並びと同じ) */
+        if (from.takenAt.isAfter(to.takenAt)
+                || (from.takenAt.isEqual(to.takenAt) && from.snapshotId > to.snapshotId)) {
             var tmp = from;
             from = to;
             to = tmp;

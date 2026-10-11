@@ -1190,7 +1190,9 @@ public final class ConsolidationService {
 
         return rows.values().stream()
                 .filter(ConsolWorksheetRow::hasAnyValue)
-                .sorted(Comparator.comparing((ConsolWorksheetRow r) -> r.statementType, Comparator.reverseOrder())   // BS を先に
+                // C# 版の不具合を修正: C# は OrderByDescending(StatementType) で "PL" が "BS" より先に来ていた。
+                // コメント (BS を先に) どおり、貸借対照表 → 損益計算書の順に並べる
+                .sorted(Comparator.comparingInt((ConsolWorksheetRow r) -> "BS".equals(r.statementType) ? 0 : 1)   // BS を先に
                         .thenComparingInt(r -> r.displayOrder)
                         .thenComparing(r -> r.consolAccountCode))
                 .collect(Collectors.toCollection(ArrayList::new));

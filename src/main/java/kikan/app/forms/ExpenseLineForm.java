@@ -177,6 +177,8 @@ public final class ExpenseLineForm extends FormBase {
         date.onValueChanged(this::recalculate);
         hasInvoice.addItemListener(e -> { invoiceNo.setEnabled(hasInvoice.isSelected()); recalculate(); });
         partner.onSelectedIndexChanged(this::onPartnerChanged);
+        // C# 版の不具合を修正: 「領収書あり」を変えても下の注意書き (領収書が必要です) が更新されなかった
+        hasReceipt.addItemListener(e -> recalculate());
     }
 
     private int row(String caption, JComponent input, int y) {

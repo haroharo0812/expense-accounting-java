@@ -764,7 +764,8 @@ class HrBoardDatabaseTest {
             assertEquals(targets, calc.employeeCount);
             assertEquals(targets, calc.details.size());
 
-            payroll.saveInput(keiri, payrollId, empId, new BigDecimal("20.0"), new BigDecimal("20.0"), BigDecimal.ZERO, "残業あり");
+            // その他控除 5,000 円も入れる (C# 版はその他控除があると確定で貸借が合わず止まった)
+            payroll.saveInput(keiri, payrollId, empId, new BigDecimal("20.0"), new BigDecimal("20.0"), new BigDecimal("5000"), "残業あり");
             calc = payroll.calculate(keiri, payrollId);
 
             var d = calc.details.stream().filter(x -> x.employeeId == empId).findFirst().orElseThrow();
@@ -809,6 +810,17 @@ class HrBoardDatabaseTest {
             assertEquals(Codes.JnlPosted, j.status());
             var company = kikan.core.Dec.sum(fixedPayroll.details, x -> x.healthInsurance.add(x.pensionInsurance));
             assertEquals(0, fixedPayroll.totalEarning.add(company).compareTo(j.debit()));
+
+            // 預り金 = 控除合計 (その他控除を含む) + 会社負担、未払金 = 差引支給額
+            var deposit = Conv.toDecimal(db().scalar(
+                    "SELECT SUM(Amount) FROM dbo.t_journal_line WHERE JournalId = @Id AND DrCr = 'C' AND Description = N'社会保険料・源泉所得税・住民税の預り';",
+                    p("@Id", journalId)));
+            assertEquals(0, fixedPayroll.totalDeduction.add(company).compareTo(deposit));
+            var payable = Conv.toDecimal(db().scalar(
+                    "SELECT SUM(Amount) FROM dbo.t_journal_line WHERE JournalId = @Id AND DrCr = 'C' AND Description = N'差引支給額';",
+                    p("@Id", journalId)));
+            assertEquals(0, fixedPayroll.totalNet.compareTo(payable));
+            assertTrue(d.lines.stream().anyMatch(l -> l.payItemCode.equals("OTHERDED") && l.amount.compareTo(new BigDecimal("5000")) == 0));
 
             // 源泉徴収票 (2026 年)
             var created = payroll.createWithholdingSlips(keiri, 2026);

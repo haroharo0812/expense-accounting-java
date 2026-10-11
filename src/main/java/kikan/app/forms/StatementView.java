@@ -49,22 +49,23 @@ public final class StatementView extends ViewBase {
         var header = Ui.pageHeader("損益計算書・貸借対照表",
                 "期首から指定期間末までの累計で作成します。損益振替仕訳は除外し、当期純利益を純資産に加算して表示します。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        /* 幅が足りないときは条件を次の行へ送る (C# 版は右へはみ出していた) */
+        var filter = new G2Layouts.FilterPanel(58);
 
         var x = 14;
-        add(filter, Ui.caption("会計年度"), x, 14); x += 62;
-        add(filter, year, x, 10); x += 130;
-        add(filter, Ui.caption("集計期間末"), x, 14); x += 78;
-        add(filter, toPeriod, x, 10); x += 192;
-        add(filter, Ui.caption("部門"), x, 14); x += 40;
-        add(filter, dept, x, 10); x += 172;
+        filter.wrapPoint().put(Ui.caption("会計年度"), x, 14); x += 62;
+        filter.put(year, x, 10); x += 130;
+        filter.wrapPoint().put(Ui.caption("集計期間末"), x, 14); x += 78;
+        filter.put(toPeriod, x, 10); x += 192;
+        filter.wrapPoint().put(Ui.caption("部門"), x, 14); x += 40;
+        filter.put(dept, x, 10); x += 172;
 
         var buildBtn = Ui.primaryButton("表示", 80);
-        Win.add(filter, buildBtn, x, 9);
+        filter.wrapPoint().put(buildBtn, x, 9);
         buildBtn.addActionListener(e -> build());
         x += 92;
 
-        Win.add(filter, caption, x, 16);
+        filter.wrapPoint().put(caption, x, 16);
 
         /*--- 損益計算書 ---*/
         setupStatementGrid(pl);
@@ -103,7 +104,8 @@ public final class StatementView extends ViewBase {
     /** 出力した紙に、どの年度・どこまでの期間かを残す。 */
     private String filterNote() {
         var deptName = dept.getSelectedItem() instanceof Department d ? d.deptName : "全部門";
-        return year.getSelectedItem() + " 年度　" + toPeriod.getText() + " まで　" + deptName;
+        /* C# 版の不具合を修正: 年度の表示 (ToString は「2026年度 (期間)」) に「年度」を重ねて付けていたので、年だけにする */
+        return (year.getSelectedItem() instanceof FiscalYear fyNote ? fyNote.year : "") + " 年度　" + toPeriod.getText() + " まで　" + deptName;
     }
 
     private static void setupStatementGrid(DataGridView g) {

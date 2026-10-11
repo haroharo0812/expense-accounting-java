@@ -46,6 +46,8 @@ public final class PayableView extends ViewBase {
     private final DatePicker payTo = Ui.datePicker();
 
     private List<Payable> payableRows = new ArrayList<>();
+    /** 未払一覧の検索条件の欄を、幅に合わせて 1 段 / 2 段にする (集計の文字が変わったときにも呼ぶ)。 */
+    private Runnable fitPayableFilter = () -> { };
     private List<Payment> paymentRows = new ArrayList<>();
 
     public PayableView(Session session) {
@@ -72,7 +74,8 @@ public final class PayableView extends ViewBase {
     private WPanel buildPayableTab() {
         var page = new WPanel().back(Ui.Surface).padding(10);
 
-        var filter = new WPanel().dock(Dock.TOP).height(54).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        var filter = G1bLayoutFit.widthAware(w -> fitPayableFilter.run());
+        filter.dock(Dock.TOP).height(54).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
 
         var x = 14;
         Win.add(filter, Ui.caption("状態"), x, 12); x += 40;
@@ -91,6 +94,16 @@ public final class PayableView extends ViewBase {
         x += 92;
 
         Win.add(filter, payableSummary, x, 14);
+
+        // Java 版で追加: 集計が右端で切れるときは 2 段目へ (C# は 1 段のまま切れる)
+        var summaryX = x;
+        fitPayableFilter = () -> {
+            int w = filter.getWidth();
+            if (w <= 0) return;
+            boolean two = summaryX + payableSummary.getPreferredSize().width + 14 > w;
+            Win.location(payableSummary, two ? 14 : summaryX, two ? 50 : 14);
+            Win.height(filter, two ? 78 : 54);
+        };
 
         var card = Ui.card();
         card.dock(Dock.FILL);
@@ -150,10 +163,9 @@ public final class PayableView extends ViewBase {
         Win.add(filter, search, x, 7);
         search.addActionListener(e -> loadPayments());
 
-        var split = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+        var split = G1bLayoutFit.verticalSplit(260, 120);
         Win.dock(split, Dock.FILL);
         split.setBorder(BorderFactory.createEmptyBorder());
-        split.setDividerLocation(260);
         split.setDividerSize(8);
         split.setBackground(Ui.Surface);
         split.setContinuousLayout(true);
@@ -257,6 +269,7 @@ public final class PayableView extends ViewBase {
         var open = payableRows.stream().filter(p -> Codes.PayableOpen.equals(p.status) || Codes.PayablePartial.equals(p.status)).toList();
         payableSummary.setText(payableRows.size() + " 件   未払残高 " + Fmt.n0(Dec.sum(open, Payable::remainingAmount)) + " 円   "
                 + "期日超過 " + open.stream().filter(Payable::isOverdue).count() + " 件");
+        fitPayableFilter.run();
     }
 
     private void loadPayments() {

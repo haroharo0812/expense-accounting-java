@@ -48,12 +48,28 @@ public final class AuditLogView extends ViewBase {
         add(filter, Ui.caption("イベント"), x, 14); x += 62;
         add(filter, eventType, x, 10); x += 232;
 
-        add(filter, Ui.caption("ログインID"), x, 14); x += 70;
+        var loginCaption = Ui.caption("ログインID");
+        final var loginX = x;
+        add(filter, loginCaption, x, 14); x += 70;
         add(filter, loginId, x, 10); x += 152;
 
         var search = Ui.primaryButton("検索", 80);
         search.addActionListener(e -> build());
         Win.add(filter, search, x, 9);
+        final var oneRowWidth = x + 80 + 14;
+
+        /* C# 版の不具合を修正: 狭い画面では [検索] が右にはみ出して押せなかった。
+           1 段に収まらないときは、ログインID と [検索] を 2 段目に移す */
+        relayouts.add(width -> {
+                boolean one = width >= oneRowWidth;
+                int lx = one ? loginX : 14;
+                int dy = one ? 0 : 38;
+                G9bLayout.moveTo(loginCaption, lx, 14 + dy);
+                G9bLayout.moveTo(loginId, lx + 70, 10 + dy);
+                G9bLayout.moveTo(search, lx + 222, 9 + dy);
+                int h = one ? 58 : 96;
+                if (Win.heightOf(filter) != h) Win.height(filter, h);
+        });
 
         var card = Ui.card();
         Win.dock(card, Dock.FILL);
@@ -81,6 +97,16 @@ public final class AuditLogView extends ViewBase {
         add(bottom);
         add(filter);
         add(header);
+    }
+
+    /** 幅に合わせて組み替える処理 (doLayout の前に呼ぶ)。 */
+    private final java.util.List<java.util.function.IntConsumer> relayouts = new java.util.ArrayList<>();
+
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        if (relayouts != null) for (var r : relayouts) r.accept(getWidth() - in.left - in.right);
+        super.doLayout();
     }
 
     private static void add(Container parent, JComponent child, int x, int y) {

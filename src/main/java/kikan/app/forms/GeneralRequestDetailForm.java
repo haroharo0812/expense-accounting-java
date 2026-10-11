@@ -122,7 +122,8 @@ public final class GeneralRequestDetailForm extends FormBase {
         var side = new WPanel().dock(Dock.RIGHT).width(430).back(Ui.Surface).padding(10, 10, 0, 0);
 
         var taskCard = Ui.card("承認ルート");
-        taskCard.dock(Dock.TOP).height(210);
+        // C# は 210 / 230 で、最小の大きさでは処理履歴のカードが見えなくなっていた
+        taskCard.dock(Dock.TOP).height(170);
         tasks.columns.addRange(
                 Ui.col("StepNo", "段階", 44, true),
                 Ui.col("StepName", "承認ステップ", 120),
@@ -131,7 +132,7 @@ public final class GeneralRequestDetailForm extends FormBase {
         taskCard.add(tasks);
 
         var evidenceCard = Ui.card("証憑・添付資料");
-        evidenceCard.dock(Dock.TOP).height(230);
+        evidenceCard.dock(Dock.TOP).height(196);
         evidenceCard.add(evidence);
 
         var histCard = Ui.card("処理履歴");

@@ -49,22 +49,23 @@ public final class LedgerView extends ViewBase {
 
         var header = Ui.pageHeader("総勘定元帳", "勘定科目ごとの明細と累計残高を表示します。相手勘定も併せて確認できます。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        /* 幅が足りないときは条件を次の行へ送る (C# 版は右へはみ出していた) */
+        var filter = new G2Layouts.FilterPanel(58);
 
         var x = 14;
-        add(filter, Ui.caption("会計年度"), x, 14); x += 62;
-        add(filter, year, x, 10); x += 130;
-        add(filter, Ui.caption("勘定科目"), x, 14); x += 62;
-        add(filter, account, x, 10); x += 272;
-        add(filter, Ui.caption("期間"), x, 14); x += 40;
-        add(filter, fromPeriod, x, 10); x += 168;
-        add(filter, Ui.value("〜"), x, 14); x += 22;
-        add(filter, toPeriod, x, 10); x += 172;
-        add(filter, Ui.caption("部門"), x, 14); x += 40;
-        add(filter, dept, x, 10); x += 162;
+        filter.wrapPoint().put(Ui.caption("会計年度"), x, 14); x += 62;
+        filter.put(year, x, 10); x += 130;
+        filter.wrapPoint().put(Ui.caption("勘定科目"), x, 14); x += 62;
+        filter.put(account, x, 10); x += 272;
+        filter.wrapPoint().put(Ui.caption("期間"), x, 14); x += 40;
+        filter.put(fromPeriod, x, 10); x += 168;
+        filter.put(Ui.value("〜"), x, 14); x += 22;
+        filter.put(toPeriod, x, 10); x += 172;
+        filter.wrapPoint().put(Ui.caption("部門"), x, 14); x += 40;
+        filter.put(dept, x, 10); x += 162;
 
         var search = Ui.primaryButton("表示", 80);
-        Win.add(filter, search, x, 9);
+        filter.wrapPoint().put(search, x, 9);
         search.addActionListener(e -> build());
 
         var card = Ui.card();
@@ -85,24 +86,23 @@ public final class LedgerView extends ViewBase {
         });
         card.add(grid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
-
+        
         var openBtn = Ui.normalButton("仕訳を開く", 110);
         openBtn.addActionListener(e -> openJournal());
         var csvBtn = Ui.normalButton("CSV出力", 100);
         csvBtn.addActionListener(e -> exportCsv());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
+        var flow = new FlowPanel().wrap(false).back(Ui.Surface);
         flow.addAll(openBtn, csvBtn);
         flow.addAll(ReportOutput.buttons(
                 this, session, grid, ReportCatalog.Ledger,
                 () -> "総勘定元帳", this::filterNote));
 
-        var right = new WPanel().dock(Dock.RIGHT).width(560).back(Ui.Surface);
+        var right = new WPanel().back(Ui.Surface);
         Win.add(right, summary, 0, 14);
 
-        bottom.add(flow);
-        bottom.add(right);
+        /* 幅が足りないときは集計の文字をボタンの下の行へ回す (C# 版はボタンと重なっていた) */
+        var bottom = new G2Layouts.BottomBar(48, 10, flow, right, 560, 30);
 
         add(card);
         add(bottom);
@@ -225,7 +225,8 @@ public final class LedgerView extends ViewBase {
     /** 出力した紙に、どの科目・どの期間かを残す。 */
     private String filterNote() {
         var deptName = dept.getSelectedItem() instanceof Department d ? d.deptName : "全部門";
-        return account.getText() + "　" + year.getSelectedItem() + " 年度　" + fromPeriod.getText() + " 〜 " + toPeriod.getText() + "　" + deptName;
+        /* C# 版の不具合を修正: 年度の表示 (ToString は「2026年度 (期間)」) に「年度」を重ねて付けていたので、年だけにする */
+        return account.getText() + "　" + (year.getSelectedItem() instanceof FiscalYear fyNote ? fyNote.year : "") + " 年度　" + fromPeriod.getText() + " 〜 " + toPeriod.getText() + "　" + deptName;
     }
 
     private void exportCsv() {

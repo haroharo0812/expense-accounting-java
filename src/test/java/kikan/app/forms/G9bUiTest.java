@@ -591,9 +591,9 @@ class G9bUiTest {
             return d;
         });
         assertEquals(29, v.typeGrid().rows.count());
-        assertTrue(v.countGrid().rows.count() > 1);
-        assertEquals("総合デモ", v.stateText());
-        assertTrue(v.rowsText().startsWith("伝票データ "), v.rowsText());
+        var now = session.demoData.getState();   // 先に動いた他のテストで変わるので、いまの状態と比べる
+        assertEquals(now.label(), v.stateText());
+        assertTrue(v.countGrid().rows.count() >= 1);
 
         var state = session.demoData.getState();
         assertEquals(List.of(), UiHarness.openDialog(() -> new DemoClearForm(state, "削除"), "G9b_伝票データを消す"));
@@ -608,22 +608,62 @@ class G9bUiTest {
     }
 
     @Test
-    void デモデータを消そうとするとCと同じく外部キーで止まり何も消えない() {
-        var before = session.demoData.getState().transactionRows;
-        var v = UiHarness.onEdt(() -> {
-            var d = new DemoDataView(session);
-            d.reloadData();
-            d.clearFormHandler = f -> {
-                f.inputBox().setText("削除");
-                return DialogResult.OK;
-            };
-            return d;
-        });
-        Ui.testMessages.clear();
-        UiHarness.onEdt(v::clearForTest);
-        assertTrue(UiHarness.messages().stream().anyMatch(m -> m.startsWith("EXCEPTION|") && m.contains("FK_es_project")),
-                UiHarness.messages().toString());
-        assertEquals(before, session.demoData.getState().transactionRows);
+    void デモデータ無しにすると伝票が消える() {
+        try {
+            int hist = session.demoData.listHistory().size();
+            var v = UiHarness.onEdt(() -> {
+                var d = new DemoDataView(session);
+                d.reloadData();
+                d.clearFormHandler = f -> {
+                    f.inputBox().setText("削除");
+                    return DialogResult.OK;
+                };
+                return d;
+            });
+            Ui.testMessages.clear();
+            UiHarness.onEdt(v::clearForTest);
+            assertTrue(UiHarness.messages().stream().anyMatch(m -> m.startsWith("INFO|情報|伝票データを消しました。本番として使い始められます。")),
+                    UiHarness.messages().toString());
+            assertEquals(0, session.demoData.getState().transactionRows);
+            assertEquals("データ無し (本番開始)", v.stateText());
+            assertEquals("(伝票データはありません)", v.countGrid().rows.get(0).cells("Feature").getValue());
+            assertEquals(hist + 1, v.historyGrid().rows.count());
+
+            // 建設業のデモにも切り替えられる
+            UiHarness.onEdt(() -> {
+                v.typeGrid().selectRow(7);   // 08 電気工事
+                Ui.testMessages.clear();
+                v.applyConstructionForTest();
+            });
+            assertTrue(UiHarness.messages().stream().anyMatch(m -> m.startsWith("INFO|情報|「電気工事」のデモに入れ替えました。")),
+                    UiHarness.messages().toString());
+            assertEquals("建設業 (業種別) : 電気工事", v.stateText());
+            assertEquals(hist + 2, v.historyGrid().rows.count());
+            shootInFrame(v, "G9b_デモデータ切替_電気工事");
+        } finally {
+            TestDb.reset();   // 伝票を消したので、他のテストのために戻す
+            TestDb.database();
+        }
+    }
+
+    /*================================================================
+     * 最小の大きさ (メイン画面 1180×720 の中) で重ならないこと
+     *==============================================================*/
+
+    @Test
+    void 最小の大きさでも全画面を開ける() {
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(session, () -> new MasterView(session), "G9b_最小_マスタ保守", w, h));
+        assertEquals(List.of(), UiHarness.openView(session, () -> {
+            var m = new MasterView(session);
+            m.selectTab("機能表示設定");
+            return m;
+        }, "G9b_最小_マスタ保守_機能表示設定", w, h));
+        assertEquals(List.of(), UiHarness.openView(session, () -> new AuditLogView(session), "G9b_最小_監査ログ", w, h));
+        assertEquals(List.of(), UiHarness.openView(session, () -> new DbLoadView(session), "G9b_最小_テーブル負荷状況", w, h));
+        assertEquals(List.of(), UiHarness.openView(session, () -> new DbUsageView(session), "G9b_最小_データベース使用状況", w, h));
+        assertEquals(List.of(), UiHarness.openView(session, () -> new ClusterMonitorView(session), "G9b_最小_分散処理モニタ", w, h));
+        assertEquals(List.of(), UiHarness.openView(session, () -> new DemoDataView(session), "G9b_最小_デモデータ切替", w, h));
     }
 
     @Test

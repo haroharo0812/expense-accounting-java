@@ -411,4 +411,42 @@ class G9aUiTest {
         assertEquals(List.of(), errors);
         s.opening.deleteBatch(s.currentUser(), id);
     }
+
+    /*================================================================
+     * 最小の大きさ (メイン画面 1180×720 のときの中の画面) でも重ならないこと
+     *==============================================================*/
+
+    @Test
+    void 最小の大きさでも全画面が開ける() {
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(s, () -> new NoteView(s), "G9a_最小_手形・債権管理", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new DueScheduleView(s), "G9a_最小_期日管理・資金繰り", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new DetailSearchView(s), "G9a_最小_明細検索", w, h));
+        var id = s.opening.createBatch(s.currentUser(), 2035, LocalDate.of(2035, 3, 31), "最小の大きさの確認", null);
+        try {
+            assertEquals(List.of(), UiHarness.openView(s, () -> new OpeningView(s), "G9a_最小_導入残高登録", w, h));
+        } finally {
+            s.opening.deleteBatch(s.currentUser(), id);
+        }
+    }
+
+    @Test
+    void 明細検索は_利用者が内訳を選んだときだけ探す種類を絞る() {
+        var errors = openView(() -> new DetailSearchView(s), v -> {
+            v.setRange(LocalDate.of(2000, 1, 1), LocalDate.of(2100, 12, 31));
+            v.reloadData();
+            v.reloadData();
+            /* 検索しただけでは絞らない (C# 版では先頭の種類だけに絞られていた) */
+            for (int i = 0; i < Codes.DetailSources.size(); i++) assertTrue(v.sourceChecked(i), "検索だけで絞られた");
+            assertNull(v.breakdownGrid().getCurrentRow(), "内訳の行が勝手に選ばれている");
+            assertTrue(v.breakdownRows().size() > 1);
+
+            /* 先頭の行も選べる */
+            v.breakdownGrid().selectRow(0);
+            var first = v.breakdownRows().getFirst().sourceType;
+            for (int i = 0; i < Codes.DetailSources.size(); i++)
+                assertEquals(Codes.DetailSources.get(i).value().equals(first), v.sourceChecked(i));
+        }, "G9a_明細検索_内訳で絞る");
+        assertEquals(List.of(), errors);
+    }
 }

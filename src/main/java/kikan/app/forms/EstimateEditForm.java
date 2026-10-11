@@ -56,6 +56,12 @@ public final class EstimateEditForm extends FormBase {
     private final JLabel totals = Ui.label("", Ui.FontBase, Ui.TextMain);
 
     private List<ConstructionType> types = new ArrayList<>();
+
+    /**
+     * 行が引いてきた元のコード (積算科目・複合単価・単価マスタ)。行の Tag に持たせる。
+     * C# 版の不具合を修正: C# の Collect はこれらを引き継がず、保存すると複合単価コードなどが落ちていた。
+     */
+    private record LineCodes(String costItemCode, String compositeCode, String priceCode) { }
     private List<Project> projects = new ArrayList<>();
 
     private static NumericUpDown rate() {
@@ -233,11 +239,12 @@ public final class EstimateEditForm extends FormBase {
         constType.setSelectedIndex(ti >= 0 ? ti + 1 : 0);
 
         for (var l : estimate.lines.stream().sorted(Comparator.comparingInt(l -> l.lineNo)).toList()) {
-            Ui.addRow(grid,
+            var i = Ui.addRow(grid,
                     switch (l.itemLevel) { case 1 -> "大科目"; case 2 -> "中科目"; default -> "細目"; },
                     l.itemName, l.spec, Codes.costTypeName(l.costType), l.unitName,
                     l.quantity.signum() == 0 ? "" : Fmt.n(l.quantity, "0.####"),
                     l.unitPrice.signum() == 0 ? null : l.unitPrice, l.amount, l.remarks);
+            grid.rows.get(i).tag = new LineCodes(l.costItemCode, l.compositeCode, l.priceCode);
         }
 
         recalculate();
@@ -307,6 +314,11 @@ public final class EstimateEditForm extends FormBase {
             l.quantity = qty;
             l.unitPrice = price;
             l.remarks = str(row.cells("Remarks").getValue());
+            if (row.tag instanceof LineCodes codes) {
+                l.costItemCode = codes.costItemCode();
+                l.compositeCode = codes.compositeCode();
+                l.priceCode = codes.priceCode();
+            }
             e.lines.add(l);
         }
 
@@ -365,7 +377,8 @@ public final class EstimateEditForm extends FormBase {
         if (f.showDialog(this) != DialogResult.OK || f.selected() == null) return;
         var p = f.selected();
 
-        Ui.addRow(grid, "細目", p.priceName, p.spec, p.costTypeName(), p.unitName, "1", p.price, p.price, "");
+        var i = Ui.addRow(grid, "細目", p.priceName, p.spec, p.costTypeName(), p.unitName, "1", p.price, p.price, "");
+        grid.rows.get(i).tag = new LineCodes(null, null, p.priceCode);
         recalculate();
     }
 
@@ -375,8 +388,9 @@ public final class EstimateEditForm extends FormBase {
         var c = f.selected();
 
         var line = session.estimates.expandComposite(c, BigDecimal.ONE);
-        Ui.addRow(grid, "細目", line.itemName, line.spec, Codes.costTypeName(line.costType),
+        var i = Ui.addRow(grid, "細目", line.itemName, line.spec, Codes.costTypeName(line.costType),
                 line.unitName, "1", line.unitPrice, line.amount, line.remarks);
+        grid.rows.get(i).tag = new LineCodes(null, line.compositeCode, null);
         recalculate();
     }
 
@@ -413,8 +427,9 @@ public final class EstimateEditForm extends FormBase {
     /** 複合単価を 1 件展開して明細に足す (「複合単価から」で選んだのと同じ)。 */
     public void addComposite(kikan.core.models.CompositePrice c, BigDecimal quantity) {
         var line = session.estimates.expandComposite(c, quantity);
-        Ui.addRow(grid, "細目", line.itemName, line.spec, Codes.costTypeName(line.costType),
+        var i = Ui.addRow(grid, "細目", line.itemName, line.spec, Codes.costTypeName(line.costType),
                 line.unitName, Fmt.n(quantity, "0.####"), line.unitPrice, line.amount, line.remarks);
+        grid.rows.get(i).tag = new LineCodes(null, line.compositeCode, null);
         recalculate();
     }
 }

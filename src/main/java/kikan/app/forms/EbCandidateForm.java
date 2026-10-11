@@ -126,9 +126,9 @@ public final class EbCandidateForm extends FormBase {
                 Ui.col("Reason", "根拠", 300));
 
         grid.onSelectionChanged(() -> {
-            var row = grid.getCurrentRow();
-            if (row != null && row.index() >= 0 && row.index() < candidates.size())
-                partner.selectByCode(candidates.get(row.index()).partnerCode);
+            // C# 版の不具合を修正: 並べ替えても正しい候補を指すよう、行に結び付けた値で引く
+            if (grid.currentTag() instanceof EbCandidate c)
+                partner.selectByCode(c.partnerCode);
         });
 
         grid.onCellDoubleClick(e -> {
@@ -188,6 +188,8 @@ public final class EbCandidateForm extends FormBase {
                     c.score, c.partnerCode, c.partnerName, c.knownName,
                     c.openAmount.signum() == 0 ? null : c.openAmount,
                     c.amountMatches ? "○" : "", c.reason);
+
+            grid.rows.get(index).tag = c;
 
             if (c.score >= 80 || c.amountMatches)
                 grid.rows.get(index).defaultCellStyle.font = Ui.FontBold;

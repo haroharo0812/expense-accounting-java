@@ -275,13 +275,39 @@ public final class AllocationService {
             var journalId = JournalService.createInternal(tx, actor, journal);
             if (postJournal) JournalService.postInternal(tx, actor, journalId);
 
-            var id = Database.scalar(tx, """
-                    INSERT INTO dbo.t_allocation (RuleCode, PeriodYm, SourceAmount, ProjectCount, JournalId, Status, CreatedByUserId)
-                    OUTPUT INSERTED.AllocationId
-                    VALUES (@Rule, @Period, @Amount, @Count, @Journal, @Status, @User);""",
+            // C# 版の不具合を修正: t_allocation には (RuleCode, PeriodYm) の一意制約 UQ_t_allocation があるため、
+            // 取り消した月に同じ配賦基準で再実行すると INSERT が一意制約違反で失敗していた。
+            // スキーマは変えずに、取り消し済みの行があればその行を新しい内容で使い直す
+            // (取り消した仕訳と赤伝は t_journal に残り、監査ログにも記録する)。
+            var canceledId = Database.queryFirst(tx, """
+                    SELECT AllocationId FROM dbo.t_allocation WITH (UPDLOCK)
+                    WHERE RuleCode = @Rule AND PeriodYm = @Period AND Status = @Canceled;""",
+                    r -> r.getInt(0),
                     p("@Rule", allocation.ruleCode), p("@Period", allocation.periodYm),
-                    p("@Amount", allocation.sourceAmount), p("@Count", allocation.lines.size()),
-                    p("@Journal", journalId), p("@Status", Codes.AllocPosted), p("@User", actor.userId));
+                    p("@Canceled", Codes.AllocCanceled));
+
+            Object id;
+            if (canceledId != null) {
+                Database.execute(tx, "DELETE FROM dbo.t_allocation_line WHERE AllocationId = @Id;", p("@Id", canceledId));
+                Database.execute(tx, """
+                        UPDATE dbo.t_allocation
+                        SET SourceAmount = @Amount, ProjectCount = @Count, JournalId = @Journal, Status = @Status,
+                            CreatedAt = SYSDATETIME(), CreatedByUserId = @User
+                        WHERE AllocationId = @Id;""",
+                        p("@Id", canceledId), p("@Amount", allocation.sourceAmount), p("@Count", allocation.lines.size()),
+                        p("@Journal", journalId), p("@Status", Codes.AllocPosted), p("@User", actor.userId));
+                AuditService.log(tx, actor, "ALLOCATION_REEXECUTED", "ALLOCATION", String.valueOf(canceledId),
+                        rule.ruleName + " " + allocation.periodText() + " : 取消済みの配賦を使い直して再実行");
+                id = canceledId;
+            } else {
+                id = Database.scalar(tx, """
+                        INSERT INTO dbo.t_allocation (RuleCode, PeriodYm, SourceAmount, ProjectCount, JournalId, Status, CreatedByUserId)
+                        OUTPUT INSERTED.AllocationId
+                        VALUES (@Rule, @Period, @Amount, @Count, @Journal, @Status, @User);""",
+                        p("@Rule", allocation.ruleCode), p("@Period", allocation.periodYm),
+                        p("@Amount", allocation.sourceAmount), p("@Count", allocation.lines.size()),
+                        p("@Journal", journalId), p("@Status", Codes.AllocPosted), p("@User", actor.userId));
+            }
 
             allocation.allocationId = Conv.toInt(id);
             allocation.journalId = journalId;

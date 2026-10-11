@@ -20,6 +20,39 @@ public final class LabelText {
         return "<html><div style='width:" + Math.max(1, width) + "pt'>" + esc + "</div></html>";
     }
 
+    /**
+     * 一覧 (入力チェックの結果など) の各行を幅で折り返して表示する。
+     * C# の ListBox は折り返さず、長い警告が右で切れていた。
+     */
+    public static javax.swing.JList<String> wrappingList(javax.swing.ListModel<String> model) {
+        var list = new javax.swing.JList<String>(model) {
+            @Override
+            public boolean getScrollableTracksViewportWidth() {
+                return true;
+            }
+
+            @Override
+            public void setBounds(int x, int y, int width, int height) {
+                boolean changed = width != getWidth();
+                super.setBounds(x, y, width, height);
+                if (changed) {
+                    // 幅が変わったら行の高さを計算し直させる
+                    setFixedCellHeight(10);
+                    setFixedCellHeight(-1);
+                }
+            }
+        };
+        list.setCellRenderer(new javax.swing.DefaultListCellRenderer() {
+            @Override
+            public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> l, Object value, int index,
+                                                                   boolean isSelected, boolean cellHasFocus) {
+                int w = Math.max(80, l.getWidth() - 12);
+                return super.getListCellRendererComponent(l, wrap(String.valueOf(value), w), index, isSelected, cellHasFocus);
+            }
+        });
+        return list;
+    }
+
     /** 折り返さず、空白と改行をそのまま見せる (C# の Label の文字の並びのまま)。 */
     public static String pre(String text) {
         if (text == null || text.isEmpty()) return "";

@@ -178,7 +178,7 @@ class G1aUiTest {
 
         var f = form.get();
         assertEquals(2, f.linesGrid().rows.count());
-        assertTrue(f.totalsText().startsWith("件数 2 件      税込合計 6,600 円"), f.totalsText());
+        assertTrue(f.totalsText().startsWith("件数 2 件    税込合計 6,600 円    費用計上額 6,000 円\r\n控除対象消費税 600 円"), f.totalsText());
         assertEquals(List.of("問題は見つかりませんでした。"), f.issueTexts());
         assertEquals("添付予定 1 件 (申請を保存すると登録されます)", f.evidencePanel().summaryText());
 
@@ -499,5 +499,73 @@ class G1aUiTest {
         assertTrue(UiHarness.messages().contains("INFO|情報|1 件すべて、登録時と同一のファイルであることを確認しました。"), UiHarness.messages().toString());
         var errors = new ArrayList<>(businessErrors());
         assertEquals(List.of(), errors);
+    }
+
+    /*================================================================
+     * 最小幅 (メイン画面を最小にしたとき) と小さな枠
+     *==============================================================*/
+
+    @Test
+    void 一覧画面を最小幅で開く() {
+        newExpenseDraft("G1a UI 最小幅", 1100);
+        var s = session("yamada");
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ExpenseListView(s), "G1a_最小_経費申請一覧", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new GeneralRequestListView(s), "G1a_最小_申請一覧", w, h));
+        var s2 = session("suzuki");
+        assertEquals(List.of(), UiHarness.openView(s2, () -> new ApprovalInboxView(s2), "G1a_最小_承認待ち", w, h));
+    }
+
+    @Test
+    void 詳細と編集の画面を最小の大きさで開く() {
+        var id = newExpenseDraft("G1a UI 最小 詳細", 1100);
+        var g = newRingiDraft("G1a UI 最小 稟議", 10_000);
+        var s = session("yamada");
+        java.util.function.Consumer<FormBase> toMin = f -> {
+            f.setSize(f.getMinimumSize());
+            f.validate();
+        };
+        assertEquals(List.of(), UiHarness.openDialog(() -> new ExpenseDetailForm(s, id), toMin, "G1a_最小_経費申請の詳細"));
+        assertEquals(List.of(), UiHarness.openDialog(() -> new ExpenseEditForm(s, s.expense.get(id)), toMin, "G1a_最小_経費申請の編集"));
+        assertEquals(List.of(), UiHarness.openDialog(() -> new GeneralRequestDetailForm(s, g), toMin, "G1a_最小_汎用申請の詳細"));
+        assertEquals(List.of(), UiHarness.openDialog(() -> new GeneralRequestEditForm(s, s.general.get(g), s.general.getType("RINGI")),
+                toMin, "G1a_最小_稟議の編集"));
+    }
+
+    @Test
+    void 証憑の一覧を小さな枠に入れても一覧が見える() throws Exception {
+        var id = newExpenseDraft("G1a UI 小さな枠", 1100);
+        evidence(store).register(user("yamada"), EvidenceSource.ExpenseRequest, id, null, sampleFile("small.pdf").toString());
+        var s = session("yamada");
+        var panel = new AtomicReference<kikan.app.controls.EvidencePanel>();
+        assertEquals(List.of(), UiHarness.openDialog(() -> {
+            var f = new FormBase();
+            f.setText("小さな枠");
+            f.clientSize(460, 200);
+            var card = Ui.card("証憑");
+            card.dock(kikan.app.win.Dock.TOP).height(132);
+            var p = new kikan.app.controls.EvidencePanel(s, EvidenceSource.ExpenseRequest);
+            card.add(p);
+            f.add(card);
+            p.bind(id);
+            panel.set(p);
+            return f;
+        }, f -> f.validate(), "G1a_証憑_小さな枠"));
+        assertTrue(panel.get().isCompactMode());
+        assertTrue(panel.get().grid().getHeight() >= 50, "一覧の高さ " + panel.get().grid().getHeight());
+
+        // 大きな枠では従来どおりのボタン列
+        var big = new AtomicReference<kikan.app.controls.EvidencePanel>();
+        assertEquals(List.of(), UiHarness.openDialog(() -> {
+            var f = new FormBase();
+            f.setText("大きな枠");
+            f.clientSize(460, 400);
+            var p = new kikan.app.controls.EvidencePanel(s, EvidenceSource.ExpenseRequest);
+            f.add(p);
+            p.bind(id);
+            big.set(p);
+            return f;
+        }, f -> f.validate(), "G1a_証憑_大きな枠"));
+        assertFalse(big.get().isCompactMode());
     }
 }

@@ -441,14 +441,8 @@ public final class Ui {
 
     /** 画面上部の見出し行。 */
     public static WPanel pageHeader(String title, String description) {
-        var p = new WPanel().dock(Dock.TOP).height(description == null ? 46 : 62).back(Surface);
-        var lbl = heading(title);
-        Win.add(p, lbl, 0, 4);
-        if (description != null) {
-            var d = label(description, FontSub, TextSub);
-            Win.add(p, d, 2, 34);
-        }
-        return p;
+        // 高さは指定しない (狭い窓では説明文を折り返して伸びる。広ければ C# と同じ 62 / 46)
+        return new kikan.app.win.PageHeader(title, description);
     }
 
     public static WPanel pageHeader(String title) {

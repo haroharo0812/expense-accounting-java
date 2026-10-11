@@ -38,6 +38,9 @@ public final class SalesPlanView extends ViewBase {
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
     private final JLabel netNote = Ui.label("", Ui.FontSub, Ui.TextSub);
 
+    private WPanel planCard;
+    private WPanel netCard;
+
     private List<SalesPlan> planList = new ArrayList<>();
     private SalesPlan current;
 
@@ -66,14 +69,10 @@ public final class SalesPlanView extends ViewBase {
         var reload = Ui.normalButton("最新にする", 110);
         reload.addActionListener(e -> reloadData());
 
-        var bar = new WPanel().dock(Dock.TOP).height(48).back(Color.WHITE).padding(0, 8, 0, 0);
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Color.WHITE);
-        flow.addAll(add, edit, fix, release, delete, reload);
-        bar.add(flow);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(360).back(Color.WHITE);
-        Win.add(right, summary, 0, 12);
-        bar.add(right);
+        // Java 版: 集計もボタン列の続きに並べ、幅が足りなければ次の行へ折り返す (C# は右端に重ねていた)
+        var bar = G5bLayout.wrapBar().dock(Dock.TOP).back(Color.WHITE).padding(0, 8, 0, 4);
+        Win.margin(summary, 12, 12, 4, 0);
+        bar.addAll(add, edit, fix, release, delete, reload, summary);
 
         /*--- 計画の一覧 ---*/
         plans.columns.addRange(
@@ -89,7 +88,7 @@ public final class SalesPlanView extends ViewBase {
                 Ui.col("Created", "作成者", 110));
         plans.onSelectionChanged(this::showSelected);
 
-        var planCard = Ui.card("販売計画");
+        planCard = Ui.card("販売計画");
         planCard.dock(Dock.TOP);
         planCard.height(240);
         planCard.add(plans);
@@ -124,7 +123,7 @@ public final class SalesPlanView extends ViewBase {
                 Ui.col("Net", "作る数", 100, true, "#,##0.###"),
                 Ui.col("Reason", "計算の内訳", 320));
 
-        var netCard = Ui.card("正味所要量 (この数で生産計画を作ります)");
+        netCard = Ui.card("正味所要量 (この数で生産計画を作ります)");
         netCard.dock(Dock.BOTTOM);
         netCard.height(240);
         Win.dock(netNote, Dock.BOTTOM);
@@ -136,6 +135,14 @@ public final class SalesPlanView extends ViewBase {
         add(planCard);
         add(bar);
         add(header);
+    }
+
+
+    /** Java 版: 窓が低いときは、上下のカードを縮めて真ん中の表が見えるようにする (高いときは C# と同じ高さ)。 */
+    @Override
+    public void doLayout() {
+        G5bLayout.fitHeights(this, 140, new javax.swing.JComponent[] {planCard, netCard}, new int[] {240, 240});
+        super.doLayout();
     }
 
     /*================================================================

@@ -84,7 +84,8 @@ public final class ProcessListView extends ViewBase {
         routeCard.add(routeGrid);
         routeCard.add(routeHeader);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+        var bottom = new G5aLayout.StackBar(48, 26, 16);
+        bottom.back(Ui.Surface).padding(0, 10, 0, 0);
 
         var newBtn = Ui.primaryButton("工程を登録", 110);
         newBtn.addActionListener(e -> newProcess());
@@ -98,11 +99,10 @@ public final class ProcessListView extends ViewBase {
         var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
         flow.addAll(newBtn, editBtn, deleteBtn);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(400).back(Ui.Surface);
+        var right = new WPanel().dock(Dock.RIGHT).back(Ui.Surface);
         Win.add(right, summary, 0, 16);
 
-        bottom.add(flow);
-        bottom.add(right);
+        bottom.set(flow, right, 400);
 
         add(card);
         add(bottom);

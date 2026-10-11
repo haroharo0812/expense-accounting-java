@@ -103,36 +103,50 @@ public final class EbImportView extends ViewBase {
         tabs.addTab(title, page);
     }
 
+    /**
+     * 上の絞り込みの帯。C# は座標で横一列に並べていたが、メイン画面が最小のとき右端
+     * (取込日の終わり・[表示]・件数) が切れるため、幅が足りなければ 2 段目へ折り返す。
+     * 並び・間隔は C# と同じ。
+     */
     private WPanel buildFilter() {
-        var panel = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        var panel = new G4Layout.WrapFlow(58);
+        panel.back(Color.WHITE).padding(12, 6, 12, 6).dock(Dock.TOP);
+        panel.border(Ui.Border);
 
-        var x = new int[] {14};
-        java.util.function.BiConsumer<JComponent, int[]> add = (c, wt) -> {
-            Win.add(panel, c, x[0], wt[1]);
-            x[0] += wt[0];
+        // 縦の位置は C# の座標 (文字 14・入力 10・ボタン 9) に合わせ、横は C# の間隔 (幅 + 余白) にする
+        java.util.function.BiConsumer<JComponent, int[]> add = (c, gapTop) -> {
+            Win.margin(c, gapTop[0], gapTop[1], 0, 4);
+            panel.add(c);
         };
 
-        add.accept(Ui.caption("取込形式"), new int[] {62, 14});
-        add.accept(format, new int[] {254, 10});
+        add.accept(Ui.caption("取込形式"), new int[] {2, 8});
+        add.accept(format, new int[] {8, 4});
 
         var importBtn = Ui.primaryButton("ファイルを選んで取込", 170);
         importBtn.addActionListener(e -> importFile());
-        add.accept(importBtn, new int[] {180, 9});
+        add.accept(importBtn, new int[] {14, 3});
 
         var sample = Ui.normalButton("見本を作る", 110);
         sample.addActionListener(e -> makeSample());
-        add.accept(sample, new int[] {120, 9});
+        add.accept(sample, new int[] {10, 3});
 
-        add.accept(Ui.caption("取込日"), new int[] {50, 14});
-        add.accept(from, new int[] {138, 10});
-        add.accept(Ui.value("〜"), new int[] {22, 14});
-        add.accept(to, new int[] {138, 10});
+        // 取込日〜[表示] はひとまとまりで折り返す (「〜」だけが行末に残らないように)
+        var dates = new FlowPanel().wrap(false).transparent();
+        java.util.function.BiConsumer<JComponent, int[]> addDate = (c, gapTop) -> {
+            Win.margin(c, gapTop[0], gapTop[1], 0, 0);
+            dates.add(c);
+        };
+        addDate.accept(Ui.caption("取込日"), new int[] {0, 5});
+        addDate.accept(from, new int[] {8, 1});
+        addDate.accept(Ui.value("〜"), new int[] {8, 5});
+        addDate.accept(to, new int[] {8, 1});
 
         var show = Ui.normalButton("表示", 80);
         show.addActionListener(e -> reloadData());
-        add.accept(show, new int[] {90, 9});
+        addDate.accept(show, new int[] {8, 0});
+        add.accept(dates, new int[] {10, 3});
 
-        Win.add(panel, summary, x[0] + 14, 16);
+        add.accept(summary, new int[] {24, 10});
 
         return panel;
     }
@@ -188,7 +202,8 @@ public final class EbImportView extends ViewBase {
 
         var top = Ui.card("取込の履歴");
         Win.dock(top, Dock.TOP);
-        Win.height(top, 230);
+        // C# は 230。メイン画面が最小のとき下の「明細」が見えなくなるため少し低くする
+        Win.height(top, 170);
         top.add(imports);
 
         var bottom = Ui.card("明細");
@@ -258,7 +273,6 @@ public final class EbImportView extends ViewBase {
     }
 
     private WPanel buildLineActions(DataGridView grid, boolean withReceipt) {
-        var panel = new WPanel().dock(Dock.BOTTOM).height(48).back(Color.WHITE).padding(0, 10, 0, 0);
 
         var confirm = Ui.primaryButton("取引先を選ぶ", 130);
         confirm.addActionListener(e -> confirmSelected(grid));
@@ -287,20 +301,9 @@ public final class EbImportView extends ViewBase {
             controls.addAll(List.of(one, all, cancel, open));
         }
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Color.WHITE);
-        flow.addAll(controls.toArray(new JButton[0]));
-
-        panel.add(flow);
-
-        if (withReceipt) {
-            /* ボタンが 7 つ並ぶと横幅をほぼ使い切る。
-               説明は右端から左へ伸ばして、ボタンに重ねない
-               (右寄せのラベルを右の欄いっぱいに置く) */
-            var right = new WPanel().dock(Dock.RIGHT).width(360).back(Color.WHITE);
-            lineSummary.setHorizontalAlignment(SwingConstants.RIGHT);
-            Win.add(right, lineSummary, 0, 16, 360, 20);
-            panel.add(right);
-        }
+        /* ボタンが 7 つ並ぶと横幅をほぼ使い切る。C# は説明を右端の固定幅に置いていたため、
+           狭い画面ではボタンが切れ、説明も隠れていた。入りきらなければ次の段へ回す */
+        var panel = G4Layout.bottomBar(Color.WHITE, withReceipt ? lineSummary : null, controls.toArray(new JButton[0]));
 
         return panel;
     }
@@ -335,7 +338,7 @@ public final class EbImportView extends ViewBase {
 
         imports.rows.clear();
         for (var i : importRows) {
-            Ui.addRow(imports,
+            var ri = Ui.addRow(imports,
                     i.importNo,
                     Fmt.d(i.importedAt, "yyyy/MM/dd HH:mm"),
                     i.formatName,
@@ -346,6 +349,7 @@ public final class EbImportView extends ViewBase {
                     "自動 " + i.autoCount + " / 確定 " + i.confirmedCount + " / 不明 " + i.unknownCount
                     + " / 対象外 " + i.ignoredCount + " / 入金済 " + i.doneCount,
                     i.statusName());
+            imports.rows.get(ri).tag = i;
         }
 
         summary.setText(importRows.isEmpty()
@@ -357,9 +361,12 @@ public final class EbImportView extends ViewBase {
         loadLines();
     }
 
+    /**
+     * 選んでいる取込。
+     * C# 版の不具合を修正: C# は行番号で一覧を引くため、見出しで並べ替えると別の取込を指していた。行に結び付けた値で引く。
+     */
     private EbImport selectedImport() {
-        var row = imports.getCurrentRow();
-        return row != null && row.index() >= 0 && row.index() < importRows.size() ? importRows.get(row.index()) : null;
+        return imports.currentTag() instanceof EbImport i ? i : null;
     }
 
     private void loadLines() {
@@ -400,6 +407,8 @@ public final class EbImportView extends ViewBase {
                     l.matchReason,
                     l.receiptNo);
 
+            grid.rows.get(index).tag = l;
+
             /* 不明は目に付くように。対象外と入金済は落ち着いた色にする */
             grid.rows.get(index).defaultCellStyle.foreColor = switch (l.matchStatus) {
                 case EbCodes.MatchUnknown -> Ui.Danger;
@@ -415,17 +424,17 @@ public final class EbImportView extends ViewBase {
 
         accounts.rows.clear();
         for (var a : accountRows) {
-            Ui.addRow(accounts,
+            var ri = Ui.addRow(accounts,
                     a.partnerCode, a.partnerName, a.payerName, a.normalizedName,
                     a.accountText(), a.sourceName(), a.matchCount,
                     a.lastMatchedAt != null ? Fmt.d(a.lastMatchedAt, "yyyy/MM/dd") : null);
+            accounts.rows.get(ri).tag = a;
         }
     }
 
-    private EbLine selectedLine(DataGridView grid) {
-        var rows = grid == lines ? lineRows : unknownRows;
-        var row = grid.getCurrentRow();
-        return row != null && row.index() >= 0 && row.index() < rows.size() ? rows.get(row.index()) : null;
+    /** 選んでいる明細 (C# 版の不具合を修正: 並べ替えても正しい行を指すよう、行に結び付けた値で引く)。 */
+    EbLine selectedLine(DataGridView grid) {
+        return grid.currentTag() instanceof EbLine l ? l : null;
     }
 
     /*================================================================
@@ -690,12 +699,11 @@ public final class EbImportView extends ViewBase {
         PartnerAccount account = null;
 
         if (!isNew) {
-            var row = accounts.getCurrentRow();
-            if (row == null || row.index() < 0 || row.index() >= accountRows.size()) {
+            if (!(accounts.currentTag() instanceof PartnerAccount a)) {
                 Ui.warn(this, "名義を選んでください。");
                 return;
             }
-            account = accountRows.get(row.index());
+            account = a;
         }
 
         var form = new EbAccountEditForm(session, account);
@@ -705,13 +713,11 @@ public final class EbImportView extends ViewBase {
     }
 
     private void deleteAccount() {
-        var row = accounts.getCurrentRow();
-        if (row == null || row.index() < 0 || row.index() >= accountRows.size()) {
+        if (!(accounts.currentTag() instanceof PartnerAccount account)) {
             Ui.warn(this, "名義を選んでください。");
             return;
         }
 
-        var account = accountRows.get(row.index());
         if (!Ui.confirm(this, Objects.toString(account.partnerName, "") + " の名義「" + account.payerName + "」を削除します。\nよろしいですか?"))
             return;
 

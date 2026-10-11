@@ -460,7 +460,15 @@ public final class ProductService {
                 throw new BusinessException(
                         "この商品は " + String.join(", ", parents) + " の構成品として使われています。先に構成から外してください。");
 
-            Database.execute(tx, "DELETE FROM dbo.m_product WHERE ProductCode = @C;", p("@C", productCode));
+            try {
+                Database.execute(tx, "DELETE FROM dbo.m_product WHERE ProductCode = @C;", p("@C", productCode));
+            } catch (kikan.core.data.DbException ex) {
+                // C# 版の不具合を修正: 製造ロット・在庫・店舗在庫・生産計画などで使われている商品は外部キーで消せず、
+                // C# 版は SQL のエラー (547) をそのまま出していた。業務のメッセージにして、無効にするよう促す。
+                if (ex.getNumber() != 547) throw ex;
+                throw new BusinessException(
+                        "この商品は製造ロット・在庫・計画などの記録で使われているため削除できません。使わない場合は「無効」にしてください。");
+            }
             AuditService.log(tx, actor, "PRODUCT_DELETED", "PRODUCT", productCode, null);
         });
     }

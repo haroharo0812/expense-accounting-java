@@ -569,6 +569,14 @@ public final class EbImportService {
                 continue;
             }
 
+            /* C# 版の不具合を修正: 説明では「日付の読めない行は取り込まない」としているが、C# は取り込んでいた。
+               勘定日の無い入金は、入金伝票を作るときに今日の日付で計上されてしまう。理由を残して読み飛ばす。 */
+            if (rec.date(EbCodes.ValueDate) == null) {
+                result.warnings.add(rec.lineNo + " 行目 : 勘定日を読めないため取り込みません。");
+                result.skippedCount++;
+                continue;
+            }
+
             deposits.add(rec);
         }
 
@@ -1195,8 +1203,10 @@ public final class EbImportService {
         var format = getFormat(importFormatOf(line.importId));
         /* 入金先は、形式に指定があればそれ。無ければ設定の普通預金 (ACC_BANK) */
         var account = format != null ? format.depositAccountCode : null;
-        if (account == null) account = master.getConfig(Codes.CfgAccBank);
-        if (account == null)
+        /* C# 版の不具合を修正: 設定が無いと GetConfig は "" を返すため、C# の「?? throw」は効かず、
+           入金先の科目が空のまま入金伝票を作ろうとしていた。空も「決まっていない」として扱う。 */
+        if (NetParse.isBlank(account)) account = master.getConfig(Codes.CfgAccBank);
+        if (NetParse.isBlank(account))
             throw new BusinessException("入金先の口座科目が決まっていません。設定 ACC_BANK を確認してください。");
 
         var rc = new Receipt();

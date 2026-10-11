@@ -67,6 +67,9 @@ public final class TaxReturnView extends ViewBase {
         super(session);
         Win.dock(tabs, Dock.FILL);
         tabs.setFont(Ui.FontBase);
+        /* C# は年度の ToString (「2026年度 (2026/04/01〜2027/03/31)」) をそのまま出し、幅 140 では途中で切れていた。
+           「2026年度」とだけ出す */
+        year.displayMember(x -> ((FiscalYear) x).year + "年度");
 
         var header = Ui.pageHeader("税務申告",
                 "会計データから消費税と法人税の申告内容を組み立てます。計算はいつでもやり直せ、提出した内容は確定として保存できます。");
@@ -129,17 +132,16 @@ public final class TaxReturnView extends ViewBase {
                 Ui.col("Count", "明細数", 80, true));
         card.add(ctaxTrial);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
         var csv = Ui.normalButton("CSV出力", 100);
         csv.addActionListener(e -> exportCsv(ctaxTrial, "消費税額試算表"));
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
+        var flow = new FlowPanel().wrap(false).back(Ui.Surface);
         flow.add(csv);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(560).back(Ui.Surface);
+        var right = new WPanel().back(Ui.Surface);
         Win.add(right, ctaxTrialSummary, 0, 16);
 
-        bottom.add(flow);
-        bottom.add(right);
+        /* 幅が足りないときは集計の文字をボタンの下の行へ回す (C# 版はボタンと重なっていた) */
+        var bottom = new G2Layouts.BottomBar(48, 10, flow, right, 560, 30);
 
         page.add(card);
         page.add(bottom);
@@ -209,7 +211,6 @@ public final class TaxReturnView extends ViewBase {
                 Ui.col("Remarks", "備考", 400));
         card.add(ctaxReturn);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(72).back(Ui.Surface).padding(0, 8, 0, 0);
 
         var save = Ui.normalButton("試算として保存", 140);
         save.addActionListener(e -> saveConsumption(false));
@@ -220,15 +221,15 @@ public final class TaxReturnView extends ViewBase {
         var csv = Ui.normalButton("CSV出力", 100);
         csv.addActionListener(e -> exportCsv(ctaxReturn, "消費税申告書"));
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
+        var flow = new FlowPanel().wrap(false).back(Ui.Surface);
         flow.addAll(save, fix, unfix, csv);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(560).back(Ui.Surface);
+        var right = new WPanel().back(Ui.Surface);
         Win.add(right, ctaxSummary, 0, 4);
         Win.add(right, ctaxStatus, 0, 28);
 
-        bottom.add(flow);
-        bottom.add(right);
+        /* 幅が足りないときは集計の文字をボタンの下の行へ回す (C# 版はボタンと重なっていた) */
+        var bottom = new G2Layouts.BottomBar(72, 8, flow, right, 560, 44);
 
         page.add(card);
         page.add(bottom);
@@ -340,9 +341,8 @@ public final class TaxReturnView extends ViewBase {
         card.add(schedule4);
 
         var calcCard = Ui.card("税額計算");
-        calcCard.dock(Dock.BOTTOM);
+        calcCard.dock(Dock.FILL);
         // 税額計算は 6 行 + ヘッダー。行が途中で切れないだけの高さを確保する
-        calcCard.height(252);
         corpTax.columns.addRange(
                 Ui.col("Box", "欄", 54),
                 Ui.col("Item", "項目", 460),
@@ -350,7 +350,6 @@ public final class TaxReturnView extends ViewBase {
                 Ui.col("Remarks", "備考", 300));
         calcCard.add(corpTax);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(72).back(Ui.Surface).padding(0, 8, 0, 0);
 
         var recalc = Ui.normalButton("再計算", 100);
         recalc.addActionListener(e -> reloadCorporate());
@@ -365,19 +364,33 @@ public final class TaxReturnView extends ViewBase {
         var csv = Ui.normalButton("CSV出力", 100);
         csv.addActionListener(e -> exportCsv(schedule4, "法人税申告書_別表四"));
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
+        var flow = new FlowPanel().wrap(false).back(Ui.Surface);
         flow.addAll(recalc, saveAdj, save, fix, unfix, csv);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(520).back(Ui.Surface);
+        var right = new WPanel().back(Ui.Surface);
         Win.add(right, corpSummary, 0, 4);
         Win.add(right, corpStatus, 0, 28);
 
-        bottom.add(flow);
-        bottom.add(right);
+        /* 幅が足りないときは集計の文字をボタンの下の行へ回す (C# 版はボタンと重なっていた) */
+        var bottom = new G2Layouts.BottomBar(72, 8, flow, right, 520, 44);
 
         page.add(card);
         page.add(bottom);
-        page.add(calcCard);
+        /* C# は高さ 252 固定。画面が低いと別表四が見えなくなったので、
+           低いときは別表四と半分ずつにする (最大 252、最小 120) */
+        var calcHost = new WPanel() {
+            @Override
+            public java.awt.Dimension getPreferredSize() {
+                var parent = getParent();
+                if (parent == null || parent.getHeight() <= 0) return new java.awt.Dimension(100, 252);
+                var in = parent.getInsets();
+                var available = parent.getHeight() - in.top - in.bottom - bottom.getPreferredSize().height;
+                return new java.awt.Dimension(100, Math.min(252, Math.max(120, available / 2)));
+            }
+        };
+        calcHost.dock(Dock.BOTTOM).back(Ui.Surface);
+        calcHost.add(calcCard);
+        page.add(calcHost);
         return page;
     }
 

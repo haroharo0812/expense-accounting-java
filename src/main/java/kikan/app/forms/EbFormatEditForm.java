@@ -44,7 +44,8 @@ public final class EbFormatEditForm extends FormBase {
 
     final TextBox code = Ui.text(160);
     final TextBox name = Ui.text(280);
-    final TextBox description = Ui.text(520);
+    /* C# 版は 520 幅で、ダイアログ (1180) の右端からはみ出していた。収まる幅にする */
+    final TextBox description = Ui.text(410);
     final ComboBox fileFormat = Ui.combo(140);
     final ComboBox encoding = Ui.combo(140);
     final ComboBox lengthUnit = Ui.combo(120);
@@ -131,7 +132,7 @@ public final class EbFormatEditForm extends FormBase {
         code.setEnabled(isNew);
         put(panel, "形式コード", code, 170, 90);
         put(panel, "形式名", name, 290, 60);
-        put(panel, "説明", description, 530, 50);
+        put(panel, "説明", description, 410, 50);
 
         /*--- 2 行目 ---*/
         newLine(32);
@@ -150,8 +151,6 @@ public final class EbFormatEditForm extends FormBase {
         Win.add(panel, hasHeaderLine, x, y + 4);
         x += 140;
 
-        put(panel, "読み飛ばし 先頭", skip, 74, 106);
-        put(panel, "末尾", skipFooter, 74, 40);
 
         /*--- 3 行目 : レコード区分 ---*/
         newLine(32);
@@ -176,7 +175,12 @@ public final class EbFormatEditForm extends FormBase {
         Win.add(panel, isDefault, 14, y + 4);
         Win.add(panel, isActive, 140, y + 4);
 
-        Win.add(panel, note, 260, y + 4);
+        /* C# 版では 2 行目の右端 (ダイアログの外) に置かれていて見えなかった。空いている 5 行目へ移す */
+        x = 300;
+        put(panel, "読み飛ばし 先頭", skip, 74, 106);
+        put(panel, "末尾", skipFooter, 74, 40);
+
+        Win.add(panel, note, x + 10, y + 4);
 
         return panel;
     }

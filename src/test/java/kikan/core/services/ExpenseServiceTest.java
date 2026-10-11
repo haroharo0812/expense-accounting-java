@@ -459,4 +459,33 @@ class ExpenseServiceTest {
         f.status = Codes.ReqPending;
         assertEquals(List.of(), expense().search(f));
     }
+
+    @Test
+    void 保存した画面のままもう一度保存できる() {
+        var id = newExpenseDraft("G1a 再保存", 2200);
+        var r = expense().get(id);
+        r.title = "1 回目";
+        expense().save(user("yamada"), r);
+        r.title = "2 回目";   // C# 版はここで「他の利用者がこの申請を更新しました」になっていた
+        expense().save(user("yamada"), r);
+        assertEquals("2 回目", expense().get(id).title);
+    }
+
+    @Test
+    void 下書きを削除すると証憑の登録も消える() throws Exception {
+        var id = newExpenseDraft("G1a 削除 証憑", 2200);
+        var store = tempDir("g1a_del");
+        try {
+            var f = store.resolve("a.pdf");
+            java.nio.file.Files.writeString(f, "a");
+            var ev = evidence(store);
+            ev.register(user("yamada"), kikan.core.models.EvidenceSource.ExpenseRequest, id, null, f.toString(),
+                    kikan.core.models.EvidenceStorage.Link);
+            assertEquals(1, ev.countFor(kikan.core.models.EvidenceSource.ExpenseRequest, id));
+            expense().delete(user("yamada"), id);
+            assertEquals(0, ev.countFor(kikan.core.models.EvidenceSource.ExpenseRequest, id));
+        } finally {
+            deleteTree(store);
+        }
+    }
 }

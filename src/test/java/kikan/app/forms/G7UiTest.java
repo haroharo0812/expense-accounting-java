@@ -100,8 +100,11 @@ class G7UiTest {
             var form = (BulletinEditForm) f;
             form.fill(title, "全社の皆さまへ\r\n点検のお知らせです。", Codes.BoardRule, Codes.ImpHigh, true);
             form.clearTargets();
-            form.addTargetRow("部門", "部門:D200 工事部");
-            form.addTargetRow("個人", "個人:" + s.currentUser().userId + " " + s.currentUser().userName);
+            // 表を利用者と同じように編集する (C# 版は ReadOnly で編集できなかった)
+            assertTrue(form.typeTargetRow("部門", "部門:D200 工事部"));
+            assertTrue(form.typeTargetRow("個人", "個人:" + s.currentUser().userId + " " + s.currentUser().userName));
+            assertEquals("部門:D200 工事部 に所属する人", form.noteOf(0));
+            assertFalse(form.noteEditable());
         }, "G7_掲示の作成"));
 
         UiHarness.onEdt(() -> newForm.get().clickSave(true));
@@ -114,8 +117,18 @@ class G7UiTest {
         assertEquals(2, saved.targets.size());
         assertEquals("D200", saved.targets.get(0).targetKey);
 
-        // 既存の掲示の編集画面
-        assertEquals(List.of(), UiHarness.openDialog(() -> new BulletinEditForm(s, s.bulletin.get(s.currentUser(), id)), "G7_掲示の編集"));
+        // 既存の掲示の編集画面 : 宛先にロールを足して保存
+        var editForm = new AtomicReference<BulletinEditForm>();
+        assertEquals(List.of(), UiHarness.openDialog(() -> {
+            var f = new BulletinEditForm(s, s.bulletin.get(s.currentUser(), id));
+            editForm.set(f);
+            return f;
+        }, f -> assertTrue(((BulletinEditForm) f).typeTargetRow("ロール", "ロール:ACCOUNTING 経理")), "G7_掲示の編集"));
+        UiHarness.onEdt(() -> editForm.get().clickSave(false));
+        assertNoBusinessError();
+        var edited = s.bulletin.get(s.currentUser(), id);
+        assertEquals(3, edited.targets.size());
+        assertTrue(edited.targets.stream().anyMatch(t -> Codes.TargetRole.equals(t.targetType) && "ACCOUNTING".equals(t.targetKey)));
 
         // 一覧 : 自分宛て (個人あてで届く) → 選ぶと既読になる
         var view = new AtomicReference<BulletinView>();
@@ -243,7 +256,7 @@ class G7UiTest {
             ef.setBirth(LocalDate.of(1992, 3, 3));
             ef.selectDept("D300");
             ef.selectPosition("P60");
-            ef.addPayRow("資格手当", "12000");
+            assertTrue(ef.typePayRow("資格手当", "12000"));   // C# 版は ReadOnly で編集できなかった
         }, "G7_社員の登録"));
         assertTrue(form.get().estimateText().contains("基本給 260,000 + 役職手当 15,000"), form.get().estimateText());
 
@@ -269,10 +282,16 @@ class G7UiTest {
         }, "G7_社員の編集"));
         UiHarness.onEdt(() -> {
             edit.get().fill(no, "画面", "花子", new BigDecimal("270000"));
+            assertTrue(edit.get().editPayAmount(0, "13000"));        // 既存の手当の金額を直す
+            assertTrue(edit.get().typePayRow("家族手当", "8000"));   // 手当を足す
             edit.get().clickSave();
         });
         assertNoBusinessError();
         assertTrue(s.employees.listHistory(emp.employeeId).stream().anyMatch(h -> Codes.HrSalary.equals(h.eventType)));
+        var pays = s.employees.get(emp.employeeId).fixedPays;
+        assertEquals(2, pays.size());
+        assertTrue(pays.stream().anyMatch(x -> x.payItemCode.equals("QUALIFY") && x.amount.compareTo(new BigDecimal("13000")) == 0));
+        assertTrue(pays.stream().anyMatch(x -> x.payItemCode.equals("FAMILY") && x.amount.compareTo(new BigDecimal("8000")) == 0));
 
         // 異動の登録
         var hist = new AtomicReference<EmployeeHistoryForm>();
@@ -375,21 +394,20 @@ class G7UiTest {
         assertEquals(List.of(), UiHarness.openDialog(
                 () -> new SlipPrintPreview(slipForm.get().drawer()), "G7_給与明細_印刷プレビュー"));
 
-        // その他控除があると給与仕訳の貸借が合わない (C# 版と同じ。預り金にその他控除を含めていない) ため、
-        // 確定の前に 0 に戻す。差額のあるまま確定すると業務エラーになることも確かめる。
-        assertThrows(kikan.core.services.BusinessException.class, () -> s.payroll.fix(s.currentUser(), payrollId));
-        s.payroll.saveInput(s.currentUser(), payrollId, detail.employeeId, new BigDecimal("21"), new BigDecimal("10.5"), BigDecimal.ZERO, null);
-        s.payroll.calculate(s.currentUser(), payrollId);
-
-        // 確定して仕訳
+        // 確定して仕訳 (その他控除 3,000 円がある状態のまま確定できる。C# 版はここで貸借不一致の業務エラーになった)
         UiHarness.onEdt(() -> {
             view.get().reloadData();
             view.get().selectPayroll(payrollId);
             view.get().clickFix();
         });
         assertNoBusinessError();
-        assertTrue(s.payroll.get(payrollId).isFixed());
+        var fixedPayroll = s.payroll.get(payrollId);
+        assertTrue(fixedPayroll.isFixed());
         assertTrue(UiHarness.messages().stream().anyMatch(m -> m.contains("確定しました。給与仕訳 (仕訳ID")));
+        record J(BigDecimal debit, BigDecimal credit) { }
+        var j = TestDb.database().queryFirst("SELECT TotalDebit, TotalCredit FROM dbo.t_journal WHERE JournalId = @Id;",
+                r -> new J(r.getDecimal(0), r.getDecimal(1)), p("@Id", fixedPayroll.journalId));
+        assertEquals(0, j.debit().compareTo(j.credit()));
 
         // 源泉徴収票 (2026 年)
         var ws = new AtomicReference<WithholdingSlipView>();
@@ -482,5 +500,22 @@ class G7UiTest {
         });
         assertNoBusinessError();
         assertEquals(Codes.AsgConfirmed, s.assignments.get(id).status);
+    }
+
+    /*================================================================
+     * 最小の大きさ (メイン画面の最小 1180×720 の中の画面) で重なり・文字切れが無いこと
+     *==============================================================*/
+
+    @Test
+    @Order(6)
+    void 最小の大きさでも全画面を開ける() {
+        var s = s();
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(s, () -> new BulletinView(s), "G7_最小_掲示板", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new TaskListView(s), "G7_最小_作業依頼", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new EmployeeListView(s), "G7_最小_社員マスタ", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new PayrollView(s), "G7_最小_給与計算", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new WithholdingSlipView(s), "G7_最小_源泉徴収票", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new AssignmentView(s), "G7_最小_人員手配", w, h));
     }
 }

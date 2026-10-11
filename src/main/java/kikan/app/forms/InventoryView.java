@@ -51,7 +51,7 @@ public final class InventoryView extends ViewBase {
         var header = Ui.pageHeader("在庫管理",
                 "商品と状態 (材料・仕掛品・半製品・製品) ごとの在庫です。評価は移動平均で、入出庫はすべて履歴に残ります。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        var filter = new G5aLayout.WrapFilter();
 
         var x = 14;
         Win.add(filter, Ui.caption("状態"), x, 14); x += 40;
@@ -99,7 +99,8 @@ public final class InventoryView extends ViewBase {
                 Ui.col("User", "登録者", 100));
         moveCard.add(moveGrid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+        var bottom = new G5aLayout.StackBar(48, 26, 14);
+        bottom.back(Ui.Surface).padding(0, 10, 0, 0);
 
         var receiveBtn = Ui.primaryButton("入庫", 90);
         receiveBtn.addActionListener(e -> receive());
@@ -113,11 +114,10 @@ public final class InventoryView extends ViewBase {
         var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
         flow.addAll(receiveBtn, adjustBtn, csvBtn);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(720).back(Ui.Surface);
+        var right = new WPanel().dock(Dock.RIGHT).back(Ui.Surface);
         Win.add(right, summary, 0, 14);
 
-        bottom.add(flow);
-        bottom.add(right);
+        bottom.set(flow, right, 720);
 
         add(card);
         add(bottom);

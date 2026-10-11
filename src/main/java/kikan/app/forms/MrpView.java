@@ -52,7 +52,7 @@ public final class MrpView extends ViewBase {
             c.setFont(Ui.FontBase);
             c.setOpaque(false);
         }
-        Win.size(progress, 500, 18);
+        Win.size(progress, 420, 18);   // Java 版: 最小幅でも右端からはみ出さないよう C# の 500 から縮めた
 
         var header = Ui.pageHeader("所要量計算",
                 "部品表を展開して、足りない分を製造・購買・外注へ振り分けます。品目が多いときは分散処理で流せます。");

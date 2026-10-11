@@ -8,6 +8,7 @@ import kikan.app.win.DialogResult;
 import kikan.app.win.Dock;
 import kikan.app.win.FileDialogs;
 import kikan.app.win.FlowPanel;
+import kikan.app.win.GridColumn;
 import kikan.app.win.WPanel;
 import kikan.app.win.Win;
 import kikan.core.Fmt;
@@ -17,6 +18,8 @@ import kikan.core.services.EvidenceService;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import java.awt.Color;
 import java.awt.Desktop;
 import java.io.File;
@@ -92,20 +95,93 @@ public final class EvidencePanel extends WPanel {
         verify = Ui.normalButton("整合性チェック", 120);
         verify.addActionListener(e -> verify());
 
-        var buttons = new FlowPanel()
-                .dock(Dock.BOTTOM)
-                .height(84)
-                .wrap(true)
-                .back(Color.WHITE)
-                .padding(0, 8, 0, 0);
+        // ボタン列は幅に合わせて折り返し、行数に合わせて高さが伸びる (C# は高さ 84 固定で、狭いと 3 行目が切れていた)
+        buttons = new WrapFlowPanel().dock(Dock.BOTTOM).back(Color.WHITE).padding(0, 8, 0, 0);
         buttons.addAll(add, open, openFolder, remove, lock, unlock, verify);
 
-        var summaryPanel = new WPanel().dock(Dock.BOTTOM).height(22).back(Color.WHITE);
+        summaryPanel = new WPanel().dock(Dock.BOTTOM).height(22).back(Color.WHITE);
         Win.add(summaryPanel, summary, 2, 3);
+
+        buildCompactBar();
 
         add(grid);
         add(summaryPanel);
         add(buttons);
+        add(compactBar);
+        compactBar.setVisible(false);
+
+        // C# 版の不具合を修正: ボタンの有効・無効が再読込のときしか更新されず、行を選び直しても変わらなかった
+        grid.onSelectionChanged(this::updateButtons);
+    }
+
+    /*================================================================
+     * 小さな枠に入れたとき (高さが足りないとき) の 1 行の操作列
+     *==============================================================*/
+
+    /** 一覧に最低限残す高さ (見出し + 2 行)。 */
+    static final int MinGridHeight = 32 + 26 * 2;
+
+    private final WrapFlowPanel buttons;
+    private final WPanel summaryPanel;
+    private final FlowPanel compactBar = new FlowPanel().dock(Dock.BOTTOM).wrap(false).back(Color.WHITE).padding(0, 2, 0, 0);
+    private final JButton compactAdd = Ui.primaryButton("証憑を添付", 96);
+    private final JButton compactOpen = Ui.normalButton("開く", 56);
+    private final JButton compactMore = Ui.normalButton("操作 ▼", 76);
+    private final JLabel compactSummary = Ui.label("", Ui.FontSub, Ui.TextSub);
+    private boolean compactMode;
+
+    private void buildCompactBar() {
+        for (var b : new JButton[] {compactAdd, compactOpen, compactMore}) {
+            Win.height(b, 24);
+            Win.margin(b, 0, 0, 4, 0);
+        }
+        Win.margin(compactSummary, 6, 4, 0, 0);
+        compactAdd.addActionListener(e -> addEvidence());
+        compactOpen.addActionListener(e -> openFile());
+        compactMore.setToolTipText("フォルダを開く・登録解除・フォルダのロック・整合性チェック");
+        compactMore.addActionListener(e -> {
+            var menu = new JPopupMenu();
+            for (var b : new JButton[] {openFolder, remove, lock, unlock, verify}) {
+                var item = new JMenuItem(b.getText());
+                item.setFont(Ui.FontBase);
+                item.setEnabled(b.isEnabled());
+                item.addActionListener(ev -> b.doClick());
+                menu.add(item);
+            }
+            menu.show(compactMore, 0, compactMore.getHeight());
+        });
+        compactBar.addAll(compactAdd, compactOpen, compactMore, compactSummary);
+    }
+
+    /**
+     * 高さが足りないとき (小さなカードに入れたとき) は、ボタン列と件数を 1 行の操作列にまとめて一覧の高さを確保する。
+     * C# 版はボタン列 (84) と件数 (22) が一覧を覆い、高さ 132 程度のカードでは一覧が見えなかった。
+     */
+    @Override
+    public void doLayout() {
+        if (getHeight() > 0) {
+            var in = getInsets();
+            int inner = getHeight() - in.top - in.bottom;
+            boolean compact = inner < Win.heightOf(buttons) + 22 + MinGridHeight;
+            if (compact != compactMode) {
+                compactMode = compact;
+                buttons.setVisible(!compact);
+                summaryPanel.setVisible(!compact);
+                compactBar.setVisible(compact);
+                // 狭い枠では横スクロールの帯で一覧が隠れないよう、ファイル名とフォルダの状態だけを出し、見出しも低くする
+                for (var name : new String[] {"Mode", "Size", "RegisteredBy", "RegisteredAt", "Path", "State"})
+                    grid.columns.get(name).setVisible(!compact);
+                grid.columns.get("FileName").autoSizeMode = compact ? GridColumn.AutoSize.FILL : GridColumn.AutoSize.NONE;
+                grid.setColumnHeadersHeight(compact ? 24 : 32);
+                grid.columns.get("FileName").setWidth(220);
+            }
+        }
+        super.doLayout();
+    }
+
+    /** 1 行の操作列にまとめているか (テスト用)。 */
+    public boolean isCompactMode() {
+        return compactMode;
     }
 
     /** 編集不可にする (承認済みの申請など)。 */
@@ -190,11 +266,14 @@ public final class EvidencePanel extends WPanel {
         }
 
         var locked = registered.stream().filter(e -> e.isFolderLocked).count();
-        summary.setText(sourceId == 0 && !pending.isEmpty()
+        var summaryText = (sourceId == 0 && !pending.isEmpty()
                 ? "添付予定 " + pending.size() + " 件 (申請を保存すると登録されます)"
                 : "登録済み " + registered.size() + " 件" +
                   (locked > 0 ? " / フォルダロック " + locked + " 件" : "") +
                   (!pending.isEmpty() ? " / 添付予定 " + pending.size() + " 件" : ""));
+        summary.setText(summaryText);
+        compactSummary.setText(summaryText);
+        compactSummary.setToolTipText(summaryText);
         grid.refresh();
 
         updateButtons();
@@ -205,7 +284,9 @@ public final class EvidencePanel extends WPanel {
         var evidence = selected instanceof Evidence ev ? ev : null;
 
         add.setEnabled(!readOnlyMode);
+        compactAdd.setEnabled(!readOnlyMode);
         open.setEnabled(selected != null);
+        compactOpen.setEnabled(selected != null);
         openFolder.setEnabled(selected != null);
         remove.setEnabled(!readOnlyMode && selected != null);
         lock.setEnabled(evidence != null && !evidence.isFolderLocked);

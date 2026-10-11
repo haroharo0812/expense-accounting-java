@@ -73,6 +73,10 @@ public final class OpeningView extends ViewBase {
     private final JLabel checkNote = Ui.label("", Ui.FontSub, Ui.TextMain);
 
     private List<OpeningBatch> batchList = new ArrayList<>();
+
+    /** 一覧と検算のカード。高さを画面の高さに合わせて変える。 */
+    private final WPanel batchCard;
+    private final WPanel checkCard;
     private OpeningBatch current;
     private OpeningDetail detail = new OpeningDetail();
 
@@ -123,12 +127,12 @@ public final class OpeningView extends ViewBase {
         flow.addAll(addBtn, save, checkBtn, fixBtn, unfixBtn, deleteBtn, reload);
         bar.add(flow);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(420).back(Color.WHITE);
-        Win.location(state, 0, 4);
-        Win.location(balance, 0, 24);
-        right.add(state);
-        right.add(balance);
-        bar.add(right);
+        /* C# は状態の 2 行をボタンの段の右 (幅 420) に置いていたが、メイン画面が最小 (中の幅 約 890) だと
+           ボタンと重なる。Java 版では「導入残高」の見出しの右に 1 行で出す (下の batchCard)。 */
+        var info = new FlowPanel().wrap(false).back(Color.WHITE);
+        Win.margin(state, 0, 0, 16, 0);
+        Win.margin(balance, 0, 1, 0, 0);
+        info.addAll(state, balance);
 
         /*--- 登録の一覧 ---*/
         batches.columns.addRange(
@@ -141,10 +145,11 @@ public final class OpeningView extends ViewBase {
                 Ui.col("User", "作成者", 110));
         batches.onSelectionChanged(this::showSelected);
 
-        var batchCard = Ui.card("導入残高");
+        batchCard = Ui.card("導入残高");
         batchCard.dock(Dock.TOP);
         batchCard.height(190);
         batchCard.add(batches);
+        Win.add(batchCard, info, 100, 10);
 
         /*--- タブ ---*/
         buildAccountsTab();
@@ -169,9 +174,10 @@ public final class OpeningView extends ViewBase {
                 Ui.moneyCol("Diff", "差", 150),
                 Ui.col("Judge", "判定", 100));
 
-        var checkCard = Ui.card("検算 (科目残高と補助明細の突き合わせ)");
+        checkCard = Ui.card("検算 (科目残高と補助明細の突き合わせ)");
         checkCard.dock(Dock.BOTTOM);
         checkCard.height(230);
+
         checkCard.add(check);
         checkCard.add(checkNote);
 
@@ -180,6 +186,20 @@ public final class OpeningView extends ViewBase {
         add(batchCard);
         add(bar);
         add(header);
+    }
+
+    /**
+     * 高さに合わせて、一覧を 130〜190、検算を 170〜230 の間で縮める (C# は 190 / 230 で固定。
+     * メイン画面が最小だと明細のタブがほとんど見えなくなるため)。
+     */
+    @Override
+    public void doLayout() {
+        if (batchCard != null && checkCard != null) {
+            int extra = Math.clamp((getHeight() - 610) * 60 / 250, 0, 60);
+            if (Win.heightOf(batchCard) != 130 + extra) Win.height(batchCard, 130 + extra);
+            if (Win.heightOf(checkCard) != 170 + extra) Win.height(checkCard, 170 + extra);
+        }
+        super.doLayout();
     }
 
     /*================================================================

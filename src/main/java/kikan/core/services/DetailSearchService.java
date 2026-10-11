@@ -48,6 +48,9 @@ public final class DetailSearchService {
         this.db = db;
     }
 
+    /** DetailFilter の上限の既定値。ドリルダウンで「指定なし」と見分けるのに使う。 */
+    private static final int DefaultLimit = new DetailFilter().limit;
+
     /** 件数と合計 (C# のタプル (int Count, decimal TotalAmount))。 */
     public record CountResult(int count, BigDecimal totalAmount) { }
 
@@ -73,7 +76,9 @@ public final class DetailSearchService {
                        j.Status,
                        ISNULL(l.Description, j.Description) AS Description
                 FROM dbo.t_journal_line l
-                JOIN dbo.t_journal j ON j.JournalId = l.JournalId""");
+                JOIN dbo.t_journal j ON j.JournalId = l.JournalId
+                WHERE (@JnlFilter = 0
+                       OR (j.JournalType <> @Carry AND (@IncludeTransfer = 1 OR j.JournalType <> @Transfer)))""");
 
         Parts.put(Codes.SrcExpense, """
 
@@ -166,8 +171,24 @@ public final class DetailSearchService {
               AND (@Status IS NULL OR x.Status = @Status)
               AND (@Kw IS NULL OR x.Description LIKE @Kw OR x.SlipNo LIKE @Kw)""";
 
+    /**
+     * 仕訳の種類の絞り込み。集計 (試算表など) からのドリルダウンで、集計と同じ仕訳だけを出すために使う。
+     * null なら絞らない (明細検索の画面はすべての仕訳を探す)。
+     *
+     * @param includeTransfer 損益振替 (TRANSFER) を含めるか。次期繰越 (CARRY) は集計と同じく常に除く。
+     */
+    private record JournalTypes(boolean includeTransfer) { }
+
     private static Database.Param[] buildParams(DetailFilter f) {
+        return buildParams(f, null);
+    }
+
+    private static Database.Param[] buildParams(DetailFilter f, JournalTypes types) {
         return new Database.Param[] {
+            p("@JnlFilter", types == null ? 0 : 1),
+            p("@Carry", Codes.JnlCarry),
+            p("@Transfer", Codes.JnlTransfer),
+            p("@IncludeTransfer", types != null && types.includeTransfer() ? 1 : 0),
             p("@From", f.from),
             p("@To", f.to),
             p("@Account", f.accountCode),
@@ -200,7 +221,7 @@ public final class DetailSearchService {
            名前の無い列ができて「'x' の列 1 に列名が指定されませんでした」になるため、
            0 行の仕訳を先頭に置いて名前だけを借りる。(C# 版にもある不具合を Java 版で直したもの) */
         if (!sources.isEmpty() && !Codes.SrcJournal.equals(sources.getFirst()))
-            parts.add(Parts.get(Codes.SrcJournal) + "\nWHERE 1 = 0");
+            parts.add(Parts.get(Codes.SrcJournal) + "\n  AND 1 = 0");   // 仕訳の SELECT は WHERE を持つので AND で足す
         for (var s : sources) parts.add(Parts.get(s));
         return String.join("\nUNION ALL\n", parts);
     }
@@ -239,6 +260,10 @@ public final class DetailSearchService {
      * 件数が多くなりうるので上限を必ず掛け、「もっとある」ことは HasMore で返す。
      */
     public DetailResult search(DetailFilter f) {
+        return search(f, null);
+    }
+
+    private DetailResult search(DetailFilter f, JournalTypes types) {
         /* 集計から降りてきたときは、会計期間を日付の範囲に直す */
         resolvePeriod(f);
 
@@ -261,7 +286,7 @@ public final class DetailSearchService {
                 + "LEFT JOIN dbo.m_project pj ON pj.ProjectId = x.ProjectId\n"
                 + Filter + "\n"
                 + "ORDER BY x.SlipDate DESC, x.SourceType, x.SourceId DESC, x.[LineNo];",
-                DetailSearchService::mapRow, buildParams(f));
+                DetailSearchService::mapRow, buildParams(f, types));
 
         var hasMore = rows.size() > limit;
         if (hasMore) rows = new ArrayList<>(rows.subList(0, limit));
@@ -325,10 +350,26 @@ public final class DetailSearchService {
      * 経費や請求まで含めると、同じ金額が二重に見えてしまうため。
      */
     public DetailResult drillDown(DetailFilter f) {
-        if (f.sources.isEmpty()) f.sources.add(Codes.SrcJournal);
-        if (f.limit <= 0) f.limit = 1000;
-        return search(f);
+        return drillDown(f, true);
     }
+
+    /**
+     * 集計の 1 マスから明細へ降りる (仕訳の種類を集計と揃える)。
+     *
+     * C# 版の不具合を修正: 試算表は次期繰越 (CARRY) を常に除き、「決算振替を含む」を外すと
+     * 損益振替 (TRANSFER) も除くのに、ドリルダウンはどちらも除かなかったため、第 13 期間を含む
+     * 損益科目などで「集計との差」が出ていた。仕訳明細は集計と同じ条件で絞る。
+     *
+     * @param includeTransfer 損益振替 (TRANSFER) を含めるか (試算表の「決算振替を含む」と同じ)。
+     */
+    public DetailResult drillDown(DetailFilter f, boolean includeTransfer) {
+        if (f.sources.isEmpty()) f.sources.add(Codes.SrcJournal);
+        /* C# 版の不具合を修正: DetailFilter の上限は最初から 500 なので「0 以下なら 1000」は
+           一度も効かなかった。上限に手を付けていない (既定の 500 のまま / 0 以下) なら 1000 にする。 */
+        if (f.limit <= 0 || f.limit == DefaultLimit) f.limit = 1000;
+        return search(f, new JournalTypes(includeTransfer));
+    }
+
 
     /** 期間の範囲 (C# のタプル (Start, End))。 */
     private record Range(LocalDate start, LocalDate end) { }

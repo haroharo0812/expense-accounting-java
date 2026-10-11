@@ -92,7 +92,8 @@ public final class ProjectEditForm extends FormBase {
     }
 
     private WPanel buildHeader() {
-        var top = new WPanel().dock(Dock.TOP).height(258).back(Color.WHITE).padding(14, 10, 14, 10).border(Ui.Border);
+        // C# 版の不具合を修正: 高さ 258 では最後の「備考」行 (y=268) が切れていたので、収まる高さにする
+        var top = new WPanel().dock(Dock.TOP).height(304).back(Color.WHITE).padding(14, 10, 14, 10).border(Ui.Border);
 
         var y = 12;
         add(top, Ui.caption("工事番号"), 16, y + 4);
@@ -170,8 +171,10 @@ public final class ProjectEditForm extends FormBase {
                 GridColumn.check("Sponsor", "幹事", 60),
                 Ui.col("Remarks", "備考", 240));
 
-        // C# は Ui.Grid() の ReadOnly = true のまま AllowUserToAddRows / AllowUserToDeleteRows = true にしている。
-        // WinForms では ReadOnly の表に入力用の空行は出ないので、ここでも空行は出さない (C# と同じ見た目・動き)。
+        // C# 版の不具合を修正: C# は Ui.Grid() の ReadOnly = true のままで、JV の構成員を入力できなかった。
+        // 表を編集できるようにし、入力用の空行も出す。
+        jvGrid.setReadOnly(false);
+        jvGrid.setAllowUserToAddRows(true);
         jvGrid.setAllowUserToDeleteRows(true);
         jvGrid.onDataError(() -> { });
         jvGrid.onCurrentCellDirtyStateChanged(() -> jvGrid.commitEdit());

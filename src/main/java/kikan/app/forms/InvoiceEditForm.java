@@ -70,8 +70,8 @@ public final class InvoiceEditForm extends FormBase {
         setText(invoice.invoiceId == 0 ? "請求書の作成" : "請求書の編集 - " + invoice.invoiceNo);
         font(Ui.FontBase);
         backColor(Ui.Surface);
-        clientSize(1120, 740);
-        minimumSize(980, 660);
+        clientSize(1120, 870);   // C# は 1120×740。証憑の一覧が見えるよう証憑欄を高くした分だけ広げる
+        minimumSize(980, 790);
 
         hasPeriod.setFont(Ui.FontBase);
         hasPeriod.setOpaque(false);
@@ -198,7 +198,8 @@ public final class InvoiceEditForm extends FormBase {
 
     private void buildBottom() {
         var evidenceCard = Ui.card("証憑 (請求書控え・検収書など)");
-        evidenceCard.dock(Dock.BOTTOM).height(132);
+        // C# は 132 だが、証憑パネルのボタン列 (折り返し 84) と集計行で埋まり一覧が見えないため高くする
+        evidenceCard.dock(Dock.BOTTOM).height(262);
         Win.dock(evidence, Dock.FILL);
         evidenceCard.add(evidence);
         add(evidenceCard);

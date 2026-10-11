@@ -35,7 +35,8 @@ public final class PayrollCreateForm extends FormBase {
         this.session = session;
 
         setText("対象年月の作成");
-        size(560, 280);
+        // C# 版は 560×280 で「名称」の行が窓の外に出ていた。収まる高さにする
+        size(560, 330);
         sizable(false);
         backColor(Ui.Surface);
         font(Ui.FontBase);

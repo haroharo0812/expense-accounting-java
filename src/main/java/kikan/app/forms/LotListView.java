@@ -43,7 +43,7 @@ public final class LotListView extends ViewBase {
         var header = Ui.pageHeader("製造ロット",
                 "ロット単位で製造を管理します。材料を払い出し、工程を進めるたびに原価が積み上がり、完成すると製品在庫に入ります。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        var filter = new G5aLayout.WrapFilter();
 
         var x = 14;
         Win.add(filter, Ui.caption("状態"), x, 14); x += 40;
@@ -86,7 +86,8 @@ public final class LotListView extends ViewBase {
         });
         card.add(grid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+        var bottom = new G5aLayout.StackBar(48, 26, 16);
+        bottom.back(Ui.Surface).padding(0, 10, 0, 0);
 
         var newBtn = Ui.primaryButton("ロットを発行", 120);
         newBtn.addActionListener(e -> newLot());
@@ -109,11 +110,10 @@ public final class LotListView extends ViewBase {
         var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
         flow.addAll(newBtn, openBtn, releaseBtn, cancelBtn, deleteBtn, csvBtn);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(460).back(Ui.Surface);
+        var right = new WPanel().dock(Dock.RIGHT).back(Ui.Surface);
         Win.add(right, summary, 0, 16);
 
-        bottom.add(flow);
-        bottom.add(right);
+        bottom.set(flow, right, 460);
 
         add(card);
         add(bottom);

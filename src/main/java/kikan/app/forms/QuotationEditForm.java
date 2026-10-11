@@ -72,8 +72,8 @@ public final class QuotationEditForm extends FormBase {
         setText(quotation.quotationId == 0 ? "見積の登録" : "見積の編集 - " + quotation.quotationNo);
         font(Ui.FontBase);
         backColor(Ui.Surface);
-        clientSize(1080, 720);
-        minimumSize(940, 640);
+        clientSize(1080, 850);   // C# は 1080×720。証憑の一覧が見えるよう証憑欄を高くした分だけ広げる
+        minimumSize(940, 770);
 
         hasValid.setFont(Ui.FontBase);
         hasValid.setOpaque(false);
@@ -199,7 +199,8 @@ public final class QuotationEditForm extends FormBase {
 
     private void buildBottom() {
         var evidenceCard = Ui.card("証憑 (見積書)");
-        evidenceCard.dock(Dock.BOTTOM).height(132);
+        // C# は 132 だが、証憑パネルのボタン列 (折り返し 84) と集計行で埋まり一覧が見えないため高くする
+        evidenceCard.dock(Dock.BOTTOM).height(262);
         Win.dock(evidence, Dock.FILL);
         evidenceCard.add(evidence);
         add(evidenceCard);

@@ -48,31 +48,25 @@ public final class ReceiptListView extends ViewBase {
         var header = Ui.pageHeader("入金業務",
                 "得意先からの入金を登録し、発行済みの請求書に充当して売掛金を消し込みます。確定すると入金の仕訳を起票します。");
 
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        // 検索条件 : C# は座標で並べるが、狭い窓で右側が隠れないよう折り返して並べる
+        var filter = new G3WrapPanel(Dock.TOP, Color.WHITE);
+        filter.padding(12, 8, 12, 8).border(Ui.Border);
 
-        var x = 14;
-        Win.add(filter, Ui.caption("状態"), x, 14); x += 40;
         status.addItems("すべて", "未確定", "確定", "取消");
         status.setSelectedIndex(0);
-        Win.add(filter, status, x, 10); x += 142;
-
-        Win.add(filter, Ui.caption("得意先"), x, 14); x += 52;
-        Win.add(filter, partner, x, 10); x += 212;
-
-        Win.add(filter, Ui.caption("入金日"), x, 14); x += 52;
         from.setValue(LocalDate.of(LocalDate.now().getYear(), 1, 1));
-        Win.add(filter, from, x, 10); x += 138;
-        Win.add(filter, Ui.value("〜"), x, 14); x += 22;
         to.setValue(LocalDate.now().plusMonths(3));
-        Win.add(filter, to, x, 10); x += 142;
-
-        Win.add(filter, Ui.caption("キーワード"), x, 14); x += 70;
         keyword.setPlaceholderText("入金番号・備考");
-        Win.add(filter, keyword, x, 10); x += 190;
 
         var search = Ui.primaryButton("検索", 80);
-        Win.add(filter, search, x, 9);
         search.addActionListener(e -> reloadData());
+
+        filter.addAll(
+                G3WrapPanel.group(Ui.caption("状態"), status),
+                G3WrapPanel.group(Ui.caption("得意先"), partner),
+                G3WrapPanel.group(Ui.caption("入金日"), from, Ui.value("〜"), to),
+                G3WrapPanel.group(Ui.caption("キーワード"), keyword),
+                G3WrapPanel.group(search));
 
         var card = Ui.card();
         card.dock(Dock.FILL);
@@ -92,7 +86,6 @@ public final class ReceiptListView extends ViewBase {
         });
         card.add(grid);
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
 
         var newBtn = Ui.primaryButton("入金を登録", 120);
         newBtn.addActionListener(e -> newReceipt());
@@ -112,15 +105,17 @@ public final class ReceiptListView extends ViewBase {
         var csvBtn = Ui.normalButton("CSV出力", 100);
         csvBtn.addActionListener(e -> exportCsv());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
-        flow.addAll(newBtn, editBtn, confirmBtn, cancelBtn, deleteBtn, csvBtn);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(380).back(Ui.Surface);
-        Win.add(right, summary, 0, 6);
-        Win.add(right, outstanding, 0, 24);
-
-        bottom.add(flow);
-        bottom.add(right);
+        // ボタン列と集計 : C# は左右にドッキングして狭い窓で重なるため、折り返して並べる
+        var bottom = new G3WrapPanel(Dock.BOTTOM, Ui.Surface);
+        bottom.padding(0, 7, 0, 0);
+        bottom.addAll(newBtn, editBtn, confirmBtn, cancelBtn, deleteBtn, csvBtn);
+        var sums = new kikan.app.win.FlowPanel().direction(kikan.app.win.FlowPanel.Direction.TOP_DOWN).wrap(false);
+        sums.setOpaque(false);
+        Win.margin(summary, 0, 0, 0, 1);
+        Win.margin(outstanding, 0, 0, 0, 0);
+        sums.addAll(summary, outstanding);
+        Win.margin(sums, 16, 4, 0, 0);
+        bottom.add(sums);
 
         add(card);
         add(bottom);

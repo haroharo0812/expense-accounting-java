@@ -2,6 +2,7 @@ package kikan.app.forms;
 
 import kikan.app.Session;
 import kikan.app.Ui;
+import kikan.app.controls.WrapFlowPanel;
 import kikan.app.win.DataGridView;
 import kikan.app.win.DialogResult;
 import kikan.app.win.Dock;
@@ -59,7 +60,8 @@ public final class ApprovalInboxView extends ViewBase {
         tabs.addTab("稟議・その他の申請", generalPage);
         tabs.addChangeListener(e -> updateSummary());
 
-        var bottom = new WPanel().dock(Dock.BOTTOM).height(48).back(Ui.Surface).padding(0, 10, 0, 0);
+        // 狭い画面では折り返す
+        var bottom = new WrapFlowPanel().dock(Dock.BOTTOM).back(Ui.Surface).padding(0, 10, 0, 0);
 
         var detail = Ui.primaryButton("内容を確認して承認", 160);
         detail.addActionListener(e -> openCurrent());
@@ -70,14 +72,9 @@ public final class ApprovalInboxView extends ViewBase {
         var refresh = Ui.normalButton("再読込", 90);
         refresh.addActionListener(e -> reloadData());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
-        flow.addAll(detail, bulk, refresh);
-
-        var right = new WPanel().dock(Dock.RIGHT).width(360).back(Ui.Surface);
-        Win.add(right, summary, 0, 16);
-
-        bottom.add(flow);
-        bottom.add(right);
+        bottom.addAll(detail, bulk, refresh);
+        Win.margin(summary, 24, 11, 3, 3);
+        bottom.add(summary);
 
         add(tabs);
         add(bottom);

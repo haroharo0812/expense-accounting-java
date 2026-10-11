@@ -47,7 +47,8 @@ public final class PayrollInputForm extends FormBase {
         hours.setTextAlignRight(true);
 
         setText("勤怠の入力 - " + detail.employeeName);
-        size(560, 290);
+        // C# 版は 560×290 で「備考」の行が窓の外に出ていた。収まる高さにする
+        size(560, 330);
         sizable(false);
         backColor(Ui.Surface);
         font(Ui.FontBase);

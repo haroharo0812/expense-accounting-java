@@ -303,4 +303,54 @@ class G4UiTest {
         assertEquals(List.of(), UiHarness.openDialog(() -> new EbAccountEditForm(s, existing), f -> { },
                 "G4_振込依頼人名の編集"));
     }
+
+    @Test
+    @Order(25)
+    void EB取込_見出しで並べ替えても選んだ行の明細を操作する() {
+        // C# 版は行番号で一覧を引いていたため、並べ替えると別の明細 (別の入金) を操作していた
+        UiHarness.onEdt(() -> {
+            var v = new EbImportView(s);
+            v.reloadData();
+            assertTrue(v.lines.rows.count() >= 2);
+            v.lines.sort("Amount", false);
+            v.lines.selectRow(0);
+            var top = (java.math.BigDecimal) v.lines.rows.get(0).cells("Amount").getValue();
+            var picked = v.selectedLine(v.lines);
+            assertNotNull(picked);
+            assertEquals(0, top.compareTo(picked.amount));
+            v.lines.sort("Amount", true);
+            v.lines.selectRow(0);
+            var low = (java.math.BigDecimal) v.lines.rows.get(0).cells("Amount").getValue();
+            assertEquals(0, low.compareTo(v.selectedLine(v.lines).amount));
+            assertNotEquals(0, top.compareTo(low));
+        });
+    }
+
+    /*================================================================
+     * 最小の大きさ (メイン画面 1180×720 のときの中の画面) と 1440 幅
+     *==============================================================*/
+
+    @Test
+    @Order(30)
+    void 最小の大きさでも開ける() {
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        assertEquals(List.of(), UiHarness.openView(s, () -> new EdiView(s), "G4_min_EDI連携", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> {
+            var v = new EdiView(s);
+            v.showLogTab();
+            return v;
+        }, "G4_min_EDI実行ログ", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new EbImportView(s), "G4_min_EB入金取込", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> {
+            var v = new EbImportView(s);
+            v.selectTab(1);
+            return v;
+        }, "G4_min_EB入金取込_不明一覧", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> {
+            var v = new EbImportView(s);
+            v.selectTab(2);
+            return v;
+        }, "G4_min_EB入金取込_登録済みの名義", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new EbFormatView(s), "G4_min_EBデータ形式設定", w, h));
+    }
 }

@@ -35,10 +35,10 @@ import java.util.Objects;
  */
 public final class TaskListView extends ViewBase {
     private final DataGridView grid = Ui.grid();
-    private final ComboBox scope = Ui.combo(160);
-    private final ComboBox status = Ui.combo(130);
-    private final ComboBox priority = Ui.combo(110);
-    private final TextBox keyword = Ui.text(180);
+    private final ComboBox scope = Ui.combo(140);
+    private final ComboBox status = Ui.combo(110);
+    private final ComboBox priority = Ui.combo(90);
+    private final TextBox keyword = Ui.text(130);
     private final JCheckBox openOnly = BulletinView.checkBox("未完了のみ");
     private final JCheckBox overdueOnly = BulletinView.checkBox("期限超過のみ");
     private final JLabel summary = Ui.label("", Ui.FontBold, Ui.PrimaryDark);
@@ -56,35 +56,36 @@ public final class TaskListView extends ViewBase {
         var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8);
         filter.border(Ui.Border);
 
+        // 最小の窓 (中の画面の幅 約 890) に収まるよう、C# 版より入力欄を少し狭め、2 つのチェックを縦に並べた
         var x = 14;
         add(filter, Ui.caption("表示"), x, 14); x += 40;
         scope.addItems("自分の担当", "自分が依頼", "自部門", "すべて");
         scope.setSelectedIndex(0);
         scope.onSelectedIndexChanged(this::reloadData);
-        add(filter, scope, x, 10); x += 172;
+        add(filter, scope, x, 10); x += 152;
 
         add(filter, Ui.caption("状態"), x, 14); x += 40;
         status.addItems("すべて", "新規", "担当割当", "対応中", "確認待ち", "完了", "終了", "取消");
         status.setSelectedIndex(0);
         status.onSelectedIndexChanged(this::reloadData);
-        add(filter, status, x, 10); x += 142;
+        add(filter, status, x, 10); x += 122;
 
         add(filter, Ui.caption("優先度"), x, 14); x += 52;
         priority.addItems("すべて", "緊急", "高", "通常", "低");
         priority.setSelectedIndex(0);
         priority.onSelectedIndexChanged(this::reloadData);
-        add(filter, priority, x, 10); x += 122;
+        add(filter, priority, x, 10); x += 102;
 
         add(filter, Ui.caption("キーワード"), x, 14); x += 70;
         keyword.setPlaceholderText("件名・番号");
         keyword.onEnter(this::reloadData);
-        add(filter, keyword, x, 10); x += 192;
+        add(filter, keyword, x, 10); x += 142;
 
         openOnly.addItemListener(e -> reloadData());
-        add(filter, openOnly, x, 14); x += 108;
+        add(filter, openOnly, x, 6);
 
         overdueOnly.addItemListener(e -> reloadData());
-        add(filter, overdueOnly, x, 14);
+        add(filter, overdueOnly, x, 30);
 
         var card = Ui.card();
         card.dock(Dock.FILL);
@@ -134,6 +135,8 @@ public final class TaskListView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        // 狭い窓ではボタンと件数の表示が重なっていた (C# 版の不具合を修正)。並びきらなければ表示を下の行へ回す
+        G7Responsive.wrapInfo(bottom, flow, right, 620, 64, 54);
 
         add(card);
         add(bottom);

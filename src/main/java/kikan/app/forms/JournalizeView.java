@@ -89,10 +89,12 @@ public final class JournalizeView extends ViewBase {
         var refreshBtn = Ui.normalButton("再読込", 90);
         refreshBtn.addActionListener(e -> reloadData());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
+        // Java 版で変更: 幅が足りないときはボタンを折り返し、集計欄の幅を 300 → 240 にする
+        // (C# は最小の窓でボタンが集計欄に重なる)
+        var flow = G1bLayoutFit.wrappingFlow(bottom, 48, 10).dock(Dock.FILL).back(Ui.Surface);
         flow.addAll(previewBtn, journalizeBtn, allBtn, detailBtn, refreshBtn);
 
-        var right = new WPanel().dock(Dock.RIGHT).width(300).back(Ui.Surface);
+        var right = new WPanel().dock(Dock.RIGHT).width(240).back(Ui.Surface);
         Win.add(right, summary, 0, 16);
 
         bottom.add(flow);

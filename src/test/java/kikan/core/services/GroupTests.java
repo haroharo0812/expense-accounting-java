@@ -257,6 +257,25 @@ class GroupTests {
         }
 
         @Test
+        void 精算表は貸借対照表を先に並べる() {
+            // C# 版は PL を先に並べていた (OrderByDescending の文字列順)。コメントどおり BS → PL にした
+            var s = consolServices();
+
+            var id = buildPackage(s.consol(), s.actor(), s.fiscalYear(), false);
+            try {
+                var sheet = s.consol().getWorksheet(id);
+                assertFalse(sheet.isEmpty());
+                assertEquals("BS", sheet.get(0).statementType);
+                var firstPl = -1;
+                for (int i = 0; i < sheet.size(); i++) if ("PL".equals(sheet.get(i).statementType)) { firstPl = i; break; }
+                assertTrue(firstPl > 0);
+                for (int i = firstPl; i < sheet.size(); i++) assertEquals("PL", sheet.get(i).statementType);
+            } finally {
+                s.consol().delete(s.actor(), id);
+            }
+        }
+
+        @Test
         void 内部売上と内部債権は連結で消える() {
             var s = consolServices();
 

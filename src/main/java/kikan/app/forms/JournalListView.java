@@ -40,13 +40,16 @@ public final class JournalListView extends ViewBase {
     private final JLabel summary = Ui.label("", Ui.FontBase, Ui.TextSub);
 
     private List<Journal> rows = new ArrayList<>();
+    /** 検索条件の欄を幅に合わせて 1 段 / 2 段にする (Java 版で追加)。 */
+    private java.util.function.IntConsumer fitFilter = w -> { };
 
     public JournalListView(Session session) {
         super(session);
         var header = Ui.pageHeader("仕訳一覧・入力", "仕訳の登録・修正・転記・取消を行います。転記済みの仕訳は取消 (赤伝) でのみ訂正できます。");
 
         /*--- 検索条件 ---*/
-        var filter = new WPanel().dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
+        var filter = G1bLayoutFit.widthAware(w -> fitFilter.accept(w));
+        filter.dock(Dock.TOP).height(58).back(Color.WHITE).padding(12, 8, 12, 8).border(Ui.Border);
 
         var x = 14;
         Win.add(filter, Ui.caption("計上日"), x, 14); x += 52;
@@ -67,7 +70,9 @@ public final class JournalListView extends ViewBase {
         type.setSelectedIndex(0);
         Win.add(filter, type, x, 10); x += 142;
 
-        Win.add(filter, Ui.caption("キーワード"), x, 14); x += 70;
+        var kwCaption = Ui.caption("キーワード");
+        var kwX = x;
+        Win.add(filter, kwCaption, x, 14); x += 70;
         keyword.setPlaceholderText("摘要・仕訳番号");
         Win.add(filter, keyword, x, 10); x += 190;
 
@@ -75,13 +80,22 @@ public final class JournalListView extends ViewBase {
         Win.add(filter, search, x, 9);
         search.addActionListener(e -> reloadData());
 
+        // Java 版で追加: 幅が足りないときは、キーワードと検索ボタンを 2 段目へ (C# は 1 段のまま右が切れる)
+        var oneRowWidth = x + 80 + 14;
+        fitFilter = w -> {
+            boolean two = w < oneRowWidth;
+            Win.location(kwCaption, two ? 14 : kwX, two ? 48 : 14);
+            Win.location(keyword, two ? 14 + 70 : kwX + 70, two ? 44 : 10);
+            Win.location(search, two ? 14 + 260 : kwX + 260, two ? 43 : 9);
+            Win.height(filter, two ? 92 : 58);
+        };
+
         /*--- 一覧 ---*/
-        var split = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+        var split = G1bLayoutFit.verticalSplit(340, 150);
         Win.dock(split, Dock.FILL);
         split.setBorder(BorderFactory.createEmptyBorder());
         split.setBackground(Ui.Surface);
         split.setDividerSize(8);
-        split.setDividerLocation(340);
         split.setContinuousLayout(true);
 
         var listCard = Ui.card("仕訳");
@@ -154,7 +168,8 @@ public final class JournalListView extends ViewBase {
         var csvBtn = Ui.normalButton("CSV出力", 100);
         csvBtn.addActionListener(e -> exportCsv());
 
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Ui.Surface);
+        // Java 版で変更: 幅が足りないときはボタンを折り返す (C# は 1 行で右の集計欄に重なる)
+        var flow = G1bLayoutFit.wrappingFlow(bottom, 48, 10).dock(Dock.FILL).back(Ui.Surface);
         flow.addAll(newBtn, newVoucherBtn, openBtn, voucherBtn, postBtn, postAllBtn, reverseBtn, deleteBtn, csvBtn);
         flow.addAll(ReportOutput.buttons(
                 this, session, grid, ReportCatalog.JournalList,

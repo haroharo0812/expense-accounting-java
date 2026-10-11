@@ -42,7 +42,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class G8UiTest {
 
-    static final String BI_DB = "ExpenseAccountingBiDb_JavaTest_G8";
+    /** 使い捨てのコピー先。テスト用 DB の名前から作る (-TestDb ごとに別になる。既定は ExpenseAccountingBiDb_JavaTest_G8)。 */
+    static final String BI_DB = TestDb.NAME.startsWith("ExpenseAccountingDb")
+            ? "ExpenseAccountingBiDb" + TestDb.NAME.substring("ExpenseAccountingDb".length())
+            : TestDb.NAME + "_Bi";
 
     Session s;
     Database db;
@@ -104,6 +107,16 @@ class G8UiTest {
                 chart.setSize(640, 320);
                 UiHarness.shoot(chart, "G8_グラフ_" + kind);
             }
+            // 長い項目名の横棒 : 名前が左端で切れない (欄を広げ、入らなければ末尾を「…」)
+            var hbar = new ChartPanel();
+            hbar.kind = ChartKind.HorizontalBar;
+            hbar.showValues = true;
+            hbar.setData(List.of("業務用パッケージエアコン", "ルームエアコン 6畳用", "とても長い名前の商品で欄に入りきらないもの (業務用・大型・寒冷地向け)"),
+                    new ChartSeries("消化率", ChartPanel.paletteAt(0), List.of(bd(35), bd(62), bd(80))));
+            hbar.valueSuffix = "%";
+            hbar.setSize(640, 240);
+            UiHarness.shoot(hbar, "G8_グラフ_横棒_長い名前");
+
             var empty = new ChartPanel();
             empty.setSize(400, 200);
             UiHarness.shoot(empty, "G8_グラフ_空");
@@ -131,9 +144,14 @@ class G8UiTest {
         }, "G8_予算の作成"));
 
         // 既存 (明細つき)
-        var existing = s.budgets.listBudgets(year).get(0);
+        var existing = s.budgets.listBudgets(year).stream().filter(b -> Codes.DeptCommon.equals(b.deptCode)).findFirst()
+                .orElse(s.budgets.listBudgets(year).get(0));
         var full = s.budgets.get(existing.budgetId);
-        assertEquals(List.of(), UiHarness.openDialog(() -> new BudgetEditForm(s, full), "G8_予算の編集"));
+        // 全社共通 (*) の予算を開いても、部門は全社共通のまま (C# 版は先頭の部門に変わっていた)
+        assertEquals(List.of(), UiHarness.openDialog(() -> new BudgetEditForm(s, full), f -> {
+            var form = (BudgetEditForm) f;
+            assertEquals(full.deptCode, ((kikan.core.models.Department) form.deptBox().getSelectedItem()).deptCode);
+        }, "G8_予算の編集"));
 
         // 画面から保存する : 年度を足して、そこへ作る
         db.execute("""
@@ -466,6 +484,23 @@ class G8UiTest {
         } finally {
             gs.consolidation.delete(actor, id);
         }
+    }
+
+    @Test
+    void 最小の大きさでも全画面を開ける() {
+        int w = UiHarness.MIN_VIEW_WIDTH, h = UiHarness.MIN_VIEW_HEIGHT;
+        var gs = groupSession();
+        assertEquals(List.of(), UiHarness.openView(s, () -> new BudgetView(s), "G8_最小_予算入力", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new VarianceView(s), "G8_最小_予実対比", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ManagementView(s), "G8_最小_管理会計", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new BiDashboardView(s), "G8_最小_経営ダッシュボード", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new BiExportView(s), "G8_最小_分析用データのコピー", w, h));
+        assertEquals(List.of(), UiHarness.openView(s, () -> new ReportLayoutView(s), "G8_最小_帳票レイアウト設定", w, h));
+        assertEquals(List.of(), UiHarness.openView(gs, () -> new GroupCompanyView(gs), "G8_最小_グループ会社", w, h));
+        assertEquals(List.of(), UiHarness.openView(gs, () -> new ConsolidationView(gs), "G8_最小_連結パッケージ", w, h));
+        assertEquals(List.of(), UiHarness.openView(gs, () -> new ConsolWorksheetView(gs), "G8_最小_連結精算表", w, h));
+        assertEquals(List.of(), UiHarness.openView(gs, () -> new GroupBiView(gs), "G8_最小_統合BI", w, h));
+        assertEquals(List.of(), UiHarness.openView(gs, () -> new GroupTaxView(gs), "G8_最小_連結税務", w, h));
     }
 
     @Test

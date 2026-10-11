@@ -90,13 +90,17 @@ public final class EstimateListView extends ViewBase {
         to.setValue(LocalDate.now());
         add.accept(to, 142);
 
-        add.accept(Ui.caption("キーワード"), 70);
+        var keywordCaption = Ui.caption("キーワード");
+        add.accept(keywordCaption, 70);
         keyword.setPlaceholderText("件名・積算番号");
         add.accept(keyword, 190);
 
         var search = Ui.primaryButton("検索", 80);
         search.addActionListener(e -> reloadData());
         Win.add(panel, search, x[0], 9);
+
+        // 狭い窓では「キーワード」から後ろを 2 段目へ回す
+        G6Layout.wrapRow(panel, java.util.List.of(keywordCaption, keyword, search), 0, 36);
 
         return panel;
     }
@@ -132,6 +136,9 @@ public final class EstimateListView extends ViewBase {
         }
 
         Win.add(bottom, summary, x + 12, 14);
+        // 狭い窓では集計をボタンの下の段へ回す (幅は集計の文字が収まる大きさ)
+        Win.width(summary, 360);
+        G6Layout.wrapRow(bottom, java.util.List.of(summary), 0, 30);
         return bottom;
     }
 

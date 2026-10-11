@@ -36,6 +36,36 @@ public final class BiExportView extends ViewBase {
 
     private List<BiSnapshot> rows = new ArrayList<>();
 
+    private WPanel filterPanel;
+    private JLabel yearCaption;
+    private WPanel bottomRow;
+    private FlowPanel buttonFlow;
+    private WPanel rightInfo;
+    private String targetText = "";
+
+    /**
+     * 狭い画面への対応 (C# はコピー先の説明を 1 行で出していて、対象が多いと右端で切れていた)。
+     * コピー先の説明は幅に合わせて折り返し、直近の実行の説明はボタンの下の段へ回す。
+     */
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        var width = getWidth() - in.left - in.right;
+        var room = width - 80 - 14;
+        var plain = (int) Math.ceil(Ui.measure(targetText, Ui.FontBase).getWidth());
+        var text = plain <= room ? targetText : Ui.toHtml(targetText, Math.max(200, room));
+        if (!text.equals(target.getText())) target.setText(text);
+        var extra = Math.max(0, target.getPreferredSize().height - Ui.label("あ", Ui.FontBase, Ui.TextMain).getPreferredSize().height);
+        RowWrap.move(yearCaption, 12, 40 + extra);
+        RowWrap.move(year, 80, 36 + extra);
+        RowWrap.move(progress, 230, 42 + extra);
+        RowWrap.height(filterPanel, 70 + extra);
+
+        var narrow = RowWrap.stack(bottomRow, rightInfo, 620, Win.widthOf(summary), buttonFlow, 48, 32, width);
+        RowWrap.move(summary, 0, narrow ? 6 : 16);
+        super.doLayout();
+    }
+
     public BiExportView(Session session) {
         super(session);
         var header = Ui.pageHeader("分析用データのコピー",
@@ -80,9 +110,11 @@ public final class BiExportView extends ViewBase {
 
         Win.add(panel, Ui.caption("コピー先"), 12, 12);
         Win.add(panel, target, 80, 12);
-        Win.add(panel, Ui.caption("対象年度"), 12, 40);
+        yearCaption = Ui.caption("対象年度");
+        Win.add(panel, yearCaption, 12, 40);
         Win.add(panel, year, 80, 36);
         Win.add(panel, progress, 230, 42);
+        filterPanel = panel;
 
         return panel;
     }
@@ -110,13 +142,17 @@ public final class BiExportView extends ViewBase {
 
         bottom.add(flow);
         bottom.add(right);
+        bottomRow = bottom;
+        buttonFlow = flow;
+        rightInfo = right;
         return bottom;
     }
 
     @Override
     public void reloadData() {
         var t = session.biExport.loadTarget();
-        target.setText(t.description() + "   対象 " + t.tables.size() + " 件 : " + String.join(", ", t.tables));
+        targetText = t.description() + "   対象 " + t.tables.size() + " 件 : " + String.join(", ", t.tables);
+        target.setText(targetText);
         target.revalidate();
 
         if (year.getItemCount() == 0) {
@@ -147,6 +183,7 @@ public final class BiExportView extends ViewBase {
                 : "直近の実行 : " + Fmt.d(rows.get(0).startedAt, "yyyy/MM/dd HH:mm") + " " + rows.get(0).statusName() + " "
                   + "(" + rows.get(0).tableCount + " 件 / " + Fmt.n0(rows.get(0).rowCountTotal) + " 行 / " + rows.get(0).elapsedText() + ")");
         summary.revalidate();
+        revalidate();
 
         loadTables();
     }

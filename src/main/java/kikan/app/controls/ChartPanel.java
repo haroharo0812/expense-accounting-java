@@ -165,7 +165,8 @@ public final class ChartPanel extends WPanel {
 
         final int axisWidth = 74;
         final int labelHeight = 26;
-        final int unitHeight = 16;   // 縦軸の単位を書く分だけ上に空ける
+        // 縦軸の単位を書く分だけ上に空ける。C# は 16px で、いちばん上の目盛りの数字と重なっていたので 24px にした
+        final int unitHeight = 24;
 
         var plot = new Rectangle(area.x + axisWidth, area.y + unitHeight,
                 area.width - axisWidth - 10, area.height - labelHeight - unitHeight);
@@ -175,12 +176,12 @@ public final class ChartPanel extends WPanel {
         drawYAxis(g, plot, max, min, unit);
 
         var slot = (float) plot.width / count;
-        var bars = (int) series.stream().filter(s -> !s.asLine).count();
+        var bars = (int) series.stream().filter(s -> !isLine(s)).count();
         var barWidth = bars == 0 ? 0f : Math.min(slot * 0.7f / bars, 46f);
 
         // 棒
         var barIndex = 0;
-        for (var s : series.stream().filter(s -> !s.asLine).toList()) {
+        for (var s : series.stream().filter(s -> !isLine(s)).toList()) {
             for (int i = 0; i < s.values.size(); i++) {
                 var value = s.values.get(i).floatValue();
                 var y0 = valueToY(0, plot, max, min);
@@ -207,7 +208,7 @@ public final class ChartPanel extends WPanel {
         }
 
         // 折れ線
-        for (var s : series.stream().filter(s -> s.asLine).toList()) {
+        for (var s : series.stream().filter(s -> isLine(s)).toList()) {
             var points = new ArrayList<Point2D.Float>();
             for (int i = 0; i < s.values.size(); i++) {
                 points.add(new Point2D.Float(
@@ -227,8 +228,13 @@ public final class ChartPanel extends WPanel {
             for (var p : points) g.fill(new Ellipse2D.Float(p.x - 3.5f, p.y - 3.5f, 7, 7));
         }
 
-        // 横軸のラベル。狭いときは間引く
-        var step = Math.max(1, (int) Math.ceil(60f / slot));
+        // 横軸のラベル。狭いときは間引く。
+        // C# 版の不具合を修正: 60px を目安に間引いていたため、会社名のような長いラベルが重なっていた。
+        // いちばん長いラベルの幅 (と 8px の間) を目安にする
+        var longest = 60f;
+        for (int i = 0; i < count && i < labels.size(); i++)
+            longest = Math.max(longest, (float) measure(g, labels.get(i), Ui.FontSub).x + 8);
+        var step = Math.max(1, (int) Math.ceil(longest / slot));
 
         for (int i = 0; i < count && i < labels.size(); i += step) {
             var text = labels.get(i);
@@ -241,7 +247,8 @@ public final class ChartPanel extends WPanel {
     private void drawYAxis(Graphics2D g, Rectangle plot, BigDecimal max, BigDecimal min, Unit unit) {
         var gridPen = new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[] {1f, 1f}, 0f);
 
-        final int steps = 5;
+        // 目盛りは C# と同じく 5 本。グラフが低いと数字が重なるので、1 本あたり 24px 取れる数まで減らす
+        final int steps = Math.max(1, Math.min(5, plot.height / 24));
         for (int i = 0; i <= steps; i++) {
             var value = min.add(Dec.div(max.subtract(min).multiply(BigDecimal.valueOf(i)), steps));
             var y = valueToY(value.floatValue(), plot, max, min);
@@ -260,7 +267,7 @@ public final class ChartPanel extends WPanel {
         g.drawLine(plot.x, plot.y, plot.x, plot.y + plot.height);
 
         // 単位はいちばん上に出す
-        drawString(g, "(" + unit.name() + valueSuffix + ")", Ui.FontSub, Ui.TextSub, plot.x - 70, plot.y - 16);
+        drawString(g, "(" + unit.name() + valueSuffix + ")", Ui.FontSub, Ui.TextSub, plot.x - 70, plot.y - 26);
 
         // 0 の線は濃くする (赤字が下へ抜けるのを見せるため)
         if (min.signum() < 0 && max.signum() > 0) {
@@ -285,7 +292,12 @@ public final class ChartPanel extends WPanel {
         var max = range[0];
         var min = range[1];
 
-        final int labelWidth = 110;
+        // C# 版の不具合を修正: 項目名の欄を 110px に固定していたため、長い名前は左端で切れていた。
+        // 欄の幅を中身に合わせ (最小 110px、最大はグラフの幅の 35%)、それでも入らない名前は末尾を「…」にする
+        var longest = 0;
+        for (int i = 0; i < count && i < labels.size(); i++)
+            longest = Math.max(longest, (int) Math.ceil(measure(g, labels.get(i), getFont()).x));
+        final int labelWidth = Math.max(110, Math.min(longest + 16, (int) (area.width * 0.35)));
         var plot = new Rectangle(area.x + labelWidth, area.y,
                 area.width - labelWidth - 80, area.height - 20);
 
@@ -309,7 +321,7 @@ public final class ChartPanel extends WPanel {
             g.fill(new Rectangle2D.Float(Math.min(zeroX, x1), y, Math.max(1f, Math.abs(x1 - zeroX)), barHeight));
 
             if (i < labels.size()) {
-                var text = labels.get(i);
+                var text = ellipsize(g, labels.get(i), getFont(), labelWidth - 12);
                 var size = measure(g, text, getFont());
                 drawString(g, text, getFont(), Ui.TextMain,
                         area.x + labelWidth - size.x - 8, y + (barHeight - size.y) / 2);
@@ -383,7 +395,7 @@ public final class ChartPanel extends WPanel {
 
         for (var s : series) {
             g.setColor(s.color);
-            if (s.asLine) {
+            if (isLine(s)) {
                 g.setStroke(new BasicStroke(2.5f));
                 g.draw(new Line2D.Float(x, y + 7, x + 16, y + 7));
                 g.setStroke(new BasicStroke(1f));
@@ -398,6 +410,24 @@ public final class ChartPanel extends WPanel {
         }
 
         return 22;
+    }
+
+    /**
+     * 線で描く系列か。C# 版の不具合を修正: 種類を Line にしても、系列ごとに AsLine を付けないと
+     * 棒で描かれていた。種類が Line なら、すべての系列を線で描く。
+     */
+    private boolean isLine(ChartSeries s) {
+        return s.asLine || kind == ChartKind.Line;
+    }
+
+    /** 幅に入らない文字は末尾を「…」にする。 */
+    private static String ellipsize(Graphics2D g, String text, Font font, int width) {
+        if (text == null) return "";
+        var fm = g.getFontMetrics(font);
+        if (fm.stringWidth(text) <= width) return text;
+        var sb = new StringBuilder(text);
+        while (sb.length() > 1 && fm.stringWidth(sb + "…") > width) sb.setLength(sb.length() - 1);
+        return sb + "…";
     }
 
     /** 目盛りの上下限。0 を必ず含め、少し余白を取る。戻り値は {Max, Min}。 */

@@ -54,6 +54,8 @@ public final class DbLoadView extends ViewBase {
     private final JLabel since = Ui.label("", Ui.FontSub, Ui.TextSub);
     private final JLabel note = Ui.label("", Ui.FontSub, Ui.Warning);
 
+    private WPanel top;
+
     private DbLoadResult result = new DbLoadResult();
 
     /**
@@ -107,7 +109,7 @@ public final class DbLoadView extends ViewBase {
         csv.addActionListener(e -> exportCsv());
 
         var bar = new WPanel().dock(Dock.TOP).height(48).back(Color.WHITE).padding(0, 8, 0, 0);
-        var flow = new FlowPanel().dock(Dock.LEFT).wrap(false).back(Color.WHITE);
+        var flow = new FlowPanel().back(Color.WHITE);
         flow.addAll(label("並び"), sort, label("区分"), category,
                 withFragment, showTable, reload, take, csv);
         bar.add(flow);
@@ -116,6 +118,8 @@ public final class DbLoadView extends ViewBase {
         Win.add(right, summary, 0, 4);
         Win.add(right, since, 0, 24);
         bar.add(right);
+        /* C# 版の不具合を修正: 幅が足りないと右の集計が最後のボタンに重なっていた。狭いときは下の段へ移す */
+        relayouts.add(G9bLayout.responsiveBar(bar, flow, right, 48, 420, 46, 8));
 
         /*--- 機能ごとのまとめ ---*/
         features.columns.addRange(
@@ -144,7 +148,7 @@ public final class DbLoadView extends ViewBase {
         Win.width(chartCard, 460);
         chartCard.add(chart);
 
-        var top = new WPanel().dock(Dock.TOP).height(250).back(Ui.Surface);
+        top = new WPanel().dock(Dock.TOP).height(250).back(Ui.Surface);
         top.add(featureCard);
         top.add(chartCard);
 
@@ -176,6 +180,21 @@ public final class DbLoadView extends ViewBase {
         add(header);
 
         applyColumns();
+    }
+
+    /** 幅に合わせて組み替える処理 (doLayout の前に呼ぶ)。 */
+    private final java.util.List<java.util.function.IntConsumer> relayouts = new java.util.ArrayList<>();
+
+    @Override
+    public void doLayout() {
+        var in = getInsets();
+        if (relayouts != null) for (var r : relayouts) r.accept(getWidth() - in.left - in.right);
+        /* 高さが足りないとき (メイン画面が最小のとき) は、上の段を縮めて下の一覧が見えるようにする */
+        if (relayouts != null) {
+            int h = getHeight() - in.top - in.bottom;
+            G9bLayout.setHeight(top, G9bLayout.scale(h, 578, 220, 828, 250));
+        }
+        super.doLayout();
     }
 
     private static JLabel label(String text) {
