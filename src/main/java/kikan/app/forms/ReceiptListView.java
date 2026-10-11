@@ -71,7 +71,7 @@ public final class ReceiptListView extends ViewBase {
         var card = Ui.card();
         card.dock(Dock.FILL);
         grid.columns.addRange(
-                Ui.col("ReceiptNo", "入金番号", 120),
+                Ui.col("ReceiptNo", "入金番号", 132),
                 Ui.col("Partner", "得意先", 170),
                 Ui.col("ReceiptDate", "入金日", 90),
                 Ui.moneyCol("Amount", "入金額", 120),

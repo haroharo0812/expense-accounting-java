@@ -139,8 +139,8 @@ public final class ClusterMonitorView extends ViewBase {
         /* 高さが足りないとき (メイン画面が最小のとき) は、上の段を縮めて下の一覧が見えるようにする */
         if (relayouts != null) {
             int h = getHeight() - in.top - in.bottom;
-            G9bLayout.setHeight(nodeCard, G9bLayout.scale(h, 578, 110, 828, 190));
-            G9bLayout.setHeight(detailCard, G9bLayout.scale(h, 578, 170, 828, 300));
+            G9bLayout.setHeight(nodeCard, G9bLayout.scale(h, 578, 125, 828, 190));
+            G9bLayout.setHeight(detailCard, G9bLayout.scale(h, 578, 155, 828, 300));
         }
         super.doLayout();
     }

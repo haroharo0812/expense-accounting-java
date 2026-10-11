@@ -230,9 +230,11 @@ public final class ExpenseDetailForm extends FormBase {
         lines.refresh();
 
         var nonDeductible = Dec.sum(r.lines, l -> l.nonDeductibleTax);
-        totals.setText(
-                "税込合計 " + Fmt.n0(r.totalAmount) + " 円      費用計上額 " + Fmt.n0(r.totalNet) + " 円      控除対象消費税 " + Fmt.n0(r.totalTax) + " 円" +
-                (nonDeductible.signum() > 0 ? "      控除対象外消費税 " + Fmt.n0(nonDeductible) + " 円 (費用算入)" : ""));
+        // C# 版の不具合を修正: 1 行に並べていたため、画面が最小の大きさのとき控除対象外消費税が切れていた。2 行に分ける。
+        totals.setText(ExpenseLineForm.preHtml(
+                "税込合計 " + Fmt.n0(r.totalAmount) + " 円    費用計上額 " + Fmt.n0(r.totalNet) + " 円    控除対象消費税 " + Fmt.n0(r.totalTax) + " 円" +
+                (nonDeductible.signum() > 0 ? "\r\n控除対象外消費税 " + Fmt.n0(nonDeductible) + " 円 (費用算入)" : "")));
+        Win.height(totals, nonDeductible.signum() > 0 ? 58 : 40);
 
         /*--- 承認ルート ---*/
         tasks.rows.clear();
