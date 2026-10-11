@@ -1,0 +1,6 @@
+target/
+appsettings.json
+receipts/
+export/
+error.log
+*.class
