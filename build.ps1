@@ -2,10 +2,11 @@
 #
 #   pwsh -File build.ps1              … テストを飛ばして作る
 #   pwsh -File build.ps1 -RunTests    … mvn のテストも流す
+#   pwsh -File build.ps1 -ImageOnly   … app-image (target\dist) を作るだけ。配置・ショートカットはしない (installer\build-setup.ps1 が使う)
 #
 # 配置先 : %LOCALAPPDATA%\Programs\WorkflowKikanJava (管理者権限は不要)
 # 設定   : 配置先の app\appsettings.json。無ければ初回起動時に C# 版 (インストール済み) の設定を引き継いで作る。
-param([switch]$RunTests)
+param([switch]$RunTests, [switch]$ImageOnly)
 $ErrorActionPreference = 'Stop'
 $proj = $PSScriptRoot
 
@@ -64,6 +65,11 @@ $jpArgs += @('--add-modules', 'java.base,java.compiler,java.datatransfer,java.xm
 if (Test-Path "$proj\src\main\java\kikan\app\EdiRunner.java") { $jpArgs += @('--add-launcher', "EdiRunner=$ediProps") }
 & $jpackage @jpArgs
 if ($LASTEXITCODE -ne 0) { throw 'jpackage に失敗しました' }
+
+if ($ImageOnly) {
+    Write-Host "app-image: $out\$name"
+    return
+}
 
 # 3) 消えない場所へ配置 (既存の設定ファイル・証憑フォルダは引き継ぐ)
 $installDir = Join-Path $env:LOCALAPPDATA "Programs\$name"

@@ -42,6 +42,21 @@ pwsh -File build.ps1 -RunTests  # テストも流す
 
 EDI 連携の常駐実行 (C# 版の EdiRunner と同じ) は、配置先の `EdiRunner.exe` をタスクスケジューラに登録します。
 
+### インストーラー (配布用の EXE)
+
+```
+pwsh -File installer/build-setup.ps1             # package/WorkflowKikanJava_Setup_v1.0.0.exe を作る (約 57 MB)
+pwsh -File installer/build-setup.ps1 -SkipImage  # 作成済みの app-image (target/dist) をそのまま使う
+```
+
+- Java の実行環境ごと jpackage で作った app-image を、.NET Framework 4.8 のセットアップ (`installer/setup`、C# 版のセットアップと同じ作り) に埋め込む。導入先に Java は要らない
+- ウィザード: ようこそ → 設定 (インストール先・ショートカット) → 環境の確認 (Windows・共有 DB の有無・空き容量・既存の版) → インストール → 完了 (起動)
+- インストール先は `%LOCALAPPDATA%\Programs\WorkflowKikanJava` (管理者権限は不要)。更新では `app/appsettings.json`・証憑・出力のフォルダを残して入れ替える
+- **データベースは作らない** (C# 版と共有。C# 版のセットアップが作る)。設定は初回起動時に C# 版から引き継ぐ
+- 「インストールされているアプリ」に登録し、そこから削除できる (`uninstall.ps1`。データベースは消さない)
+- 画面を出さずに入れる: `WorkflowKikanJava_Setup_v1.0.0.exe /S [--dir パス] [--no-shortcut] [--launch]` (ログは `%TEMP%\WorkflowKikanJava_Setup.log`)
+- 動作確認: `powershell -File installer/setup-check.ps1 -OutDir <撮影先>` … デスクトップのショートカットからウィザードを最後まで操作し、各画面と起動した Java 版を撮る
+
 ## 4. 構成
 
 | パッケージ | 内容 (C# 版との対応) |

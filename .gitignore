@@ -4,3 +4,6 @@ receipts/
 export/
 error.log
 *.class
+package/
+installer/setup/bin/
+installer/setup/obj/
