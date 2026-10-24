@@ -135,6 +135,9 @@ public final class G8GroupDbs {
         m.execute("RESTORE DATABASE [" + target + "] FROM DISK = @file WITH REPLACE" + sb + ";",
                 params.toArray(new Database.Param[0]));
         m.execute("ALTER DATABASE [" + target + "] SET MULTI_USER;");
+
+        // 復元した DB は元の DB の設定を引き継ぐ（AUTO_CLOSE ON の頃のバックアップなら ON のまま）ので、OFF にし直す
+        m.execute("ALTER DATABASE [" + target + "] SET AUTO_CLOSE OFF;");
         if (!created.contains(target)) created.add(target);
     }
 }

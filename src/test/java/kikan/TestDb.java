@@ -74,6 +74,9 @@ public final class TestDb {
         }
         master.execute(sql + ";", prms.toArray(Database.Param[]::new));
         master.execute("ALTER DATABASE [" + name + "] SET MULTI_USER;");
+
+        // 復元した DB は元の DB の設定を引き継ぐ（AUTO_CLOSE ON の頃のバックアップなら ON のまま）ので、OFF にし直す
+        master.execute("ALTER DATABASE [" + name + "] SET AUTO_CLOSE OFF;");
         controlName = name;
         return name;
     }
@@ -109,6 +112,9 @@ public final class TestDb {
                 + "MOVE N'ExpenseAccountingDb' TO @mdf, MOVE N'ExpenseAccountingDb_log' TO @ldf;",
                 Database.p("@file", file), Database.p("@mdf", data + name + ".mdf"), Database.p("@ldf", data + name + "_log.ldf"));
         master.execute("ALTER DATABASE [" + name + "] SET MULTI_USER;");
+
+        // 復元した DB は元の DB の設定を引き継ぐ（AUTO_CLOSE ON の頃のバックアップなら ON のまま）ので、OFF にし直す
+        master.execute("ALTER DATABASE [" + name + "] SET AUTO_CLOSE OFF;");
         cached = null;
     }
 }

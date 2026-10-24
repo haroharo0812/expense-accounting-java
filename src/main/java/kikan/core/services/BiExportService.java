@@ -195,6 +195,9 @@ public final class BiExportService {
             var safe = target.database.replace("]", "]]");
             try (var cmd = con.createStatement()) {
                 cmd.executeUpdate("CREATE DATABASE [" + safe + "];");
+
+                // SQL Server Express は新しい DB を AUTO_CLOSE ON で作るので、作った直後に OFF にする（使うたびに開き直して遅くなるのを防ぐ）
+                cmd.executeUpdate("ALTER DATABASE [" + safe + "] SET AUTO_CLOSE OFF;");
             }
         }
     }
