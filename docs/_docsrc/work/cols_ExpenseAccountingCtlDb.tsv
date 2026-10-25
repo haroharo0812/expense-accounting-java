@@ -1,0 +1,77 @@
+﻿m_company	1	CompanyCode	nvarchar(10)	NOT NULL	PK
+m_company	2	CompanyName	nvarchar(120)	NOT NULL	
+m_company	3	ShortName	nvarchar(40)	NOT NULL	
+m_company	4	DatabaseName	nvarchar(128)	NOT NULL	
+m_company	5	ServerName	nvarchar(128)	NULL	
+m_company	6	ParentCompanyCode	nvarchar(10)	NULL	 FK→m_company
+m_company	7	IsParent	bit	NOT NULL	
+m_company	8	OwnershipRatio	decimal(7,4)	NOT NULL	
+m_company	9	ConsolidationScope	nvarchar(10)	NOT NULL	
+m_company	10	CorporateNumber	nvarchar(13)	NULL	
+m_company	11	InvoiceRegNo	nvarchar(14)	NULL	
+m_company	12	FiscalMonth	tinyint	NOT NULL	
+m_company	13	Address	nvarchar(200)	NULL	
+m_company	14	Remarks	nvarchar(500)	NULL	
+m_company	15	DisplayOrder	int	NOT NULL	
+m_company	16	IsActive	bit	NOT NULL	
+m_company	17	CreatedAt	datetime2(0)	NOT NULL	
+m_company	18	UpdatedAt	datetime2(0)	NOT NULL	
+m_company	19	RowVer	timestamp	NOT NULL	
+m_company_user	1	CompanyCode	nvarchar(10)	NOT NULL	PK FK→m_company
+m_company_user	2	LoginId	nvarchar(30)	NOT NULL	PK
+m_company_user	3	IsActive	bit	NOT NULL	
+m_control_config	1	ConfigKey	nvarchar(50)	NOT NULL	PK
+m_control_config	2	ConfigValue	nvarchar(200)	NOT NULL	
+m_control_config	3	Description	nvarchar(200)	NULL	
+m_control_config	4	UpdatedAt	datetime2(0)	NOT NULL	
+m_shard_rule	1	JobType	nvarchar(30)	NOT NULL	PK
+m_shard_rule	2	JobName	nvarchar(80)	NOT NULL	
+m_shard_rule	3	SplitBy	nvarchar(12)	NOT NULL	
+m_shard_rule	4	MaxShardSize	int	NOT NULL	
+m_shard_rule	5	DefaultParallel	int	NOT NULL	
+m_shard_rule	6	Description	nvarchar(200)	NULL	
+m_shard_rule	7	IsActive	bit	NOT NULL	
+t_cluster_node	1	NodeId	nvarchar(40)	NOT NULL	PK
+t_cluster_node	2	MachineName	nvarchar(80)	NOT NULL	
+t_cluster_node	3	ProcessId	int	NOT NULL	
+t_cluster_node	4	UserName	nvarchar(80)	NULL	
+t_cluster_node	5	MaxParallel	int	NOT NULL	
+t_cluster_node	6	Status	nvarchar(10)	NOT NULL	
+t_cluster_node	7	StartedAt	datetime2(0)	NOT NULL	
+t_cluster_node	8	LastHeartbeat	datetime2(0)	NOT NULL	
+t_cluster_node	9	DoneShards	int	NOT NULL	
+t_job	1	JobId	int	NOT NULL	PK ID
+t_job	2	JobType	nvarchar(30)	NOT NULL	
+t_job	3	Title	nvarchar(160)	NOT NULL	
+t_job	4	CompanyCode	nvarchar(10)	NULL	
+t_job	5	Parameters	nvarchar(1000)	NULL	
+t_job	6	Status	nvarchar(10)	NOT NULL	
+t_job	7	TotalShards	int	NOT NULL	
+t_job	8	DoneShards	int	NOT NULL	
+t_job	9	FailedShards	int	NOT NULL	
+t_job	10	TotalRows	bigint	NOT NULL	
+t_job	11	RequestedBy	nvarchar(80)	NULL	
+t_job	12	QueuedAt	datetime2(0)	NOT NULL	
+t_job	13	StartedAt	datetime2(0)	NULL	
+t_job	14	FinishedAt	datetime2(0)	NULL	
+t_job	15	ErrorMessage	nvarchar(1000)	NULL	
+t_job_log	1	JobLogId	int	NOT NULL	PK ID
+t_job_log	2	JobId	int	NOT NULL	 FK→t_job
+t_job_log	3	ShardId	int	NULL	
+t_job_log	4	LoggedAt	datetime2(0)	NOT NULL	
+t_job_log	5	Level	nvarchar(8)	NOT NULL	
+t_job_log	6	NodeId	nvarchar(40)	NULL	
+t_job_log	7	Message	nvarchar(1000)	NOT NULL	
+t_job_shard	1	ShardId	int	NOT NULL	PK ID
+t_job_shard	2	JobId	int	NOT NULL	 FK→t_job
+t_job_shard	3	ShardNo	int	NOT NULL	
+t_job_shard	4	ShardKey	nvarchar(200)	NOT NULL	
+t_job_shard	5	ShardLabel	nvarchar(200)	NULL	
+t_job_shard	6	Status	nvarchar(10)	NOT NULL	
+t_job_shard	7	NodeId	nvarchar(40)	NULL	
+t_job_shard	8	Attempt	int	NOT NULL	
+t_job_shard	9	RowCountValue	bigint	NOT NULL	
+t_job_shard	10	ElapsedMs	int	NOT NULL	
+t_job_shard	11	StartedAt	datetime2(0)	NULL	
+t_job_shard	12	FinishedAt	datetime2(0)	NULL	
+t_job_shard	13	ErrorMessage	nvarchar(1000)	NULL	

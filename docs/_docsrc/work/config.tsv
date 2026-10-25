@@ -1,0 +1,105 @@
+﻿ACC_ADVANCE	1160	仮払金
+ACC_BANK	1120	普通預金 (支払出金元の既定)
+ACC_BANK_FEE	6290	支払手数料 (入金時に差し引かれた振込手数料)
+ACC_CASH	1110	現金
+ACC_COGS	5120	売上原価 (商品マスタの既定の仕入科目)
+ACC_DENSAI_PAYABLE	2106	電子記録債務
+ACC_DENSAI_RECEIVABLE	1147	電子記録債権 (でんさい)
+ACC_DEPOSIT	2140	預り金 (社会保険料・源泉所得税・住民税の預り)
+ACC_FINISHED	1350	製品
+ACC_INCOME_SUMMARY	9990	損益 (決算振替用)
+ACC_INPUT_TAX	1210	仮払消費税等
+ACC_LABOR_TRANSFER	6120	工数の労務費振替元 (給料手当)
+ACC_LEGAL_WELFARE	6130	法定福利費 (会社負担の社会保険料)
+ACC_MATERIAL	1320	材料 (在庫)
+ACC_NOTE_DISHONORED	1146	不渡手形の振替先
+ACC_NOTE_PAYABLE	2105	支払手形
+ACC_NOTE_RECEIVABLE	1145	受取手形
+ACC_NOTE_SALE_LOSS	7120	手形売却損 (割引料・ファクタリング手数料)
+ACC_OFFICER_SALARY	6110	役員報酬 (役員の給与仕訳の借方)
+ACC_OUTPUT_TAX	2210	仮受消費税等
+ACC_PAYABLE_OTHER	2120	未払金
+ACC_PROJECT_ADVANCE	2160	未成工事受入金 (前受金)
+ACC_PROJECT_COGS	5110	完成工事原価
+ACC_PROJECT_SALES	4110	完成工事高
+ACC_PROJECT_WIP	1310	未成工事支出金 (工事原価の集計先)
+ACC_RECEIVABLE	1140	売掛金 (請求の計上先)
+ACC_RECEIVABLE_OTHER	1180	未収入金 (仮払戻入)
+ACC_RETAINED_EARNINGS	3310	繰越利益剰余金
+ACC_SALARY	6120	給料手当 (給与仕訳の借方)
+ACC_SALES	4120	売上高 (請求明細の既定科目)
+ACC_SEMI	1340	半製品
+ACC_SUSPENSE_RECEIPT	2150	仮受金 (過入金の受け皿)
+ACC_WIP	1330	仕掛品
+ACCEPTANCE_DUE_DAYS	14	請書の返送期限 (発注日からの日数)
+ASSIGN_MAX_RATE	100	1 人が同じ日に手配される稼働率の合計の上限(%)。超えると画面で注意を出す
+BI_TARGET_AUTH	INTEGRATED	コピー先の認証 INTEGRATED=Windows認証 / SQL=SQL Server認証
+BI_TARGET_DATABASE	ExpenseAccountingBiDb	分析用データのコピー先データベース。無ければ作成する
+BI_TARGET_MARGIN_RATE	35.0	目標限界利益率(%)。管理会計の画面でこれを下回ると注意を出す
+BI_TARGET_PASSWORD		コピー先のパスワード (SQL Server 認証のときだけ使う)
+BI_TARGET_SERVER	.\SQLEXPRESS	分析用データのコピー先サーバー (別インスタンスにする場合はここを変える)
+BI_TARGET_TABLES	v_journal_line_ext,m_account,m_department,m_partner,m_fiscal_period,t_budget,t_budget_line,v_sales_profit,v_project_cost	コピーする対象 (カンマ区切り)
+BI_TARGET_USER		コピー先のログイン名 (SQL Server 認証のときだけ使う)
+BUSINESS_TYPES	RETAIL,CONSTRUCTION,MANUFACTURING	有効な業態 (RETAIL=物販 / CONSTRUCTION=工事 / MANUFACTURING=製造)。ここに無い業態のメニューは表示しない
+COMPANY_CODE	C001	この データベースが属する会社コード (統制データベースの m_company)
+COMPANY_NAME	サンプル空調設備株式会社	会社名 (帳票ヘッダに表示)
+CONSOL_GOODWILL_YEARS	5	のれんの償却年数
+CORP_TAX_IS_SMALL	1	中小法人か (1=はい)。年800万円以下の軽減税率を使う
+CORP_TAX_LOCAL_RATE	10.3	地方法人税率(%) 法人税額に対して
+CORP_TAX_RATE_HIGH	23.2	法人税率(%) 年800万円超の部分
+CORP_TAX_RATE_LOW	15.0	法人税率(%) 年800万円以下の部分
+CTAX_METHOD	GENERAL	消費税の課税方式 GENERAL=原則課税 / SIMPLE=簡易課税
+CTAX_SIMPLE_CATEGORY	5	簡易課税の事業区分 (1〜6)
+CTAX_TAXABLE_SALES_RATIO	95	課税売上割合(%)。95%以上なら仕入税額を全額控除する
+CURRENT_FISCAL_YEAR	2026	現在の会計年度
+DBSTAT_FRAG_MIN_PAGES	64	断片化を見る最小ページ数 (小さい索引は断片化率が当てにならない)
+DBSTAT_KEEP_MONTHS	24	使用状況の記録を残す月数 (0 なら消さない)
+DBSTAT_WARN_FRAG	30	この断片化率 (%) を超えた索引に注意を出す
+DBSTAT_WARN_KB	512000	この大きさ (KB) を超えたテーブルに注意を出す
+DBSTAT_WARN_ROWS	1000000	この行数を超えたテーブルに注意を出す
+DEMO_CLEAR_KEYWORD	削除	伝票データを消すときに入力させる確認の語
+DEMO_CONST_TYPE		建設業デモで選んでいる業種コード (m_construction_type)
+DEMO_MODE	STANDARD	いま入っているデモデータ (NONE=無し / STANDARD=総合 / CONSTRUCTION=建設業の業種別)
+DUE_SCHEDULE_MONTHS	6	期日予定表で先まで見る月数
+EB_AUTO_APPLY	1	入金伝票を作るとき、金額の合う請求書へ自動で充当するか (1=する)
+EB_CANDIDATE_MIN_SCORE	40	不明一覧で候補として出す最低の似ている度合い (0〜100)
+EB_IMPORT_FOLDER		EB データを置くフォルダ (空なら書類フォルダ)
+EDI_DEFAULT_ORDER_ACCOUNT	6250	EDI で取り込んだ発注明細の既定の計上科目
+ESTIMATE_COMMON_TEMP_RATE	6.5	積算の共通仮設費率の既定 (%)
+ESTIMATE_GENERAL_RATE	8.0	積算の一般管理費等率の既定 (%)
+ESTIMATE_SITE_MGMT_RATE	12.0	積算の現場管理費率の既定 (%)
+EXPENSE_DEADLINE_DAYS	60	発生日から申請までの許容日数
+FB_ACCOUNT_NO	1234567	全銀データ 口座番号
+FB_ACCOUNT_TYPE	1	全銀データ 預金種目
+FB_BANK_CODE	0001	全銀データ 仕向銀行番号
+FB_BANK_NAME	ﾐｽﾞﾎ	全銀データ 仕向銀行名
+FB_BRANCH_CODE	001	全銀データ 仕向支店番号
+FB_BRANCH_NAME	ﾎﾝﾃﾝ	全銀データ 仕向支店名
+FB_REQUESTOR_CODE	0000000000	全銀データ 依頼人コード
+FB_REQUESTOR_NAME	ｻﾝﾌﾟﾙｸｳﾁｮｳｾﾂﾋﾞ(ｶ	全銀データ 依頼人名 (半角カナ40桁)
+MRP_HORIZON_DAYS	90	所要量計算の対象期間 (日)
+NOTE_ALERT_DAYS	14	期日管理で「まもなく期日」として色を付ける日数
+OPENING_STRICT	1	補助明細と科目残高が合わないと確定させない (1=させない / 0=注意だけ)
+OPENING_TOLERANCE	0	科目残高と補助明細の差として許す金額 (円)
+ORDER_REQUEST_REQUIRED_AMOUNT	100000	この金額以上の発注は承認済みの申請への紐づけを必須にする
+PAY_BASIC_DEDUCTION	480000	基礎控除 (年額)
+PAY_CARE_AGE	40	介護保険料の加算が始まる年齢
+PAY_CARE_RATE	1.59	介護保険料率(%) 40歳以上65歳未満に加算。労使折半
+PAY_DEPENDENT_DEDUCTION	380000	扶養親族等 1 人あたりの控除 (年額)
+PAY_EMPLOYMENT_RATE	0.55	雇用保険料率(%) 本人負担分 (労使折半ではない)
+PAY_HEALTH_RATE	9.98	健康保険料率(%) 労使折半のため本人負担はこの半分
+PAY_MONTHLY_HOURS	160	時間単価を求めるときの月間所定労働時間
+PAY_OVERTIME_RATE	125	時間外手当の割増率(%)
+PAY_PENSION_RATE	18.30	厚生年金保険料率(%) 労使折半のため本人負担はこの半分
+PRODUCT_PURCHASE_TAX	T10	商品マスタの既定の仕入税区分
+PRODUCT_SALES_TAX	T10S	商品マスタの既定の売上税区分
+PROJECT_DEFAULT_RATE	3500	工数入力の既定の時間単価 (円/時)
+REPORT_DEFAULT_FONT_SIZE	9	帳票の既定の文字の大きさ (pt)
+REPORT_DEFAULT_PAPER	A4	帳票の既定の用紙サイズ
+REPORT_FOOTER_TEXT		帳票の脚注に既定で入れる文言 (空なら入れない)
+SALES_TARGET_MARGIN_RATE	25.0	目標粗利率(%)。販売見積がこれを下回ると画面で警告する
+SPA_COST_METHOD	LATEST	製造ロットの原価を商品原価へ引き継ぐ方法 (LATEST=直近ロット / AVERAGE=加重平均)
+SPA_PLAN_USE_SAFETY	1	生産計画へ展開するとき安全在庫を上乗せする (1=する / 0=しない)
+SPA_SELLTHROUGH_WARN	60	消化率がこの % を下回ると注意を出す
+SPA_STOCK_ACCOUNT	1350	店舗在庫を計上する勘定科目
+TAX_ROUNDING	FLOOR	消費税端数処理 FLOOR/ROUND/CEILING

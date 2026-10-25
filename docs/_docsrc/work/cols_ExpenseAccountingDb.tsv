@@ -1,0 +1,2012 @@
+﻿m_account	1	AccountCode	nvarchar(10)	NOT NULL	PK
+m_account	2	AccountName	nvarchar(60)	NOT NULL	
+m_account	3	AccountKana	nvarchar(60)	NULL	
+m_account	4	AccountType	tinyint	NOT NULL	
+m_account	5	NormalBalance	nchar(1)	NOT NULL	
+m_account	6	StatementType	nvarchar(2)	NOT NULL	
+m_account	7	BsCategory	nvarchar(4)	NULL	
+m_account	8	PlCategory	nvarchar(6)	NULL	
+m_account	9	DisplayOrder	int	NOT NULL	
+m_account	10	RequiresDept	bit	NOT NULL	
+m_account	11	RequiresPartner	bit	NOT NULL	
+m_account	12	IsTaxAccount	bit	NOT NULL	
+m_account	13	IsProjectCost	bit	NOT NULL	
+m_account	14	CostBehavior	nvarchar(10)	NOT NULL	
+m_account	15	IsControl	bit	NOT NULL	
+m_account	16	IsActive	bit	NOT NULL	
+m_allocation_rule	1	RuleCode	nvarchar(20)	NOT NULL	PK
+m_allocation_rule	2	RuleName	nvarchar(100)	NOT NULL	
+m_allocation_rule	3	SourceAccount	nvarchar(10)	NOT NULL	 FK→m_account
+m_allocation_rule	4	TargetAccount	nvarchar(10)	NOT NULL	 FK→m_account
+m_allocation_rule	5	BasisType	nvarchar(10)	NOT NULL	
+m_allocation_rule	6	TargetStatus	nvarchar(10)	NULL	
+m_allocation_rule	7	Description	nvarchar(200)	NULL	
+m_allocation_rule	8	DisplayOrder	int	NOT NULL	
+m_allocation_rule	9	IsActive	bit	NOT NULL	
+m_approval_rule	1	RuleId	int	NOT NULL	PK ID
+m_approval_rule	2	RuleGroup	nvarchar(20)	NOT NULL	
+m_approval_rule	3	RuleName	nvarchar(60)	NOT NULL	
+m_approval_rule	4	MinAmount	decimal(18,2)	NOT NULL	
+m_approval_rule	5	MaxAmount	decimal(18,2)	NOT NULL	
+m_approval_rule	6	StepNo	int	NOT NULL	
+m_approval_rule	7	StepName	nvarchar(40)	NOT NULL	
+m_approval_rule	8	ApproverType	nvarchar(20)	NOT NULL	
+m_approval_rule	9	ApproverRole	nvarchar(20)	NULL	
+m_approval_rule	10	ApproverUserId	int	NULL	 FK→m_user
+m_approval_rule	11	IsActive	bit	NOT NULL	
+m_bi_layout	1	LayoutId	int	NOT NULL	PK ID
+m_bi_layout	2	LayoutName	nvarchar(60)	NOT NULL	
+m_bi_layout	3	OwnerUserId	int	NULL	 FK→m_user
+m_bi_layout	4	Description	nvarchar(200)	NULL	
+m_bi_layout	5	ColumnCount	int	NOT NULL	
+m_bi_layout	6	CardHeight	int	NOT NULL	
+m_bi_layout	7	ShowKpi	bit	NOT NULL	
+m_bi_layout	8	IsDefault	bit	NOT NULL	
+m_bi_layout	9	CreatedAt	datetime2(0)	NOT NULL	
+m_bi_layout	10	UpdatedAt	datetime2(0)	NOT NULL	
+m_bi_layout_card	1	LayoutId	int	NOT NULL	PK FK→m_bi_layout
+m_bi_layout_card	2	CardNo	int	NOT NULL	PK
+m_bi_layout_card	3	MetricKey	nvarchar(40)	NOT NULL	
+m_bi_layout_card	4	Title	nvarchar(60)	NULL	
+m_bi_layout_card	5	ChartKind	nvarchar(10)	NOT NULL	
+m_bi_layout_card	6	TopN	int	NOT NULL	
+m_bi_layout_card	7	ColumnSpan	int	NOT NULL	
+m_bi_layout_card	8	ShowLegend	bit	NOT NULL	
+m_bi_layout_card	9	ShowValue	bit	NOT NULL	
+m_bi_layout_card	10	SortMode	nvarchar(10)	NOT NULL	
+m_bi_layout_card	11	DisplayOrder	int	NOT NULL	
+m_bi_layout_card	12	IsVisible	bit	NOT NULL	
+m_composite_line	1	CompositeLineId	int	NOT NULL	PK ID
+m_composite_line	2	CompositeId	int	NOT NULL	 FK→m_composite_price
+m_composite_line	3	LineNo	int	NOT NULL	
+m_composite_line	4	PriceCode	nvarchar(20)	NULL	
+m_composite_line	5	ItemName	nvarchar(120)	NOT NULL	
+m_composite_line	6	CostType	nvarchar(10)	NOT NULL	
+m_composite_line	7	UnitName	nvarchar(10)	NULL	
+m_composite_line	8	Quantity	decimal(18,4)	NOT NULL	
+m_composite_line	9	UnitPrice	decimal(18,2)	NOT NULL	
+m_composite_line	10	Amount	decimal(18,2)	NOT NULL	
+m_composite_price	1	CompositeId	int	NOT NULL	PK ID
+m_composite_price	2	CompositeCode	nvarchar(20)	NOT NULL	
+m_composite_price	3	CompositeName	nvarchar(120)	NOT NULL	
+m_composite_price	4	Spec	nvarchar(200)	NULL	
+m_composite_price	5	UnitName	nvarchar(10)	NOT NULL	
+m_composite_price	6	MaterialCost	decimal(18,2)	NOT NULL	
+m_composite_price	7	LaborCost	decimal(18,2)	NOT NULL	
+m_composite_price	8	MachineCost	decimal(18,2)	NOT NULL	
+m_composite_price	9	OtherCost	decimal(18,2)	NOT NULL	
+m_composite_price	10	TotalCost	decimal(18,2)	NOT NULL	
+m_composite_price	11	EffectiveFrom	date	NOT NULL	
+m_composite_price	12	Remarks	nvarchar(300)	NULL	
+m_composite_price	13	IsActive	bit	NOT NULL	
+m_consol_account	1	ConsolAccountCode	nvarchar(10)	NOT NULL	PK
+m_consol_account	2	ConsolAccountName	nvarchar(60)	NOT NULL	
+m_consol_account	3	StatementType	nvarchar(2)	NOT NULL	
+m_consol_account	4	AccountType	nvarchar(12)	NOT NULL	
+m_consol_account	5	SectionName	nvarchar(40)	NOT NULL	
+m_consol_account	6	NormalBalance	char(1)	NOT NULL	
+m_consol_account	7	IsEliminationOnly	bit	NOT NULL	
+m_consol_account	8	DisplayOrder	int	NOT NULL	
+m_consol_account	9	IsActive	bit	NOT NULL	
+m_consol_mapping	1	ConsolMappingId	int	NOT NULL	PK ID
+m_consol_mapping	2	CompanyCode	nvarchar(10)	NULL	
+m_consol_mapping	3	AccountCode	nvarchar(10)	NOT NULL	
+m_consol_mapping	4	ConsolAccountCode	nvarchar(10)	NOT NULL	 FK→m_consol_account
+m_consol_mapping	5	Remarks	nvarchar(200)	NULL	
+m_construction_type	1	ConstTypeCode	nvarchar(4)	NOT NULL	PK
+m_construction_type	2	ConstTypeName	nvarchar(40)	NOT NULL	
+m_construction_type	3	ShortName	nvarchar(16)	NOT NULL	
+m_construction_type	4	IsGeneral	bit	NOT NULL	
+m_construction_type	5	IsLicensed	bit	NOT NULL	
+m_construction_type	6	IsSpecific	bit	NOT NULL	
+m_construction_type	7	LicenseNo	nvarchar(40)	NULL	
+m_construction_type	8	LicenseDate	date	NULL	
+m_construction_type	9	DisplayOrder	int	NOT NULL	
+m_construction_type	10	IsActive	bit	NOT NULL	
+m_cost_item	1	CostItemCode	nvarchar(20)	NOT NULL	PK
+m_cost_item	2	CostItemName	nvarchar(120)	NOT NULL	
+m_cost_item	3	ParentCode	nvarchar(20)	NULL	 FK→m_cost_item
+m_cost_item	4	ItemLevel	tinyint	NOT NULL	
+m_cost_item	5	CostType	nvarchar(10)	NOT NULL	
+m_cost_item	6	UnitName	nvarchar(10)	NULL	
+m_cost_item	7	AccountCode	nvarchar(10)	NULL	 FK→m_account
+m_cost_item	8	DisplayOrder	int	NOT NULL	
+m_cost_item	9	IsActive	bit	NOT NULL	
+m_department	1	DeptCode	nvarchar(10)	NOT NULL	PK
+m_department	2	DeptName	nvarchar(60)	NOT NULL	
+m_department	3	ParentDeptCode	nvarchar(10)	NULL	 FK→m_department
+m_department	4	ManagerUserId	int	NULL	 FK→m_user
+m_department	5	DisplayOrder	int	NOT NULL	
+m_department	6	IsActive	bit	NOT NULL	
+m_eb_field	1	FormatCode	nvarchar(20)	NOT NULL	PK FK→m_eb_format
+m_eb_field	2	FieldNo	int	NOT NULL	PK
+m_eb_field	3	RecordType	nvarchar(10)	NOT NULL	
+m_eb_field	4	FieldName	nvarchar(60)	NOT NULL	
+m_eb_field	5	TargetField	nvarchar(30)	NOT NULL	
+m_eb_field	6	ColumnIndex	int	NULL	
+m_eb_field	7	StartPos	int	NULL	
+m_eb_field	8	FieldLength	int	NULL	
+m_eb_field	9	DataType	nvarchar(10)	NOT NULL	
+m_eb_field	10	FieldFormat	nvarchar(30)	NULL	
+m_eb_field	11	IsRequired	bit	NOT NULL	
+m_eb_field	12	DefaultValue	nvarchar(100)	NULL	
+m_eb_field	13	DisplayOrder	int	NOT NULL	
+m_eb_format	1	FormatCode	nvarchar(20)	NOT NULL	PK
+m_eb_format	2	FormatName	nvarchar(60)	NOT NULL	
+m_eb_format	3	Description	nvarchar(300)	NULL	
+m_eb_format	4	FileFormat	nvarchar(10)	NOT NULL	
+m_eb_format	5	FileEncoding	nvarchar(20)	NOT NULL	
+m_eb_format	6	Delimiter	nvarchar(4)	NULL	
+m_eb_format	7	QuoteChar	nvarchar(1)	NULL	
+m_eb_format	8	LengthUnit	nvarchar(10)	NOT NULL	
+m_eb_format	9	HasHeaderLine	bit	NOT NULL	
+m_eb_format	10	SkipLines	int	NOT NULL	
+m_eb_format	11	SkipFooterLines	int	NOT NULL	
+m_eb_format	12	RecordTypePos	int	NULL	
+m_eb_format	13	RecordTypeLen	int	NULL	
+m_eb_format	14	DataRecordValue	nvarchar(10)	NULL	
+m_eb_format	15	HeaderRecordValue	nvarchar(10)	NULL	
+m_eb_format	16	DateFormat	nvarchar(20)	NOT NULL	
+m_eb_format	17	CenturyPivot	int	NOT NULL	
+m_eb_format	18	DepositValue	nvarchar(10)	NULL	
+m_eb_format	19	WithdrawValue	nvarchar(10)	NULL	
+m_eb_format	20	DepositAccountCode	nvarchar(10)	NULL	 FK→m_account
+m_eb_format	21	IsDefault	bit	NOT NULL	
+m_eb_format	22	IsActive	bit	NOT NULL	
+m_eb_format	23	CreatedAt	datetime2(0)	NOT NULL	
+m_eb_format	24	UpdatedAt	datetime2(0)	NOT NULL	
+m_edi_field	1	InterfaceCode	nvarchar(20)	NOT NULL	PK FK→m_edi_interface
+m_edi_field	2	FieldNo	int	NOT NULL	PK
+m_edi_field	3	FieldName	nvarchar(60)	NOT NULL	
+m_edi_field	4	TargetField	nvarchar(30)	NOT NULL	
+m_edi_field	5	ColumnIndex	int	NULL	
+m_edi_field	6	StartPos	int	NULL	
+m_edi_field	7	FieldLength	int	NULL	
+m_edi_field	8	DataType	nvarchar(10)	NOT NULL	
+m_edi_field	9	FieldFormat	nvarchar(30)	NULL	
+m_edi_field	10	IsRequired	bit	NOT NULL	
+m_edi_field	11	DefaultValue	nvarchar(100)	NULL	
+m_edi_field	12	DisplayOrder	int	NOT NULL	
+m_edi_interface	1	InterfaceCode	nvarchar(20)	NOT NULL	PK
+m_edi_interface	2	InterfaceName	nvarchar(60)	NOT NULL	
+m_edi_interface	3	Description	nvarchar(300)	NULL	
+m_edi_interface	4	Direction	nvarchar(10)	NOT NULL	
+m_edi_interface	5	DataType	nvarchar(30)	NOT NULL	
+m_edi_interface	6	PartnerCode	nvarchar(10)	NULL	 FK→m_partner
+m_edi_interface	7	FileFormat	nvarchar(10)	NOT NULL	
+m_edi_interface	8	FileEncoding	nvarchar(20)	NOT NULL	
+m_edi_interface	9	Delimiter	nvarchar(4)	NULL	
+m_edi_interface	10	QuoteChar	nvarchar(1)	NULL	
+m_edi_interface	11	HasHeaderLine	bit	NOT NULL	
+m_edi_interface	12	SkipLines	int	NOT NULL	
+m_edi_interface	13	SkipFooterLines	int	NOT NULL	
+m_edi_interface	14	SourceType	nvarchar(20)	NOT NULL	
+m_edi_interface	15	SourcePath	nvarchar(400)	NOT NULL	
+m_edi_interface	16	FilePattern	nvarchar(100)	NOT NULL	
+m_edi_interface	17	AfterAction	nvarchar(10)	NOT NULL	
+m_edi_interface	18	ArchivePath	nvarchar(400)	NULL	
+m_edi_interface	19	ScheduleType	nvarchar(10)	NOT NULL	
+m_edi_interface	20	IntervalMinutes	int	NULL	
+m_edi_interface	21	DailyTime	time(0)	NULL	
+m_edi_interface	22	NextRunAt	datetime2(0)	NULL	
+m_edi_interface	23	RunningSince	datetime2(0)	NULL	
+m_edi_interface	24	AutoPost	bit	NOT NULL	
+m_edi_interface	25	AutoPlaceOrder	bit	NOT NULL	
+m_edi_interface	26	RunAsUserId	int	NOT NULL	 FK→m_user
+m_edi_interface	27	NotifyEmail	nvarchar(400)	NULL	
+m_edi_interface	28	NotifyOnSuccess	bit	NOT NULL	
+m_edi_interface	29	IsActive	bit	NOT NULL	
+m_edi_interface	30	DisplayOrder	int	NOT NULL	
+m_edi_interface	31	LastRunAt	datetime2(0)	NULL	
+m_edi_interface	32	LastStatus	nvarchar(10)	NULL	
+m_edi_interface	33	CreatedAt	datetime2(0)	NOT NULL	
+m_edi_interface	34	UpdatedAt	datetime2(0)	NOT NULL	
+m_edi_interface	35	UpdatedByUserId	int	NULL	
+m_employee	1	EmployeeId	int	NOT NULL	PK ID
+m_employee	2	EmployeeNo	nvarchar(20)	NOT NULL	
+m_employee	3	UserId	int	NULL	 FK→m_user
+m_employee	4	LastName	nvarchar(40)	NOT NULL	
+m_employee	5	FirstName	nvarchar(40)	NOT NULL	
+m_employee	6	LastNameKana	nvarchar(40)	NULL	
+m_employee	7	FirstNameKana	nvarchar(40)	NULL	
+m_employee	8	Gender	nvarchar(10)	NULL	
+m_employee	9	BirthDate	date	NULL	
+m_employee	10	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+m_employee	11	PositionCode	nvarchar(10)	NULL	 FK→m_position
+m_employee	12	EmploymentType	nvarchar(10)	NOT NULL	
+m_employee	13	Status	nvarchar(10)	NOT NULL	
+m_employee	14	HireDate	date	NOT NULL	
+m_employee	15	RetireDate	date	NULL	
+m_employee	16	PostalCode	nvarchar(8)	NULL	
+m_employee	17	Address	nvarchar(200)	NULL	
+m_employee	18	Phone	nvarchar(20)	NULL	
+m_employee	19	EmergencyName	nvarchar(60)	NULL	
+m_employee	20	EmergencyPhone	nvarchar(20)	NULL	
+m_employee	21	BasicSalary	decimal(18,2)	NOT NULL	
+m_employee	22	CommuteAllowance	decimal(18,2)	NOT NULL	
+m_employee	23	DependentCount	int	NOT NULL	
+m_employee	24	HasSpouse	bit	NOT NULL	
+m_employee	25	HealthInsured	bit	NOT NULL	
+m_employee	26	PensionInsured	bit	NOT NULL	
+m_employee	27	EmploymentInsured	bit	NOT NULL	
+m_employee	28	ResidentTax	decimal(18,2)	NOT NULL	
+m_employee	29	Remarks	nvarchar(500)	NULL	
+m_employee	30	CreatedAt	datetime2(0)	NOT NULL	
+m_employee	31	CreatedByUserId	int	NOT NULL	
+m_employee	32	UpdatedAt	datetime2(0)	NOT NULL	
+m_employee	33	UpdatedByUserId	int	NOT NULL	
+m_employee	34	RowVer	timestamp	NOT NULL	
+m_employee_pay	1	EmployeePayId	int	NOT NULL	PK ID
+m_employee_pay	2	EmployeeId	int	NOT NULL	 FK→m_employee
+m_employee_pay	3	PayItemCode	nvarchar(20)	NOT NULL	 FK→m_pay_item
+m_employee_pay	4	Amount	decimal(18,2)	NOT NULL	
+m_employee_pay	5	ValidFrom	date	NULL	
+m_employee_pay	6	ValidTo	date	NULL	
+m_employee_pay	7	Remarks	nvarchar(200)	NULL	
+m_engineer	1	EngineerId	int	NOT NULL	PK ID
+m_engineer	2	EmployeeCode	nvarchar(20)	NULL	
+m_engineer	3	EngineerName	nvarchar(60)	NOT NULL	
+m_engineer	4	EngineerKana	nvarchar(60)	NULL	
+m_engineer	5	BirthDate	date	NULL	
+m_engineer	6	HireDate	date	NULL	
+m_engineer	7	GradeCode	nvarchar(4)	NOT NULL	
+m_engineer	8	QualificationName	nvarchar(120)	NULL	
+m_engineer	9	ConstTypeCode1	nvarchar(4)	NULL	 FK→m_construction_type
+m_engineer	10	ConstTypeCode2	nvarchar(4)	NULL	 FK→m_construction_type
+m_engineer	11	CpdUnits	decimal(9,2)	NOT NULL	
+m_engineer	12	IsRetired	bit	NOT NULL	
+m_engineer	13	Remarks	nvarchar(300)	NULL	
+m_engineer	14	IsActive	bit	NOT NULL	
+m_engineer	15	CreatedAt	datetime2(0)	NOT NULL	
+m_engineer	16	UpdatedAt	datetime2(0)	NOT NULL	
+m_engineer	17	RowVer	timestamp	NOT NULL	
+m_expense_category	1	CategoryCode	nvarchar(10)	NOT NULL	PK
+m_expense_category	2	CategoryName	nvarchar(60)	NOT NULL	
+m_expense_category	3	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+m_expense_category	4	DefaultTaxCode	nvarchar(10)	NOT NULL	 FK→m_tax_class
+m_expense_category	5	LimitPerLine	decimal(18,2)	NULL	
+m_expense_category	6	ReceiptRequiredOver	decimal(18,2)	NOT NULL	
+m_expense_category	7	RequiresPartner	bit	NOT NULL	
+m_expense_category	8	RequiresAttendees	bit	NOT NULL	
+m_expense_category	9	Description	nvarchar(200)	NULL	
+m_expense_category	10	DisplayOrder	int	NOT NULL	
+m_expense_category	11	IsActive	bit	NOT NULL	
+m_feature	1	FeatureKey	nvarchar(40)	NOT NULL	PK
+m_feature	2	FeatureName	nvarchar(60)	NOT NULL	
+m_feature	3	CategoryName	nvarchar(30)	NOT NULL	
+m_feature	4	Description	nvarchar(200)	NULL	
+m_feature	5	DefaultRoles	nvarchar(200)	NOT NULL	
+m_feature	6	BusinessType	nvarchar(80)	NULL	
+m_feature	7	DisplayOrder	int	NOT NULL	
+m_feature	8	IsActive	bit	NOT NULL	
+m_feature	9	ParentOnly	bit	NOT NULL	
+m_fiscal_period	1	FiscalYear	int	NOT NULL	PK FK→m_fiscal_year
+m_fiscal_period	2	PeriodNo	int	NOT NULL	PK
+m_fiscal_period	3	StartDate	date	NOT NULL	
+m_fiscal_period	4	EndDate	date	NOT NULL	
+m_fiscal_period	5	Status	nvarchar(10)	NOT NULL	
+m_fiscal_period	6	ClosedAt	datetime2(0)	NULL	
+m_fiscal_period	7	ClosedByUserId	int	NULL	 FK→m_user
+m_fiscal_year	1	FiscalYear	int	NOT NULL	PK
+m_fiscal_year	2	StartDate	date	NOT NULL	
+m_fiscal_year	3	EndDate	date	NOT NULL	
+m_fiscal_year	4	Status	nvarchar(10)	NOT NULL	
+m_fiscal_year	5	ClosedAt	datetime2(0)	NULL	
+m_fiscal_year	6	ClosedByUserId	int	NULL	 FK→m_user
+m_insurance_grade	1	GradeNo	int	NOT NULL	PK
+m_insurance_grade	2	PensionGradeNo	int	NULL	
+m_insurance_grade	3	StandardAmount	decimal(18,2)	NOT NULL	
+m_insurance_grade	4	LowerAmount	decimal(18,2)	NOT NULL	
+m_insurance_grade	5	UpperAmount	decimal(18,2)	NULL	
+m_invoice_transition	1	TransitionId	int	NOT NULL	PK ID
+m_invoice_transition	2	StartDate	date	NOT NULL	
+m_invoice_transition	3	EndDate	date	NOT NULL	
+m_invoice_transition	4	DeductionRate	decimal(5,3)	NOT NULL	
+m_invoice_transition	5	Description	nvarchar(100)	NULL	
+m_keishin_score_rule	1	ScoreRuleId	int	NOT NULL	PK ID
+m_keishin_score_rule	2	RuleType	nvarchar(16)	NOT NULL	
+m_keishin_score_rule	3	RuleKey	nvarchar(20)	NULL	
+m_keishin_score_rule	4	LowerBound	decimal(18,2)	NOT NULL	
+m_keishin_score_rule	5	UpperBound	decimal(18,2)	NULL	
+m_keishin_score_rule	6	Slope	decimal(18,8)	NOT NULL	
+m_keishin_score_rule	7	Intercept	decimal(18,4)	NOT NULL	
+m_keishin_score_rule	8	MinScore	decimal(9,2)	NULL	
+m_keishin_score_rule	9	MaxScore	decimal(9,2)	NULL	
+m_keishin_score_rule	10	Description	nvarchar(200)	NULL	
+m_keishin_score_rule	11	IsActive	bit	NOT NULL	
+m_partner	1	PartnerCode	nvarchar(10)	NOT NULL	PK
+m_partner	2	PartnerName	nvarchar(80)	NOT NULL	
+m_partner	3	PartnerKana	nvarchar(80)	NULL	
+m_partner	4	InvoiceRegNo	nvarchar(14)	NULL	
+m_partner	5	BankCode	nvarchar(4)	NULL	
+m_partner	6	BranchCode	nvarchar(3)	NULL	
+m_partner	7	BankAccountType	nvarchar(1)	NULL	
+m_partner	8	BankAccountNo	nvarchar(7)	NULL	
+m_partner	9	BankAccountKana	nvarchar(30)	NULL	
+m_partner	10	ClosingDay	int	NULL	
+m_partner	11	PaymentMonthOffset	int	NULL	
+m_partner	12	PaymentDay	int	NULL	
+m_partner	13	IsActive	bit	NOT NULL	
+m_partner	14	GroupCompanyCode	nvarchar(10)	NULL	
+m_partner	15	SettlementType	nvarchar(10)	NULL	
+m_partner	16	BillSiteDays	int	NULL	
+m_partner	17	CashRatio	decimal(5,2)	NULL	
+m_partner_account	1	AccountId	int	NOT NULL	PK ID
+m_partner_account	2	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+m_partner_account	3	PayerName	nvarchar(80)	NOT NULL	
+m_partner_account	4	NormalizedName	nvarchar(80)	NOT NULL	
+m_partner_account	5	BankCode	nvarchar(4)	NULL	
+m_partner_account	6	BranchCode	nvarchar(3)	NULL	
+m_partner_account	7	AccountType	nvarchar(1)	NULL	
+m_partner_account	8	AccountNo	nvarchar(7)	NULL	
+m_partner_account	9	Source	nvarchar(10)	NOT NULL	
+m_partner_account	10	MatchCount	int	NOT NULL	
+m_partner_account	11	LastMatchedAt	datetime2(0)	NULL	
+m_partner_account	12	IsActive	bit	NOT NULL	
+m_partner_account	13	CreatedAt	datetime2(0)	NOT NULL	
+m_partner_account	14	CreatedByUserId	int	NULL	 FK→m_user
+m_pay_item	1	PayItemCode	nvarchar(20)	NOT NULL	PK
+m_pay_item	2	PayItemName	nvarchar(60)	NOT NULL	
+m_pay_item	3	ItemType	nvarchar(10)	NOT NULL	
+m_pay_item	4	CalcType	nvarchar(10)	NOT NULL	
+m_pay_item	5	IsTaxable	bit	NOT NULL	
+m_pay_item	6	IsInsuranceBase	bit	NOT NULL	
+m_pay_item	7	IsOvertimeBase	bit	NOT NULL	
+m_pay_item	8	AccountCode	nvarchar(10)	NULL	 FK→m_account
+m_pay_item	9	DisplayOrder	int	NOT NULL	
+m_pay_item	10	IsActive	bit	NOT NULL	
+m_position	1	PositionCode	nvarchar(10)	NOT NULL	PK
+m_position	2	PositionName	nvarchar(60)	NOT NULL	
+m_position	3	Allowance	decimal(18,2)	NOT NULL	
+m_position	4	IsManager	bit	NOT NULL	
+m_position	5	DisplayOrder	int	NOT NULL	
+m_position	6	IsActive	bit	NOT NULL	
+m_process	1	ProcessCode	nvarchar(20)	NOT NULL	PK
+m_process	2	ProcessName	nvarchar(100)	NOT NULL	
+m_process	3	DeptCode	nvarchar(10)	NULL	 FK→m_department
+m_process	4	HourlyRate	decimal(18,2)	NOT NULL	
+m_process	5	OverheadRate	decimal(18,2)	NOT NULL	
+m_process	6	OutputState	nvarchar(12)	NOT NULL	
+m_process	7	Description	nvarchar(200)	NULL	
+m_process	8	DisplayOrder	int	NOT NULL	
+m_process	9	IsActive	bit	NOT NULL	
+m_product	1	ProductCode	nvarchar(20)	NOT NULL	PK
+m_product	2	ProductName	nvarchar(120)	NOT NULL	
+m_product	3	ProductKana	nvarchar(120)	NULL	
+m_product	4	ProductType	nvarchar(10)	NOT NULL	
+m_product	5	CategoryName	nvarchar(60)	NULL	
+m_product	6	Spec	nvarchar(200)	NULL	
+m_product	7	UnitName	nvarchar(10)	NULL	
+m_product	8	StandardPrice	decimal(18,2)	NOT NULL	
+m_product	9	StandardCost	decimal(18,2)	NOT NULL	
+m_product	10	ProcessingCost	decimal(18,2)	NOT NULL	
+m_product	11	TaxCode	nvarchar(10)	NOT NULL	 FK→m_tax_class
+m_product	12	PurchaseTaxCode	nvarchar(10)	NOT NULL	 FK→m_tax_class
+m_product	13	SalesAccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+m_product	14	PurchaseAccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+m_product	15	Remarks	nvarchar(300)	NULL	
+m_product	16	DisplayOrder	int	NOT NULL	
+m_product	17	IsActive	bit	NOT NULL	
+m_product	18	CreatedAt	datetime2(0)	NOT NULL	
+m_product	19	UpdatedAt	datetime2(0)	NOT NULL	
+m_product	20	RowVer	timestamp	NOT NULL	
+m_product	21	SourceType	nvarchar(8)	NOT NULL	
+m_product	22	LeadTimeDays	int	NOT NULL	
+m_product	23	SafetyStock	decimal(18,3)	NOT NULL	
+m_product	24	LotSize	decimal(18,3)	NOT NULL	
+m_product_component	1	ComponentId	int	NOT NULL	PK ID
+m_product_component	2	ParentProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+m_product_component	3	LineNo	int	NOT NULL	
+m_product_component	4	ChildProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+m_product_component	5	Quantity	decimal(18,3)	NOT NULL	
+m_product_component	6	Remarks	nvarchar(200)	NULL	
+m_product_component	7	LossRate	decimal(7,4)	NOT NULL	
+m_product_process	1	ProductProcessId	int	NOT NULL	PK ID
+m_product_process	2	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+m_product_process	3	LineNo	int	NOT NULL	
+m_product_process	4	ProcessCode	nvarchar(20)	NOT NULL	 FK→m_process
+m_product_process	5	StandardHours	decimal(9,2)	NOT NULL	
+m_product_process	6	Remarks	nvarchar(200)	NULL	
+m_product_process	7	WorkcenterCode	nvarchar(20)	NULL	 FK→m_workcenter
+m_product_process	8	SetupHours	decimal(9,2)	NOT NULL	
+m_product_process	9	IsSubcontract	bit	NOT NULL	
+m_product_supplier	1	ProductSupplierId	int	NOT NULL	PK ID
+m_product_supplier	2	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+m_product_supplier	3	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+m_product_supplier	4	SupplierItemNo	nvarchar(40)	NULL	
+m_product_supplier	5	PurchasePrice	decimal(18,2)	NOT NULL	
+m_product_supplier	6	MinOrderQty	decimal(18,2)	NOT NULL	
+m_product_supplier	7	LeadTimeDays	int	NOT NULL	
+m_product_supplier	8	Priority	int	NOT NULL	
+m_product_supplier	9	IsPrimary	bit	NOT NULL	
+m_product_supplier	10	Remarks	nvarchar(200)	NULL	
+m_product_supplier	11	IsActive	bit	NOT NULL	
+m_project	1	ProjectId	int	NOT NULL	PK ID
+m_project	2	ProjectCode	nvarchar(20)	NOT NULL	
+m_project	3	ProjectName	nvarchar(120)	NOT NULL	
+m_project	4	ProjectKana	nvarchar(120)	NULL	
+m_project	5	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+m_project	6	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+m_project	7	ManagerUserId	int	NULL	 FK→m_user
+m_project	8	SiteAddress	nvarchar(200)	NULL	
+m_project	9	ContractAmount	decimal(18,2)	NOT NULL	
+m_project	10	ContractDate	date	NULL	
+m_project	11	StartDate	date	NULL	
+m_project	12	EndDate	date	NULL	
+m_project	13	ActualEndDate	date	NULL	
+m_project	14	RecognitionMethod	nvarchar(12)	NOT NULL	
+m_project	15	IsJv	bit	NOT NULL	
+m_project	16	JvShareRate	decimal(7,4)	NOT NULL	
+m_project	17	IsSponsor	bit	NOT NULL	
+m_project	18	Status	nvarchar(10)	NOT NULL	
+m_project	19	TransferJournalId	int	NULL	 FK→t_journal
+m_project	20	Remarks	nvarchar(500)	NULL	
+m_project	21	IsActive	bit	NOT NULL	
+m_project	22	CreatedAt	datetime2(0)	NOT NULL	
+m_project	23	CreatedByUserId	int	NOT NULL	
+m_project	24	UpdatedAt	datetime2(0)	NOT NULL	
+m_project	25	UpdatedByUserId	int	NOT NULL	
+m_project	26	RowVer	timestamp	NOT NULL	
+m_project	27	ConstTypeCode	nvarchar(4)	NULL	 FK→m_construction_type
+m_project	28	OrderType	nvarchar(6)	NOT NULL	
+m_project	29	IsPublicWork	bit	NOT NULL	
+m_project	30	ChiefEngineerId	int	NULL	 FK→m_engineer
+m_project	31	EngineerRole	nvarchar(10)	NULL	
+m_project	32	CompletionFiscalYear	int	NULL	
+m_project	33	IsKeishinTarget	bit	NOT NULL	
+m_project	34	EstimateId	int	NULL	 FK→t_estimate
+m_project_jv	1	ProjectJvId	int	NOT NULL	PK ID
+m_project_jv	2	ProjectId	int	NOT NULL	 FK→m_project
+m_project_jv	3	PartnerCode	nvarchar(10)	NULL	 FK→m_partner
+m_project_jv	4	MemberName	nvarchar(120)	NOT NULL	
+m_project_jv	5	ShareRate	decimal(7,4)	NOT NULL	
+m_project_jv	6	IsSelf	bit	NOT NULL	
+m_project_jv	7	IsSponsor	bit	NOT NULL	
+m_project_jv	8	Remarks	nvarchar(200)	NULL	
+m_report_layout	1	LayoutId	int	NOT NULL	PK ID
+m_report_layout	2	ReportKey	nvarchar(40)	NOT NULL	
+m_report_layout	3	LayoutName	nvarchar(60)	NOT NULL	
+m_report_layout	4	OwnerUserId	int	NULL	 FK→m_user
+m_report_layout	5	Title	nvarchar(120)	NULL	
+m_report_layout	6	PaperSize	nvarchar(10)	NOT NULL	
+m_report_layout	7	Orientation	nvarchar(10)	NOT NULL	
+m_report_layout	8	MarginTopMm	int	NOT NULL	
+m_report_layout	9	MarginBottomMm	int	NOT NULL	
+m_report_layout	10	MarginLeftMm	int	NOT NULL	
+m_report_layout	11	MarginRightMm	int	NOT NULL	
+m_report_layout	12	FontSize	decimal(4,1)	NOT NULL	
+m_report_layout	13	HeaderText	nvarchar(200)	NULL	
+m_report_layout	14	FooterText	nvarchar(200)	NULL	
+m_report_layout	15	ShowCompanyName	bit	NOT NULL	
+m_report_layout	16	ShowPrintedAt	bit	NOT NULL	
+m_report_layout	17	ShowPageNo	bit	NOT NULL	
+m_report_layout	18	RepeatHeader	bit	NOT NULL	
+m_report_layout	19	ZebraStripe	bit	NOT NULL	
+m_report_layout	20	GridLines	bit	NOT NULL	
+m_report_layout	21	ShowTotalRow	bit	NOT NULL	
+m_report_layout	22	IsDefault	bit	NOT NULL	
+m_report_layout	23	CreatedAt	datetime2(0)	NOT NULL	
+m_report_layout	24	UpdatedAt	datetime2(0)	NOT NULL	
+m_report_layout_column	1	LayoutId	int	NOT NULL	PK FK→m_report_layout
+m_report_layout_column	2	ColumnKey	nvarchar(40)	NOT NULL	PK
+m_report_layout_column	3	Caption	nvarchar(60)	NULL	
+m_report_layout_column	4	DisplayOrder	int	NOT NULL	
+m_report_layout_column	5	WidthMm	decimal(6,1)	NOT NULL	
+m_report_layout_column	6	Align	nvarchar(10)	NOT NULL	
+m_report_layout_column	7	ValueFormat	nvarchar(10)	NOT NULL	
+m_report_layout_column	8	IsVisible	bit	NOT NULL	
+m_report_layout_column	9	IsTotal	bit	NOT NULL	
+m_request_field	1	RequestTypeCode	nvarchar(20)	NOT NULL	PK FK→m_request_type
+m_request_field	2	FieldNo	int	NOT NULL	PK
+m_request_field	3	FieldName	nvarchar(60)	NOT NULL	
+m_request_field	4	FieldType	nvarchar(12)	NOT NULL	
+m_request_field	5	IsRequired	bit	NOT NULL	
+m_request_field	6	Choices	nvarchar(400)	NULL	
+m_request_field	7	HintText	nvarchar(200)	NULL	
+m_request_field	8	DisplayOrder	int	NOT NULL	
+m_request_type	1	RequestTypeCode	nvarchar(20)	NOT NULL	PK
+m_request_type	2	TypeName	nvarchar(60)	NOT NULL	
+m_request_type	3	Description	nvarchar(300)	NULL	
+m_request_type	4	NumberPrefix	nvarchar(6)	NOT NULL	
+m_request_type	5	HasAmount	bit	NOT NULL	
+m_request_type	6	AmountLabel	nvarchar(40)	NULL	
+m_request_type	7	RuleGroup	nvarchar(20)	NOT NULL	
+m_request_type	8	BodyLabel	nvarchar(40)	NULL	
+m_request_type	9	DisplayOrder	int	NOT NULL	
+m_request_type	10	IsActive	bit	NOT NULL	
+m_store	1	StoreCode	nvarchar(20)	NOT NULL	PK
+m_store	2	StoreName	nvarchar(80)	NOT NULL	
+m_store	3	StoreKana	nvarchar(80)	NULL	
+m_store	4	StoreType	nvarchar(20)	NOT NULL	
+m_store	5	DeptCode	nvarchar(10)	NULL	 FK→m_department
+m_store	6	AreaName	nvarchar(40)	NULL	
+m_store	7	FloorSpace	decimal(9,2)	NULL	
+m_store	8	OpenDate	date	NULL	
+m_store	9	CloseDate	date	NULL	
+m_store	10	Remarks	nvarchar(400)	NULL	
+m_store	11	DisplayOrder	int	NOT NULL	
+m_store	12	IsActive	bit	NOT NULL	
+m_store	13	CreatedAt	datetime2(0)	NOT NULL	
+m_store	14	UpdatedAt	datetime2(0)	NOT NULL	
+m_store	15	RowVer	timestamp	NOT NULL	
+m_system_config	1	ConfigKey	nvarchar(50)	NOT NULL	PK
+m_system_config	2	ConfigValue	nvarchar(200)	NOT NULL	
+m_system_config	3	Description	nvarchar(200)	NULL	
+m_system_config	4	UpdatedAt	datetime2(0)	NOT NULL	
+m_tax_adjust_item	1	AdjustItemCode	nvarchar(20)	NOT NULL	PK
+m_tax_adjust_item	2	ItemName	nvarchar(80)	NOT NULL	
+m_tax_adjust_item	3	AdjustType	nvarchar(10)	NOT NULL	
+m_tax_adjust_item	4	Disposition	nvarchar(10)	NOT NULL	
+m_tax_adjust_item	5	Description	nvarchar(300)	NULL	
+m_tax_adjust_item	6	SourceAccount	nvarchar(10)	NULL	 FK→m_account
+m_tax_adjust_item	7	IsBuiltIn	bit	NOT NULL	
+m_tax_adjust_item	8	DisplayOrder	int	NOT NULL	
+m_tax_adjust_item	9	IsActive	bit	NOT NULL	
+m_tax_class	1	TaxCode	nvarchar(10)	NOT NULL	PK
+m_tax_class	2	TaxName	nvarchar(40)	NOT NULL	
+m_tax_class	3	TaxType	tinyint	NOT NULL	
+m_tax_class	4	TaxRate	decimal(5,3)	NOT NULL	
+m_tax_class	5	NationalRate	decimal(6,4)	NOT NULL	
+m_tax_class	6	IsIncluded	bit	NOT NULL	
+m_tax_class	7	IsDeductible	bit	NOT NULL	
+m_tax_class	8	DisplayOrder	int	NOT NULL	
+m_tax_class	9	IsActive	bit	NOT NULL	
+m_unit_price	1	UnitPriceId	int	NOT NULL	PK ID
+m_unit_price	2	PriceCode	nvarchar(20)	NOT NULL	
+m_unit_price	3	PriceName	nvarchar(120)	NOT NULL	
+m_unit_price	4	Spec	nvarchar(200)	NULL	
+m_unit_price	5	CostType	nvarchar(10)	NOT NULL	
+m_unit_price	6	UnitName	nvarchar(10)	NOT NULL	
+m_unit_price	7	UnitPrice	decimal(18,2)	NOT NULL	
+m_unit_price	8	AreaCode	nvarchar(10)	NOT NULL	
+m_unit_price	9	EffectiveFrom	date	NOT NULL	
+m_unit_price	10	EffectiveTo	date	NULL	
+m_unit_price	11	SourceName	nvarchar(80)	NULL	
+m_unit_price	12	IsActive	bit	NOT NULL	
+m_user	1	UserId	int	NOT NULL	PK ID
+m_user	2	LoginId	nvarchar(30)	NOT NULL	
+m_user	3	UserName	nvarchar(60)	NOT NULL	
+m_user	4	PasswordHash	varbinary(32)	NOT NULL	
+m_user	5	PasswordSalt	varbinary(16)	NOT NULL	
+m_user	6	RoleCode	nvarchar(20)	NOT NULL	
+m_user	7	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+m_user	8	Email	nvarchar(120)	NULL	
+m_user	9	EntraObjectId	nvarchar(64)	NULL	
+m_user	10	BankCode	nvarchar(4)	NULL	
+m_user	11	BranchCode	nvarchar(3)	NULL	
+m_user	12	BankAccountType	nvarchar(1)	NULL	
+m_user	13	BankAccountNo	nvarchar(7)	NULL	
+m_user	14	BankAccountKana	nvarchar(30)	NULL	
+m_user	15	IsActive	bit	NOT NULL	
+m_user	16	FailedLoginCount	int	NOT NULL	
+m_user	17	LockedUntil	datetime2(0)	NULL	
+m_user	18	CreatedAt	datetime2(0)	NOT NULL	
+m_user_feature	1	UserId	int	NOT NULL	PK FK→m_user
+m_user_feature	2	FeatureKey	nvarchar(40)	NOT NULL	PK FK→m_feature
+m_user_feature	3	IsVisible	bit	NOT NULL	
+m_user_feature	4	UpdatedAt	datetime2(0)	NOT NULL	
+m_user_feature	5	UpdatedByUserId	int	NULL	 FK→m_user
+m_workcenter	1	WorkcenterCode	nvarchar(20)	NOT NULL	PK
+m_workcenter	2	WorkcenterName	nvarchar(100)	NOT NULL	
+m_workcenter	3	DeptCode	nvarchar(10)	NULL	 FK→m_department
+m_workcenter	4	IsSubcontract	bit	NOT NULL	
+m_workcenter	5	PartnerCode	nvarchar(10)	NULL	 FK→m_partner
+m_workcenter	6	DailyHours	decimal(7,2)	NOT NULL	
+m_workcenter	7	ParallelCount	int	NOT NULL	
+m_workcenter	8	Efficiency	decimal(7,4)	NOT NULL	
+m_workcenter	9	HourlyRate	decimal(18,2)	NOT NULL	
+m_workcenter	10	Description	nvarchar(200)	NULL	
+m_workcenter	11	DisplayOrder	int	NOT NULL	
+m_workcenter	12	IsActive	bit	NOT NULL	
+t_allocation	1	AllocationId	int	NOT NULL	PK ID
+t_allocation	2	RuleCode	nvarchar(20)	NOT NULL	 FK→m_allocation_rule
+t_allocation	3	PeriodYm	char(6)	NOT NULL	
+t_allocation	4	SourceAmount	decimal(18,2)	NOT NULL	
+t_allocation	5	ProjectCount	int	NOT NULL	
+t_allocation	6	JournalId	int	NULL	 FK→t_journal
+t_allocation	7	Status	nvarchar(10)	NOT NULL	
+t_allocation	8	CreatedAt	datetime2(0)	NOT NULL	
+t_allocation	9	CreatedByUserId	int	NOT NULL	
+t_allocation_line	1	AllocationLineId	int	NOT NULL	PK ID
+t_allocation_line	2	AllocationId	int	NOT NULL	 FK→t_allocation
+t_allocation_line	3	ProjectId	int	NOT NULL	 FK→m_project
+t_allocation_line	4	BasisValue	decimal(18,2)	NOT NULL	
+t_allocation_line	5	Ratio	decimal(9,6)	NOT NULL	
+t_allocation_line	6	Amount	decimal(18,2)	NOT NULL	
+t_approval_history	1	HistoryId	int	NOT NULL	PK ID
+t_approval_history	2	RequestId	int	NOT NULL	 FK→t_expense_request
+t_approval_history	3	StepNo	int	NOT NULL	
+t_approval_history	4	ActionCode	nvarchar(12)	NOT NULL	
+t_approval_history	5	ActorUserId	int	NOT NULL	 FK→m_user
+t_approval_history	6	Comment	nvarchar(500)	NULL	
+t_approval_history	7	ActedAt	datetime2(0)	NOT NULL	
+t_approval_task	1	TaskId	int	NOT NULL	PK ID
+t_approval_task	2	RequestId	int	NOT NULL	 FK→t_expense_request
+t_approval_task	3	StepNo	int	NOT NULL	
+t_approval_task	4	StepName	nvarchar(40)	NOT NULL	
+t_approval_task	5	ApproverType	nvarchar(20)	NOT NULL	
+t_approval_task	6	ApproverRole	nvarchar(20)	NULL	
+t_approval_task	7	ApproverUserId	int	NULL	 FK→m_user
+t_approval_task	8	Status	nvarchar(10)	NOT NULL	
+t_approval_task	9	ActedByUserId	int	NULL	 FK→m_user
+t_approval_task	10	ActedAt	datetime2(0)	NULL	
+t_approval_task	11	Comment	nvarchar(500)	NULL	
+t_assignment	1	AssignmentId	int	NOT NULL	PK ID
+t_assignment	2	TargetType	nvarchar(10)	NOT NULL	
+t_assignment	3	TargetId	int	NOT NULL	
+t_assignment	4	EmployeeId	int	NOT NULL	 FK→m_employee
+t_assignment	5	RoleName	nvarchar(60)	NULL	
+t_assignment	6	StartDate	date	NOT NULL	
+t_assignment	7	EndDate	date	NOT NULL	
+t_assignment	8	AllocationRate	int	NOT NULL	
+t_assignment	9	PlannedHours	decimal(9,2)	NOT NULL	
+t_assignment	10	Status	nvarchar(10)	NOT NULL	
+t_assignment	11	Remarks	nvarchar(300)	NULL	
+t_assignment	12	CreatedAt	datetime2(0)	NOT NULL	
+t_assignment	13	CreatedByUserId	int	NOT NULL	
+t_assignment	14	UpdatedAt	datetime2(0)	NOT NULL	
+t_assignment	15	UpdatedByUserId	int	NOT NULL	
+t_assignment	16	RowVer	timestamp	NOT NULL	
+t_audit_log	1	LogId	bigint	NOT NULL	PK ID
+t_audit_log	2	LoggedAt	datetime2(0)	NOT NULL	
+t_audit_log	3	UserId	int	NULL	
+t_audit_log	4	LoginId	nvarchar(30)	NULL	
+t_audit_log	5	EventType	nvarchar(30)	NOT NULL	
+t_audit_log	6	TargetType	nvarchar(30)	NULL	
+t_audit_log	7	TargetId	nvarchar(30)	NULL	
+t_audit_log	8	Detail	nvarchar(1000)	NULL	
+t_bi_snapshot	1	SnapshotId	int	NOT NULL	PK ID
+t_bi_snapshot	2	StartedAt	datetime2(0)	NOT NULL	
+t_bi_snapshot	3	FinishedAt	datetime2(0)	NULL	
+t_bi_snapshot	4	TargetServer	nvarchar(200)	NOT NULL	
+t_bi_snapshot	5	TargetDatabase	nvarchar(200)	NOT NULL	
+t_bi_snapshot	6	FiscalYear	int	NULL	
+t_bi_snapshot	7	TableCount	int	NOT NULL	
+t_bi_snapshot	8	RowCountTotal	bigint	NOT NULL	
+t_bi_snapshot	9	Status	nvarchar(10)	NOT NULL	
+t_bi_snapshot	10	ErrorMessage	nvarchar(1000)	NULL	
+t_bi_snapshot	11	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_bi_snapshot_table	1	SnapshotTableId	int	NOT NULL	PK ID
+t_bi_snapshot_table	2	SnapshotId	int	NOT NULL	 FK→t_bi_snapshot
+t_bi_snapshot_table	3	TableName	nvarchar(128)	NOT NULL	
+t_bi_snapshot_table	4	RowCountCopied	bigint	NOT NULL	
+t_bi_snapshot_table	5	ElapsedMs	int	NOT NULL	
+t_bi_snapshot_table	6	ErrorMessage	nvarchar(1000)	NULL	
+t_budget	1	BudgetId	int	NOT NULL	PK ID
+t_budget	2	FiscalYear	int	NOT NULL	 FK→m_fiscal_year
+t_budget	3	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_budget	4	Title	nvarchar(100)	NOT NULL	
+t_budget	5	Status	nvarchar(10)	NOT NULL	
+t_budget	6	TotalAmount	decimal(18,2)	NOT NULL	
+t_budget	7	Remarks	nvarchar(500)	NULL	
+t_budget	8	FixedAt	datetime2(0)	NULL	
+t_budget	9	FixedByUserId	int	NULL	 FK→m_user
+t_budget	10	CreatedAt	datetime2(0)	NOT NULL	
+t_budget	11	CreatedByUserId	int	NOT NULL	
+t_budget	12	UpdatedAt	datetime2(0)	NOT NULL	
+t_budget	13	UpdatedByUserId	int	NOT NULL	
+t_budget	14	RowVer	timestamp	NOT NULL	
+t_budget_line	1	BudgetLineId	int	NOT NULL	PK ID
+t_budget_line	2	BudgetId	int	NOT NULL	 FK→t_budget
+t_budget_line	3	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_budget_line	4	M01	decimal(18,2)	NOT NULL	
+t_budget_line	5	M02	decimal(18,2)	NOT NULL	
+t_budget_line	6	M03	decimal(18,2)	NOT NULL	
+t_budget_line	7	M04	decimal(18,2)	NOT NULL	
+t_budget_line	8	M05	decimal(18,2)	NOT NULL	
+t_budget_line	9	M06	decimal(18,2)	NOT NULL	
+t_budget_line	10	M07	decimal(18,2)	NOT NULL	
+t_budget_line	11	M08	decimal(18,2)	NOT NULL	
+t_budget_line	12	M09	decimal(18,2)	NOT NULL	
+t_budget_line	13	M10	decimal(18,2)	NOT NULL	
+t_budget_line	14	M11	decimal(18,2)	NOT NULL	
+t_budget_line	15	M12	decimal(18,2)	NOT NULL	
+t_budget_line	16	TotalAmount	decimal(18,2)	NOT NULL	
+t_budget_line	17	Remarks	nvarchar(200)	NULL	
+t_bulletin	1	BulletinId	int	NOT NULL	PK ID
+t_bulletin	2	Title	nvarchar(120)	NOT NULL	
+t_bulletin	3	Body	nvarchar(MAX)	NOT NULL	
+t_bulletin	4	Category	nvarchar(10)	NOT NULL	
+t_bulletin	5	Importance	nvarchar(10)	NOT NULL	
+t_bulletin	6	PublishFrom	date	NOT NULL	
+t_bulletin	7	PublishTo	date	NULL	
+t_bulletin	8	IsPinned	bit	NOT NULL	
+t_bulletin	9	RequiresAck	bit	NOT NULL	
+t_bulletin	10	Status	nvarchar(10)	NOT NULL	
+t_bulletin	11	PublishedAt	datetime2(0)	NULL	
+t_bulletin	12	PublishedByUserId	int	NULL	 FK→m_user
+t_bulletin	13	CreatedAt	datetime2(0)	NOT NULL	
+t_bulletin	14	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_bulletin	15	UpdatedAt	datetime2(0)	NOT NULL	
+t_bulletin	16	UpdatedByUserId	int	NOT NULL	
+t_bulletin	17	RowVer	timestamp	NOT NULL	
+t_bulletin_read	1	BulletinId	int	NOT NULL	PK FK→t_bulletin
+t_bulletin_read	2	UserId	int	NOT NULL	PK FK→m_user
+t_bulletin_read	3	ReadAt	datetime2(0)	NOT NULL	
+t_bulletin_target	1	BulletinTargetId	int	NOT NULL	PK ID
+t_bulletin_target	2	BulletinId	int	NOT NULL	 FK→t_bulletin
+t_bulletin_target	3	TargetType	nvarchar(10)	NOT NULL	
+t_bulletin_target	4	TargetKey	nvarchar(20)	NULL	
+t_consol_balance	1	ConsolBalanceId	int	NOT NULL	PK ID
+t_consol_balance	2	ConsolidationId	int	NOT NULL	 FK→t_consolidation
+t_consol_balance	3	CompanyCode	nvarchar(10)	NOT NULL	
+t_consol_balance	4	ConsolAccountCode	nvarchar(10)	NOT NULL	 FK→m_consol_account
+t_consol_balance	5	SourceAccountCode	nvarchar(10)	NULL	
+t_consol_balance	6	DeptCode	nvarchar(10)	NULL	
+t_consol_balance	7	DebitAmount	decimal(18,2)	NOT NULL	
+t_consol_balance	8	CreditAmount	decimal(18,2)	NOT NULL	
+t_consol_balance	9	Balance	decimal(18,2)	NOT NULL	
+t_consol_company	1	ConsolCompanyId	int	NOT NULL	PK ID
+t_consol_company	2	ConsolidationId	int	NOT NULL	 FK→t_consolidation
+t_consol_company	3	CompanyCode	nvarchar(10)	NOT NULL	
+t_consol_company	4	CompanyName	nvarchar(120)	NOT NULL	
+t_consol_company	5	IsParent	bit	NOT NULL	
+t_consol_company	6	OwnershipRatio	decimal(7,4)	NOT NULL	
+t_consol_company	7	ConsolidationScope	nvarchar(10)	NOT NULL	
+t_consol_company	8	ImportStatus	nvarchar(10)	NOT NULL	
+t_consol_company	9	ImportedAt	datetime2(0)	NULL	
+t_consol_company	10	AccountCount	int	NOT NULL	
+t_consol_company	11	TotalDebit	decimal(18,2)	NOT NULL	
+t_consol_company	12	TotalCredit	decimal(18,2)	NOT NULL	
+t_consol_company	13	ErrorMessage	nvarchar(500)	NULL	
+t_consol_elim_line	1	ElimLineId	int	NOT NULL	PK ID
+t_consol_elim_line	2	ElimId	int	NOT NULL	 FK→t_consol_elimination
+t_consol_elim_line	3	LineNo	int	NOT NULL	
+t_consol_elim_line	4	DrCr	char(1)	NOT NULL	
+t_consol_elim_line	5	ConsolAccountCode	nvarchar(10)	NOT NULL	 FK→m_consol_account
+t_consol_elim_line	6	Amount	decimal(18,2)	NOT NULL	
+t_consol_elim_line	7	Description	nvarchar(200)	NULL	
+t_consol_elimination	1	ElimId	int	NOT NULL	PK ID
+t_consol_elimination	2	ConsolidationId	int	NOT NULL	 FK→t_consolidation
+t_consol_elimination	3	ElimNo	int	NOT NULL	
+t_consol_elimination	4	ElimType	nvarchar(12)	NOT NULL	
+t_consol_elimination	5	Description	nvarchar(200)	NOT NULL	
+t_consol_elimination	6	IsAuto	bit	NOT NULL	
+t_consol_elimination	7	CompanyCodeA	nvarchar(10)	NULL	
+t_consol_elimination	8	CompanyCodeB	nvarchar(10)	NULL	
+t_consol_elimination	9	TotalDebit	decimal(18,2)	NOT NULL	
+t_consol_elimination	10	TotalCredit	decimal(18,2)	NOT NULL	
+t_consol_elimination	11	CreatedAt	datetime2(0)	NOT NULL	
+t_consol_elimination	12	CreatedByUserId	int	NOT NULL	
+t_consol_interco	1	IntercoId	int	NOT NULL	PK ID
+t_consol_interco	2	ConsolidationId	int	NOT NULL	 FK→t_consolidation
+t_consol_interco	3	CompanyCode	nvarchar(10)	NOT NULL	
+t_consol_interco	4	CounterCompanyCode	nvarchar(10)	NOT NULL	
+t_consol_interco	5	IntercoType	nvarchar(12)	NOT NULL	
+t_consol_interco	6	ConsolAccountCode	nvarchar(10)	NOT NULL	
+t_consol_interco	7	Amount	decimal(18,2)	NOT NULL	
+t_consol_interco	8	CounterAmount	decimal(18,2)	NOT NULL	
+t_consol_interco	9	Difference	decimal(18,2)	NOT NULL	
+t_consol_interco	10	IsEliminated	bit	NOT NULL	
+t_consol_interco	11	Remarks	nvarchar(300)	NULL	
+t_consolidation	1	ConsolidationId	int	NOT NULL	PK ID
+t_consolidation	2	ConsolNo	nvarchar(20)	NOT NULL	
+t_consolidation	3	FiscalYear	int	NOT NULL	
+t_consolidation	4	PeriodNo	int	NOT NULL	
+t_consolidation	5	Title	nvarchar(120)	NOT NULL	
+t_consolidation	6	BaseDate	date	NOT NULL	
+t_consolidation	7	Status	nvarchar(12)	NOT NULL	
+t_consolidation	8	ImportedAt	datetime2(0)	NULL	
+t_consolidation	9	FixedAt	datetime2(0)	NULL	
+t_consolidation	10	FixedByUserId	int	NULL	 FK→m_user
+t_consolidation	11	Remarks	nvarchar(500)	NULL	
+t_consolidation	12	CreatedAt	datetime2(0)	NOT NULL	
+t_consolidation	13	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_consolidation	14	UpdatedAt	datetime2(0)	NOT NULL	
+t_consolidation	15	UpdatedByUserId	int	NOT NULL	
+t_consolidation	16	RowVer	timestamp	NOT NULL	
+t_db_snapshot	1	SnapshotId	int	NOT NULL	PK ID
+t_db_snapshot	2	SnapshotNo	nvarchar(20)	NOT NULL	
+t_db_snapshot	3	TakenAt	datetime2(0)	NOT NULL	
+t_db_snapshot	4	DatabaseName	nvarchar(128)	NOT NULL	
+t_db_snapshot	5	TakenBy	nvarchar(20)	NOT NULL	
+t_db_snapshot	6	DataSizeKb	bigint	NOT NULL	
+t_db_snapshot	7	DataUsedKb	bigint	NOT NULL	
+t_db_snapshot	8	LogSizeKb	bigint	NOT NULL	
+t_db_snapshot	9	LogUsedKb	bigint	NOT NULL	
+t_db_snapshot	10	DataFileCount	int	NOT NULL	
+t_db_snapshot	11	TableCount	int	NOT NULL	
+t_db_snapshot	12	TotalRows	bigint	NOT NULL	
+t_db_snapshot	13	TotalKb	bigint	NOT NULL	
+t_db_snapshot	14	TotalReads	bigint	NOT NULL	
+t_db_snapshot	15	TotalWrites	bigint	NOT NULL	
+t_db_snapshot	16	StatsSinceAt	datetime2(0)	NULL	
+t_db_snapshot	17	StatsAvailable	bit	NOT NULL	
+t_db_snapshot	18	Note	nvarchar(200)	NULL	
+t_db_snapshot	19	TakenByUserId	int	NULL	 FK→m_user
+t_db_snapshot_table	1	SnapshotId	int	NOT NULL	PK FK→t_db_snapshot
+t_db_snapshot_table	2	TableName	nvarchar(128)	NOT NULL	PK
+t_db_snapshot_table	3	RowCnt	bigint	NOT NULL	
+t_db_snapshot_table	4	DataKb	bigint	NOT NULL	
+t_db_snapshot_table	5	IndexKb	bigint	NOT NULL	
+t_db_snapshot_table	6	TotalKb	bigint	NOT NULL	
+t_db_snapshot_table	7	Reads	bigint	NOT NULL	
+t_db_snapshot_table	8	Writes	bigint	NOT NULL	
+t_db_snapshot_table	9	LastAccessAt	datetime2(0)	NULL	
+t_demo_history	1	HistoryId	int	NOT NULL	PK ID
+t_demo_history	2	AppliedAt	datetime2(0)	NOT NULL	
+t_demo_history	3	Action	nvarchar(20)	NOT NULL	
+t_demo_history	4	Mode	nvarchar(20)	NOT NULL	
+t_demo_history	5	ConstTypeCode	nvarchar(10)	NULL	
+t_demo_history	6	ConstTypeName	nvarchar(80)	NULL	
+t_demo_history	7	DeletedRows	int	NOT NULL	
+t_demo_history	8	InsertedRows	int	NOT NULL	
+t_demo_history	9	Detail	nvarchar(MAX)	NULL	
+t_demo_history	10	Note	nvarchar(400)	NULL	
+t_demo_history	11	AppliedByUserId	int	NULL	 FK→m_user
+t_eb_import	1	ImportId	int	NOT NULL	PK ID
+t_eb_import	2	ImportNo	nvarchar(20)	NOT NULL	
+t_eb_import	3	FormatCode	nvarchar(20)	NOT NULL	 FK→m_eb_format
+t_eb_import	4	FileName	nvarchar(260)	NOT NULL	
+t_eb_import	5	FileHash	nvarchar(64)	NULL	
+t_eb_import	6	SelfBankCode	nvarchar(4)	NULL	
+t_eb_import	7	SelfBankName	nvarchar(40)	NULL	
+t_eb_import	8	SelfBranchCode	nvarchar(3)	NULL	
+t_eb_import	9	SelfBranchName	nvarchar(40)	NULL	
+t_eb_import	10	SelfAccountType	nvarchar(1)	NULL	
+t_eb_import	11	SelfAccountNo	nvarchar(10)	NULL	
+t_eb_import	12	SelfAccountName	nvarchar(80)	NULL	
+t_eb_import	13	TotalCount	int	NOT NULL	
+t_eb_import	14	TotalAmount	decimal(18,2)	NOT NULL	
+t_eb_import	15	Status	nvarchar(20)	NOT NULL	
+t_eb_import	16	ImportedAt	datetime2(0)	NOT NULL	
+t_eb_import	17	ImportedByUserId	int	NULL	 FK→m_user
+t_eb_import	18	Remarks	nvarchar(300)	NULL	
+t_eb_line	1	LineId	int	NOT NULL	PK ID
+t_eb_line	2	ImportId	int	NOT NULL	 FK→t_eb_import
+t_eb_line	3	LineNo	int	NOT NULL	
+t_eb_line	4	RawLine	nvarchar(500)	NULL	
+t_eb_line	5	ValueDate	date	NULL	
+t_eb_line	6	StartDate	date	NULL	
+t_eb_line	7	InOut	nvarchar(10)	NULL	
+t_eb_line	8	Amount	decimal(18,2)	NOT NULL	
+t_eb_line	9	TranType	nvarchar(10)	NULL	
+t_eb_line	10	PayerName	nvarchar(80)	NULL	
+t_eb_line	11	NormalizedName	nvarchar(80)	NULL	
+t_eb_line	12	RemitBankName	nvarchar(40)	NULL	
+t_eb_line	13	RemitBranchName	nvarchar(40)	NULL	
+t_eb_line	14	PayerBankCode	nvarchar(4)	NULL	
+t_eb_line	15	PayerBranchCode	nvarchar(3)	NULL	
+t_eb_line	16	PayerAccountNo	nvarchar(10)	NULL	
+t_eb_line	17	Remarks	nvarchar(200)	NULL	
+t_eb_line	18	RefNo	nvarchar(30)	NULL	
+t_eb_line	19	MatchStatus	nvarchar(10)	NOT NULL	
+t_eb_line	20	PartnerCode	nvarchar(10)	NULL	 FK→m_partner
+t_eb_line	21	MatchedAccountId	int	NULL	 FK→m_partner_account
+t_eb_line	22	MatchReason	nvarchar(200)	NULL	
+t_eb_line	23	ReceiptId	int	NULL	 FK→t_receipt
+t_eb_line	24	ConfirmedAt	datetime2(0)	NULL	
+t_eb_line	25	ConfirmedByUserId	int	NULL	 FK→m_user
+t_edi_error	1	EdiErrorId	int	NOT NULL	PK ID
+t_edi_error	2	FileLogId	int	NOT NULL	 FK→t_edi_file_log
+t_edi_error	3	LineNo	int	NOT NULL	
+t_edi_error	4	FieldName	nvarchar(60)	NULL	
+t_edi_error	5	RawValue	nvarchar(200)	NULL	
+t_edi_error	6	Message	nvarchar(500)	NOT NULL	
+t_edi_file_log	1	FileLogId	int	NOT NULL	PK ID
+t_edi_file_log	2	JobLogId	int	NOT NULL	 FK→t_edi_job_log
+t_edi_file_log	3	FileName	nvarchar(260)	NOT NULL	
+t_edi_file_log	4	FilePath	nvarchar(500)	NOT NULL	
+t_edi_file_log	5	FileSize	bigint	NOT NULL	
+t_edi_file_log	6	Sha256	nvarchar(64)	NULL	
+t_edi_file_log	7	Status	nvarchar(10)	NOT NULL	
+t_edi_file_log	8	RecordCount	int	NOT NULL	
+t_edi_file_log	9	SuccessCount	int	NOT NULL	
+t_edi_file_log	10	ErrorCount	int	NOT NULL	
+t_edi_file_log	11	ArchivedPath	nvarchar(500)	NULL	
+t_edi_file_log	12	Message	nvarchar(1000)	NULL	
+t_edi_file_log	13	ProcessedAt	datetime2(0)	NOT NULL	
+t_edi_job_log	1	JobLogId	int	NOT NULL	PK ID
+t_edi_job_log	2	InterfaceCode	nvarchar(20)	NOT NULL	 FK→m_edi_interface
+t_edi_job_log	3	TriggeredBy	nvarchar(10)	NOT NULL	
+t_edi_job_log	4	StartedAt	datetime2(0)	NOT NULL	
+t_edi_job_log	5	FinishedAt	datetime2(0)	NULL	
+t_edi_job_log	6	Status	nvarchar(10)	NOT NULL	
+t_edi_job_log	7	FileCount	int	NOT NULL	
+t_edi_job_log	8	RecordCount	int	NOT NULL	
+t_edi_job_log	9	SuccessCount	int	NOT NULL	
+t_edi_job_log	10	ErrorCount	int	NOT NULL	
+t_edi_job_log	11	Message	nvarchar(1000)	NULL	
+t_edi_job_log	12	RunByUserId	int	NULL	 FK→m_user
+t_edi_notification	1	NotificationId	int	NOT NULL	PK ID
+t_edi_notification	2	JobLogId	int	NOT NULL	 FK→t_edi_job_log
+t_edi_notification	3	ToAddress	nvarchar(400)	NOT NULL	
+t_edi_notification	4	Subject	nvarchar(200)	NOT NULL	
+t_edi_notification	5	Body	nvarchar(MAX)	NOT NULL	
+t_edi_notification	6	Status	nvarchar(10)	NOT NULL	
+t_edi_notification	7	SentAt	datetime2(0)	NULL	
+t_edi_notification	8	ErrorMessage	nvarchar(1000)	NULL	
+t_edi_notification	9	CreatedAt	datetime2(0)	NOT NULL	
+t_employee_history	1	HistoryId	int	NOT NULL	PK ID
+t_employee_history	2	EmployeeId	int	NOT NULL	 FK→m_employee
+t_employee_history	3	EventDate	date	NOT NULL	
+t_employee_history	4	EventType	nvarchar(10)	NOT NULL	
+t_employee_history	5	DeptCode	nvarchar(10)	NULL	 FK→m_department
+t_employee_history	6	PositionCode	nvarchar(10)	NULL	 FK→m_position
+t_employee_history	7	BasicSalary	decimal(18,2)	NULL	
+t_employee_history	8	Description	nvarchar(300)	NULL	
+t_employee_history	9	CreatedAt	datetime2(0)	NOT NULL	
+t_employee_history	10	CreatedByUserId	int	NOT NULL	
+t_estimate	1	EstimateId	int	NOT NULL	PK ID
+t_estimate	2	EstimateNo	nvarchar(20)	NOT NULL	
+t_estimate	3	ProjectId	int	NULL	 FK→m_project
+t_estimate	4	PartnerCode	nvarchar(10)	NULL	 FK→m_partner
+t_estimate	5	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_estimate	6	Title	nvarchar(160)	NOT NULL	
+t_estimate	7	ConstTypeCode	nvarchar(4)	NULL	 FK→m_construction_type
+t_estimate	8	SiteAddress	nvarchar(200)	NULL	
+t_estimate	9	EstimateDate	date	NOT NULL	
+t_estimate	10	Status	nvarchar(10)	NOT NULL	
+t_estimate	11	MaterialCost	decimal(18,2)	NOT NULL	
+t_estimate	12	LaborCost	decimal(18,2)	NOT NULL	
+t_estimate	13	SubconCost	decimal(18,2)	NOT NULL	
+t_estimate	14	MachineCost	decimal(18,2)	NOT NULL	
+t_estimate	15	OtherCost	decimal(18,2)	NOT NULL	
+t_estimate	16	DirectCost	decimal(18,2)	NOT NULL	
+t_estimate	17	CommonTempRate	decimal(7,4)	NOT NULL	
+t_estimate	18	CommonTempCost	decimal(18,2)	NOT NULL	
+t_estimate	19	SiteMgmtRate	decimal(7,4)	NOT NULL	
+t_estimate	20	SiteMgmtCost	decimal(18,2)	NOT NULL	
+t_estimate	21	GeneralAdminRate	decimal(7,4)	NOT NULL	
+t_estimate	22	GeneralAdminCost	decimal(18,2)	NOT NULL	
+t_estimate	23	NetAmount	decimal(18,2)	NOT NULL	
+t_estimate	24	TaxCode	nvarchar(10)	NULL	 FK→m_tax_class
+t_estimate	25	TaxAmount	decimal(18,2)	NOT NULL	
+t_estimate	26	TotalAmount	decimal(18,2)	NOT NULL	
+t_estimate	27	QuotedAmount	decimal(18,2)	NOT NULL	
+t_estimate	28	SalesQuotationId	int	NULL	
+t_estimate	29	ProjectBudgetId	int	NULL	
+t_estimate	30	Remarks	nvarchar(1000)	NULL	
+t_estimate	31	CreatedAt	datetime2(0)	NOT NULL	
+t_estimate	32	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_estimate	33	UpdatedAt	datetime2(0)	NOT NULL	
+t_estimate	34	UpdatedByUserId	int	NOT NULL	
+t_estimate	35	RowVer	timestamp	NOT NULL	
+t_estimate_line	1	EstimateLineId	int	NOT NULL	PK ID
+t_estimate_line	2	EstimateId	int	NOT NULL	 FK→t_estimate
+t_estimate_line	3	LineNo	int	NOT NULL	
+t_estimate_line	4	ItemLevel	tinyint	NOT NULL	
+t_estimate_line	5	CostItemCode	nvarchar(20)	NULL	 FK→m_cost_item
+t_estimate_line	6	CompositeCode	nvarchar(20)	NULL	
+t_estimate_line	7	PriceCode	nvarchar(20)	NULL	
+t_estimate_line	8	ItemName	nvarchar(160)	NOT NULL	
+t_estimate_line	9	Spec	nvarchar(200)	NULL	
+t_estimate_line	10	CostType	nvarchar(10)	NOT NULL	
+t_estimate_line	11	UnitName	nvarchar(10)	NULL	
+t_estimate_line	12	Quantity	decimal(18,4)	NOT NULL	
+t_estimate_line	13	UnitPrice	decimal(18,2)	NOT NULL	
+t_estimate_line	14	Amount	decimal(18,2)	NOT NULL	
+t_estimate_line	15	Remarks	nvarchar(300)	NULL	
+t_evidence	1	EvidenceId	int	NOT NULL	PK ID
+t_evidence	2	SourceType	nvarchar(20)	NOT NULL	
+t_evidence	3	SourceId	int	NOT NULL	
+t_evidence	4	LineNo	int	NULL	
+t_evidence	5	FileName	nvarchar(260)	NOT NULL	
+t_evidence	6	FilePath	nvarchar(500)	NOT NULL	
+t_evidence	7	FolderPath	nvarchar(500)	NOT NULL	
+t_evidence	8	FileSize	bigint	NOT NULL	
+t_evidence	9	Sha256	nvarchar(64)	NOT NULL	
+t_evidence	10	StorageMode	nvarchar(10)	NOT NULL	
+t_evidence	11	IsFolderLocked	bit	NOT NULL	
+t_evidence	12	LockedAt	datetime2(0)	NULL	
+t_evidence	13	Remarks	nvarchar(300)	NULL	
+t_evidence	14	RegisteredAt	datetime2(0)	NOT NULL	
+t_evidence	15	RegisteredByUserId	int	NOT NULL	 FK→m_user
+t_expense_line	1	LineId	int	NOT NULL	PK ID
+t_expense_line	2	RequestId	int	NOT NULL	 FK→t_expense_request
+t_expense_line	3	LineNo	int	NOT NULL	
+t_expense_line	4	ExpenseDate	date	NOT NULL	
+t_expense_line	5	CategoryCode	nvarchar(10)	NOT NULL	 FK→m_expense_category
+t_expense_line	6	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_expense_line	7	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_expense_line	8	PartnerCode	nvarchar(10)	NULL	 FK→m_partner
+t_expense_line	9	ProjectId	int	NULL	 FK→m_project
+t_expense_line	10	Description	nvarchar(200)	NOT NULL	
+t_expense_line	11	Attendees	nvarchar(200)	NULL	
+t_expense_line	12	Amount	decimal(18,2)	NOT NULL	
+t_expense_line	13	TaxCode	nvarchar(10)	NOT NULL	 FK→m_tax_class
+t_expense_line	14	TaxAmount	decimal(18,2)	NOT NULL	
+t_expense_line	15	NetAmount	decimal(18,2)	NOT NULL	
+t_expense_line	16	DeductibleTax	decimal(18,2)	NOT NULL	
+t_expense_line	17	NonDeductibleTax	decimal(18,2)	NOT NULL	
+t_expense_line	18	HasReceipt	bit	NOT NULL	
+t_expense_line	19	HasInvoiceReg	bit	NOT NULL	
+t_expense_line	20	InvoiceRegNo	nvarchar(14)	NULL	
+t_expense_line	21	ReceiptFileName	nvarchar(260)	NULL	
+t_expense_request	1	RequestId	int	NOT NULL	PK ID
+t_expense_request	2	RequestNo	nvarchar(20)	NOT NULL	
+t_expense_request	3	ApplicantUserId	int	NOT NULL	 FK→m_user
+t_expense_request	4	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_expense_request	5	RequestDate	date	NOT NULL	
+t_expense_request	6	Title	nvarchar(100)	NOT NULL	
+t_expense_request	7	PaymentMethod	nvarchar(10)	NOT NULL	
+t_expense_request	8	AdvanceAmount	decimal(18,2)	NOT NULL	
+t_expense_request	9	PartnerCode	nvarchar(10)	NULL	 FK→m_partner
+t_expense_request	10	TotalAmount	decimal(18,2)	NOT NULL	
+t_expense_request	11	TotalTax	decimal(18,2)	NOT NULL	
+t_expense_request	12	TotalNet	decimal(18,2)	NOT NULL	
+t_expense_request	13	Status	nvarchar(12)	NOT NULL	
+t_expense_request	14	CurrentStepNo	int	NOT NULL	
+t_expense_request	15	SubmittedAt	datetime2(0)	NULL	
+t_expense_request	16	CompletedAt	datetime2(0)	NULL	
+t_expense_request	17	JournalId	int	NULL	 FK→t_journal
+t_expense_request	18	PayableId	int	NULL	 FK→t_payable
+t_expense_request	19	Remarks	nvarchar(500)	NULL	
+t_expense_request	20	CreatedAt	datetime2(0)	NOT NULL	
+t_expense_request	21	CreatedByUserId	int	NOT NULL	
+t_expense_request	22	UpdatedAt	datetime2(0)	NOT NULL	
+t_expense_request	23	UpdatedByUserId	int	NOT NULL	
+t_expense_request	24	RowVer	timestamp	NOT NULL	
+t_fax_log	1	FaxLogId	int	NOT NULL	PK ID
+t_fax_log	2	DocumentType	nvarchar(20)	NOT NULL	
+t_fax_log	3	DocumentId	int	NOT NULL	
+t_fax_log	4	DocumentNo	nvarchar(20)	NOT NULL	
+t_fax_log	5	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_fax_log	6	FaxNumber	nvarchar(30)	NOT NULL	
+t_fax_log	7	FilePath	nvarchar(400)	NULL	
+t_fax_log	8	Status	nvarchar(10)	NOT NULL	
+t_fax_log	9	ErrorMessage	nvarchar(500)	NULL	
+t_fax_log	10	SentAt	datetime2(0)	NULL	
+t_fax_log	11	CreatedAt	datetime2(0)	NOT NULL	
+t_fax_log	12	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_general_approval_history	1	HistoryId	int	NOT NULL	PK ID
+t_general_approval_history	2	RequestId	int	NOT NULL	 FK→t_general_request
+t_general_approval_history	3	StepNo	int	NOT NULL	
+t_general_approval_history	4	ActionCode	nvarchar(12)	NOT NULL	
+t_general_approval_history	5	ActorUserId	int	NOT NULL	 FK→m_user
+t_general_approval_history	6	Comment	nvarchar(500)	NULL	
+t_general_approval_history	7	ActedAt	datetime2(0)	NOT NULL	
+t_general_approval_task	1	TaskId	int	NOT NULL	PK ID
+t_general_approval_task	2	RequestId	int	NOT NULL	 FK→t_general_request
+t_general_approval_task	3	StepNo	int	NOT NULL	
+t_general_approval_task	4	StepName	nvarchar(40)	NOT NULL	
+t_general_approval_task	5	ApproverType	nvarchar(20)	NOT NULL	
+t_general_approval_task	6	ApproverRole	nvarchar(20)	NULL	
+t_general_approval_task	7	ApproverUserId	int	NULL	 FK→m_user
+t_general_approval_task	8	Status	nvarchar(10)	NOT NULL	
+t_general_approval_task	9	ActedByUserId	int	NULL	 FK→m_user
+t_general_approval_task	10	ActedAt	datetime2(0)	NULL	
+t_general_approval_task	11	Comment	nvarchar(500)	NULL	
+t_general_request	1	RequestId	int	NOT NULL	PK ID
+t_general_request	2	RequestNo	nvarchar(20)	NOT NULL	
+t_general_request	3	RequestTypeCode	nvarchar(20)	NOT NULL	 FK→m_request_type
+t_general_request	4	ApplicantUserId	int	NOT NULL	 FK→m_user
+t_general_request	5	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_general_request	6	RequestDate	date	NOT NULL	
+t_general_request	7	Title	nvarchar(100)	NOT NULL	
+t_general_request	8	Amount	decimal(18,2)	NOT NULL	
+t_general_request	9	Body	nvarchar(2000)	NULL	
+t_general_request	10	Status	nvarchar(12)	NOT NULL	
+t_general_request	11	CurrentStepNo	int	NOT NULL	
+t_general_request	12	SubmittedAt	datetime2(0)	NULL	
+t_general_request	13	CompletedAt	datetime2(0)	NULL	
+t_general_request	14	Remarks	nvarchar(500)	NULL	
+t_general_request	15	CreatedAt	datetime2(0)	NOT NULL	
+t_general_request	16	CreatedByUserId	int	NOT NULL	
+t_general_request	17	UpdatedAt	datetime2(0)	NOT NULL	
+t_general_request	18	UpdatedByUserId	int	NOT NULL	
+t_general_request	19	RowVer	timestamp	NOT NULL	
+t_general_request_value	1	RequestId	int	NOT NULL	PK FK→t_general_request
+t_general_request_value	2	FieldNo	int	NOT NULL	PK
+t_general_request_value	3	FieldValue	nvarchar(1000)	NULL	
+t_inventory	1	ProductCode	nvarchar(20)	NOT NULL	PK FK→m_product
+t_inventory	2	Quantity	decimal(18,2)	NOT NULL	
+t_inventory	3	UnitCost	decimal(18,4)	NOT NULL	
+t_inventory	4	Amount	decimal(18,2)	NOT NULL	
+t_inventory	5	StockState	nvarchar(12)	NOT NULL	PK
+t_inventory	6	UpdatedAt	datetime2(0)	NOT NULL	
+t_inventory	7	RowVer	timestamp	NOT NULL	
+t_inventory_move	1	MoveId	int	NOT NULL	PK ID
+t_inventory_move	2	MoveDate	date	NOT NULL	
+t_inventory_move	3	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_inventory_move	4	StockState	nvarchar(12)	NOT NULL	
+t_inventory_move	5	MoveType	nvarchar(10)	NOT NULL	
+t_inventory_move	6	Quantity	decimal(18,2)	NOT NULL	
+t_inventory_move	7	UnitCost	decimal(18,4)	NOT NULL	
+t_inventory_move	8	Amount	decimal(18,2)	NOT NULL	
+t_inventory_move	9	BalanceQty	decimal(18,2)	NOT NULL	
+t_inventory_move	10	SourceType	nvarchar(20)	NULL	
+t_inventory_move	11	SourceId	int	NULL	
+t_inventory_move	12	Description	nvarchar(200)	NULL	
+t_inventory_move	13	CreatedAt	datetime2(0)	NOT NULL	
+t_inventory_move	14	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_invoice	1	InvoiceId	int	NOT NULL	PK ID
+t_invoice	2	InvoiceNo	nvarchar(20)	NOT NULL	
+t_invoice	3	SalesQuotationId	int	NULL	 FK→t_sales_quotation
+t_invoice	4	ProjectId	int	NULL	 FK→m_project
+t_invoice	5	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_invoice	6	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_invoice	7	Title	nvarchar(100)	NOT NULL	
+t_invoice	8	InvoiceDate	date	NOT NULL	
+t_invoice	9	DueDate	date	NOT NULL	
+t_invoice	10	PeriodFrom	date	NULL	
+t_invoice	11	PeriodTo	date	NULL	
+t_invoice	12	Amount	decimal(18,2)	NOT NULL	
+t_invoice	13	TaxAmount	decimal(18,2)	NOT NULL	
+t_invoice	14	NetAmount	decimal(18,2)	NOT NULL	
+t_invoice	15	ReceivedAmount	decimal(18,2)	NOT NULL	
+t_invoice	16	CostAmount	decimal(18,2)	NOT NULL	
+t_invoice	17	CostNetAmount	decimal(18,2)	NOT NULL	
+t_invoice	18	GrossProfit	decimal(18,2)	NOT NULL	
+t_invoice	19	Status	nvarchar(10)	NOT NULL	
+t_invoice	20	IssuedAt	datetime2(0)	NULL	
+t_invoice	21	IssuedByUserId	int	NULL	 FK→m_user
+t_invoice	22	JournalId	int	NULL	 FK→t_journal
+t_invoice	23	Remarks	nvarchar(500)	NULL	
+t_invoice	24	CreatedAt	datetime2(0)	NOT NULL	
+t_invoice	25	CreatedByUserId	int	NOT NULL	
+t_invoice	26	UpdatedAt	datetime2(0)	NOT NULL	
+t_invoice	27	UpdatedByUserId	int	NOT NULL	
+t_invoice	28	RowVer	timestamp	NOT NULL	
+t_invoice_line	1	InvoiceLineId	int	NOT NULL	PK ID
+t_invoice_line	2	InvoiceId	int	NOT NULL	 FK→t_invoice
+t_invoice_line	3	LineNo	int	NOT NULL	
+t_invoice_line	4	ProductCode	nvarchar(20)	NULL	 FK→m_product
+t_invoice_line	5	ItemName	nvarchar(120)	NOT NULL	
+t_invoice_line	6	Spec	nvarchar(200)	NULL	
+t_invoice_line	7	Quantity	decimal(18,2)	NOT NULL	
+t_invoice_line	8	UnitName	nvarchar(10)	NULL	
+t_invoice_line	9	UnitPrice	decimal(18,2)	NOT NULL	
+t_invoice_line	10	Amount	decimal(18,2)	NOT NULL	
+t_invoice_line	11	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_invoice_line	12	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_invoice_line	13	TaxCode	nvarchar(10)	NOT NULL	 FK→m_tax_class
+t_invoice_line	14	TaxAmount	decimal(18,2)	NOT NULL	
+t_invoice_line	15	NetAmount	decimal(18,2)	NOT NULL	
+t_invoice_line	16	CostUnitPrice	decimal(18,2)	NOT NULL	
+t_invoice_line	17	CostAmount	decimal(18,2)	NOT NULL	
+t_invoice_line	18	CostNetAmount	decimal(18,2)	NOT NULL	
+t_invoice_line	19	Remarks	nvarchar(200)	NULL	
+t_journal	1	JournalId	int	NOT NULL	PK ID
+t_journal	2	JournalNo	nvarchar(20)	NOT NULL	
+t_journal	3	FiscalYear	int	NOT NULL	 FK→m_fiscal_period
+t_journal	4	PeriodNo	int	NOT NULL	 FK→m_fiscal_period
+t_journal	5	JournalDate	date	NOT NULL	
+t_journal	6	JournalType	nvarchar(10)	NOT NULL	
+t_journal	7	Description	nvarchar(200)	NOT NULL	
+t_journal	8	TotalDebit	decimal(18,2)	NOT NULL	
+t_journal	9	TotalCredit	decimal(18,2)	NOT NULL	
+t_journal	10	Status	nvarchar(10)	NOT NULL	
+t_journal	11	TaxCalcMode	nvarchar(10)	NOT NULL	
+t_journal	12	TaxAdjustment	decimal(18,2)	NOT NULL	
+t_journal	13	SourceType	nvarchar(20)	NULL	
+t_journal	14	SourceId	int	NULL	
+t_journal	15	ReversalOfId	int	NULL	 FK→t_journal
+t_journal	16	PostedAt	datetime2(0)	NULL	
+t_journal	17	PostedByUserId	int	NULL	
+t_journal	18	CreatedAt	datetime2(0)	NOT NULL	
+t_journal	19	CreatedByUserId	int	NOT NULL	
+t_journal	20	UpdatedAt	datetime2(0)	NOT NULL	
+t_journal	21	UpdatedByUserId	int	NOT NULL	
+t_journal	22	RowVer	timestamp	NOT NULL	
+t_journal_line	1	JournalLineId	int	NOT NULL	PK ID
+t_journal_line	2	JournalId	int	NOT NULL	 FK→t_journal
+t_journal_line	3	LineNo	int	NOT NULL	
+t_journal_line	4	DrCr	nchar(1)	NOT NULL	
+t_journal_line	5	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_journal_line	6	DeptCode	nvarchar(10)	NOT NULL	
+t_journal_line	7	PartnerCode	nvarchar(10)	NULL	 FK→m_partner
+t_journal_line	8	ProjectId	int	NULL	 FK→m_project
+t_journal_line	9	Amount	decimal(18,2)	NOT NULL	
+t_journal_line	10	TaxCode	nvarchar(10)	NULL	 FK→m_tax_class
+t_journal_line	11	TaxAmount	decimal(18,2)	NOT NULL	
+t_journal_line	12	Description	nvarchar(200)	NULL	
+t_keishin	1	KeishinId	int	NOT NULL	PK ID
+t_keishin	2	KeishinNo	nvarchar(20)	NOT NULL	
+t_keishin	3	BaseDate	date	NOT NULL	
+t_keishin	4	FiscalYear	int	NOT NULL	
+t_keishin	5	Title	nvarchar(120)	NOT NULL	
+t_keishin	6	Status	nvarchar(12)	NOT NULL	
+t_keishin	7	AverageYears	tinyint	NOT NULL	
+t_keishin	8	TotalSales	decimal(18,2)	NOT NULL	
+t_keishin	9	ScoreX1	decimal(9,2)	NOT NULL	
+t_keishin	10	EquityAmount	decimal(18,2)	NOT NULL	
+t_keishin	11	AverageProfit	decimal(18,2)	NOT NULL	
+t_keishin	12	ScoreX2	decimal(9,2)	NOT NULL	
+t_keishin	13	AnalysisScoreA	decimal(9,2)	NOT NULL	
+t_keishin	14	ScoreY	decimal(9,2)	NOT NULL	
+t_keishin	15	AnalysisAgency	nvarchar(80)	NULL	
+t_keishin	16	AnalysisDate	date	NULL	
+t_keishin	17	EngineerPoints	decimal(12,2)	NOT NULL	
+t_keishin	18	PrimeSales	decimal(18,2)	NOT NULL	
+t_keishin	19	ScoreZ	decimal(9,2)	NOT NULL	
+t_keishin	20	ScoreW	decimal(9,2)	NOT NULL	
+t_keishin	21	HasHealthInsurance	bit	NOT NULL	
+t_keishin	22	HasPensionInsurance	bit	NOT NULL	
+t_keishin	23	HasEmploymentInsurance	bit	NOT NULL	
+t_keishin	24	HasRetirementPlan	bit	NOT NULL	
+t_keishin	25	HasLegalWelfare	bit	NOT NULL	
+t_keishin	26	HasIso9001	bit	NOT NULL	
+t_keishin	27	HasIso14001	bit	NOT NULL	
+t_keishin	28	HasEcoAction21	bit	NOT NULL	
+t_keishin	29	YoungEngineerRate	decimal(7,4)	NOT NULL	
+t_keishin	30	ViolationCount	int	NOT NULL	
+t_keishin	31	ScoreP	decimal(9,2)	NOT NULL	
+t_keishin	32	CalculatedAt	datetime2(0)	NULL	
+t_keishin	33	Remarks	nvarchar(1000)	NULL	
+t_keishin	34	CreatedAt	datetime2(0)	NOT NULL	
+t_keishin	35	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_keishin	36	UpdatedAt	datetime2(0)	NOT NULL	
+t_keishin	37	UpdatedByUserId	int	NOT NULL	
+t_keishin	38	RowVer	timestamp	NOT NULL	
+t_keishin_engineer	1	KeishinEngineerId	int	NOT NULL	PK ID
+t_keishin_engineer	2	KeishinId	int	NOT NULL	 FK→t_keishin
+t_keishin_engineer	3	ConstTypeCode	nvarchar(4)	NOT NULL	 FK→m_construction_type
+t_keishin_engineer	4	GradeCode	nvarchar(4)	NOT NULL	
+t_keishin_engineer	5	PersonCount	int	NOT NULL	
+t_keishin_engineer	6	UnitPoint	decimal(9,2)	NOT NULL	
+t_keishin_engineer	7	TotalPoint	decimal(12,2)	NOT NULL	
+t_keishin_work	1	KeishinWorkId	int	NOT NULL	PK ID
+t_keishin_work	2	KeishinId	int	NOT NULL	 FK→t_keishin
+t_keishin_work	3	ConstTypeCode	nvarchar(4)	NOT NULL	 FK→m_construction_type
+t_keishin_work	4	FiscalYear	int	NOT NULL	
+t_keishin_work	5	PrimePublicAmount	decimal(18,2)	NOT NULL	
+t_keishin_work	6	PrimePrivateAmount	decimal(18,2)	NOT NULL	
+t_keishin_work	7	SubAmount	decimal(18,2)	NOT NULL	
+t_keishin_work	8	ProjectCount	int	NOT NULL	
+t_keishin_work	9	IsManual	bit	NOT NULL	
+t_lot	1	LotId	int	NOT NULL	PK ID
+t_lot	2	LotNo	nvarchar(20)	NOT NULL	
+t_lot	3	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_lot	4	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_lot	5	PlannedQty	decimal(18,2)	NOT NULL	
+t_lot	6	CompletedQty	decimal(18,2)	NOT NULL	
+t_lot	7	DefectQty	decimal(18,2)	NOT NULL	
+t_lot	8	PlanDate	date	NOT NULL	
+t_lot	9	StartDate	date	NULL	
+t_lot	10	FinishDate	date	NULL	
+t_lot	11	Status	nvarchar(10)	NOT NULL	
+t_lot	12	MaterialCost	decimal(18,2)	NOT NULL	
+t_lot	13	LaborCost	decimal(18,2)	NOT NULL	
+t_lot	14	OverheadCost	decimal(18,2)	NOT NULL	
+t_lot	15	TotalCost	decimal(18,2)	NOT NULL	
+t_lot	16	UnitCost	decimal(18,4)	NOT NULL	
+t_lot	17	JournalId	int	NULL	 FK→t_journal
+t_lot	18	Remarks	nvarchar(500)	NULL	
+t_lot	19	CreatedAt	datetime2(0)	NOT NULL	
+t_lot	20	CreatedByUserId	int	NOT NULL	
+t_lot	21	UpdatedAt	datetime2(0)	NOT NULL	
+t_lot	22	UpdatedByUserId	int	NOT NULL	
+t_lot	23	RowVer	timestamp	NOT NULL	
+t_lot	24	PlanLineId	int	NULL	
+t_lot	25	MrpResultId	int	NULL	
+t_lot_material	1	LotMaterialId	int	NOT NULL	PK ID
+t_lot_material	2	LotId	int	NOT NULL	 FK→t_lot
+t_lot_material	3	LineNo	int	NOT NULL	
+t_lot_material	4	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_lot_material	5	Quantity	decimal(18,2)	NOT NULL	
+t_lot_material	6	UnitCost	decimal(18,4)	NOT NULL	
+t_lot_material	7	Amount	decimal(18,2)	NOT NULL	
+t_lot_material	8	IssuedDate	date	NULL	
+t_lot_material	9	Remarks	nvarchar(200)	NULL	
+t_lot_process	1	LotProcessId	int	NOT NULL	PK ID
+t_lot_process	2	LotId	int	NOT NULL	 FK→t_lot
+t_lot_process	3	LineNo	int	NOT NULL	
+t_lot_process	4	ProcessCode	nvarchar(20)	NOT NULL	 FK→m_process
+t_lot_process	5	Status	nvarchar(10)	NOT NULL	
+t_lot_process	6	PlanHours	decimal(9,2)	NOT NULL	
+t_lot_process	7	ActualHours	decimal(9,2)	NOT NULL	
+t_lot_process	8	UserId	int	NULL	 FK→m_user
+t_lot_process	9	StartAt	datetime2(0)	NULL	
+t_lot_process	10	FinishAt	datetime2(0)	NULL	
+t_lot_process	11	LaborCost	decimal(18,2)	NOT NULL	
+t_lot_process	12	OverheadCost	decimal(18,2)	NOT NULL	
+t_lot_process	13	OutputState	nvarchar(12)	NOT NULL	
+t_lot_process	14	Remarks	nvarchar(200)	NULL	
+t_mrp_result	1	MrpResultId	int	NOT NULL	PK ID
+t_mrp_result	2	MrpRunId	int	NOT NULL	 FK→t_mrp_run
+t_mrp_result	3	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_mrp_result	4	BomLevel	int	NOT NULL	
+t_mrp_result	5	DueDate	date	NOT NULL	
+t_mrp_result	6	GrossQty	decimal(18,3)	NOT NULL	
+t_mrp_result	7	OnHandQty	decimal(18,3)	NOT NULL	
+t_mrp_result	8	ScheduledQty	decimal(18,3)	NOT NULL	
+t_mrp_result	9	SafetyQty	decimal(18,3)	NOT NULL	
+t_mrp_result	10	NetQty	decimal(18,3)	NOT NULL	
+t_mrp_result	11	OrderQty	decimal(18,3)	NOT NULL	
+t_mrp_result	12	SourceType	nvarchar(8)	NOT NULL	
+t_mrp_result	13	LeadTimeDays	int	NOT NULL	
+t_mrp_result	14	StartDate	date	NULL	
+t_mrp_result	15	PartnerCode	nvarchar(10)	NULL	
+t_mrp_result	16	IsReleased	bit	NOT NULL	
+t_mrp_result	17	LotId	int	NULL	 FK→t_lot
+t_mrp_result	18	PurchaseOrderId	int	NULL	
+t_mrp_result	19	SubcontractId	int	NULL	
+t_mrp_result	20	Remarks	nvarchar(300)	NULL	
+t_mrp_run	1	MrpRunId	int	NOT NULL	PK ID
+t_mrp_run	2	PlanId	int	NOT NULL	 FK→t_production_plan
+t_mrp_run	3	RunNo	nvarchar(20)	NOT NULL	
+t_mrp_run	4	RunAt	datetime2(0)	NOT NULL	
+t_mrp_run	5	RunByUserId	int	NOT NULL	 FK→m_user
+t_mrp_run	6	JobId	int	NULL	
+t_mrp_run	7	Status	nvarchar(10)	NOT NULL	
+t_mrp_run	8	ProductCount	int	NOT NULL	
+t_mrp_run	9	ShortageCount	int	NOT NULL	
+t_mrp_run	10	ElapsedMs	int	NOT NULL	
+t_mrp_run	11	ErrorMessage	nvarchar(1000)	NULL	
+t_note	1	NoteId	int	NOT NULL	PK ID
+t_note	2	NoteNo	nvarchar(20)	NOT NULL	
+t_note	3	NoteKind	nvarchar(10)	NOT NULL	
+t_note	4	InstrumentType	nvarchar(10)	NOT NULL	
+t_note	5	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_note	6	DraftNo	nvarchar(30)	NULL	
+t_note	7	IssueDate	date	NOT NULL	
+t_note	8	DueDate	date	NOT NULL	
+t_note	9	Amount	decimal(18,2)	NOT NULL	
+t_note	10	Status	nvarchar(12)	NOT NULL	
+t_note	11	DrawerName	nvarchar(80)	NULL	
+t_note	12	PayerBankName	nvarchar(60)	NULL	
+t_note	13	PayerBranchName	nvarchar(60)	NULL	
+t_note	14	CustodyAccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_note	15	SettleAccountCode	nvarchar(10)	NULL	 FK→m_account
+t_note	16	SettledDate	date	NULL	
+t_note	17	SourceType	nvarchar(20)	NULL	
+t_note	18	SourceId	int	NULL	
+t_note	19	JournalId	int	NULL	 FK→t_journal
+t_note	20	Remarks	nvarchar(500)	NULL	
+t_note	21	CreatedAt	datetime2(0)	NOT NULL	
+t_note	22	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_note	23	UpdatedAt	datetime2(0)	NOT NULL	
+t_note	24	UpdatedByUserId	int	NOT NULL	
+t_note	25	RowVer	timestamp	NOT NULL	
+t_note_application	1	NoteAppId	int	NOT NULL	PK ID
+t_note_application	2	NoteId	int	NOT NULL	 FK→t_note
+t_note_application	3	TargetType	nvarchar(10)	NOT NULL	
+t_note_application	4	TargetId	int	NOT NULL	
+t_note_application	5	AppliedAmount	decimal(18,2)	NOT NULL	
+t_note_event	1	NoteEventId	int	NOT NULL	PK ID
+t_note_event	2	NoteId	int	NOT NULL	 FK→t_note
+t_note_event	3	EventNo	int	NOT NULL	
+t_note_event	4	EventType	nvarchar(12)	NOT NULL	
+t_note_event	5	EventDate	date	NOT NULL	
+t_note_event	6	Amount	decimal(18,2)	NOT NULL	
+t_note_event	7	FeeAmount	decimal(18,2)	NOT NULL	
+t_note_event	8	CounterPartnerCode	nvarchar(10)	NULL	 FK→m_partner
+t_note_event	9	BankAccountCode	nvarchar(10)	NULL	 FK→m_account
+t_note_event	10	NewDueDate	date	NULL	
+t_note_event	11	JournalId	int	NULL	 FK→t_journal
+t_note_event	12	Remarks	nvarchar(500)	NULL	
+t_note_event	13	CreatedAt	datetime2(0)	NOT NULL	
+t_note_event	14	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_number_sequence	1	SequenceKey	nvarchar(30)	NOT NULL	PK
+t_number_sequence	2	LastNumber	int	NOT NULL	
+t_opening_account	1	LineId	int	NOT NULL	PK ID
+t_opening_account	2	OpeningId	int	NOT NULL	 FK→t_opening_batch
+t_opening_account	3	LineNo	int	NOT NULL	
+t_opening_account	4	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_opening_account	5	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_opening_account	6	DebitAmount	decimal(18,2)	NOT NULL	
+t_opening_account	7	CreditAmount	decimal(18,2)	NOT NULL	
+t_opening_account	8	Remarks	nvarchar(200)	NULL	
+t_opening_ap	1	LineId	int	NOT NULL	PK ID
+t_opening_ap	2	OpeningId	int	NOT NULL	 FK→t_opening_batch
+t_opening_ap	3	LineNo	int	NOT NULL	
+t_opening_ap	4	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_opening_ap	5	BillNo	nvarchar(40)	NULL	
+t_opening_ap	6	BillDate	date	NULL	
+t_opening_ap	7	DueDate	date	NULL	
+t_opening_ap	8	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_opening_ap	9	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_opening_ap	10	Amount	decimal(18,2)	NOT NULL	
+t_opening_ap	11	Remarks	nvarchar(200)	NULL	
+t_opening_ar	1	LineId	int	NOT NULL	PK ID
+t_opening_ar	2	OpeningId	int	NOT NULL	 FK→t_opening_batch
+t_opening_ar	3	LineNo	int	NOT NULL	
+t_opening_ar	4	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_opening_ar	5	InvoiceNo	nvarchar(40)	NULL	
+t_opening_ar	6	InvoiceDate	date	NULL	
+t_opening_ar	7	DueDate	date	NULL	
+t_opening_ar	8	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_opening_ar	9	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_opening_ar	10	Amount	decimal(18,2)	NOT NULL	
+t_opening_ar	11	Remarks	nvarchar(200)	NULL	
+t_opening_balance	1	FiscalYear	int	NOT NULL	PK FK→m_fiscal_year
+t_opening_balance	2	AccountCode	nvarchar(10)	NOT NULL	PK FK→m_account
+t_opening_balance	3	DeptCode	nvarchar(10)	NOT NULL	PK
+t_opening_balance	4	DebitAmount	decimal(18,2)	NOT NULL	
+t_opening_balance	5	CreditAmount	decimal(18,2)	NOT NULL	
+t_opening_batch	1	OpeningId	int	NOT NULL	PK ID
+t_opening_batch	2	OpeningNo	nvarchar(20)	NOT NULL	
+t_opening_batch	3	Title	nvarchar(120)	NOT NULL	
+t_opening_batch	4	FiscalYear	int	NOT NULL	
+t_opening_batch	5	OpeningDate	date	NOT NULL	
+t_opening_batch	6	Status	nvarchar(20)	NOT NULL	
+t_opening_batch	7	FixedAt	datetime2(0)	NULL	
+t_opening_batch	8	FixedByUserId	int	NULL	 FK→m_user
+t_opening_batch	9	Remarks	nvarchar(400)	NULL	
+t_opening_batch	10	CreatedAt	datetime2(0)	NOT NULL	
+t_opening_batch	11	CreatedByUserId	int	NULL	 FK→m_user
+t_opening_batch	12	UpdatedAt	datetime2(0)	NOT NULL	
+t_opening_batch	13	RowVer	timestamp	NOT NULL	
+t_opening_lot	1	LineId	int	NOT NULL	PK ID
+t_opening_lot	2	OpeningId	int	NOT NULL	 FK→t_opening_batch
+t_opening_lot	3	LineNo	int	NOT NULL	
+t_opening_lot	4	LotNo	nvarchar(20)	NOT NULL	
+t_opening_lot	5	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_opening_lot	6	PlannedQty	decimal(18,3)	NOT NULL	
+t_opening_lot	7	CompletedQty	decimal(18,3)	NOT NULL	
+t_opening_lot	8	MaterialCost	decimal(18,2)	NOT NULL	
+t_opening_lot	9	LaborCost	decimal(18,2)	NOT NULL	
+t_opening_lot	10	OverheadCost	decimal(18,2)	NOT NULL	
+t_opening_lot	11	StartDate	date	NULL	
+t_opening_lot	12	PlanDate	date	NULL	
+t_opening_lot	13	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_opening_lot	14	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_opening_lot	15	Remarks	nvarchar(200)	NULL	
+t_opening_note	1	LineId	int	NOT NULL	PK ID
+t_opening_note	2	OpeningId	int	NOT NULL	 FK→t_opening_batch
+t_opening_note	3	LineNo	int	NOT NULL	
+t_opening_note	4	NoteDirection	nvarchar(10)	NOT NULL	
+t_opening_note	5	NoteType	nvarchar(20)	NOT NULL	
+t_opening_note	6	NoteNo	nvarchar(40)	NOT NULL	
+t_opening_note	7	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_opening_note	8	IssueDate	date	NULL	
+t_opening_note	9	DueDate	date	NOT NULL	
+t_opening_note	10	BankName	nvarchar(80)	NULL	
+t_opening_note	11	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_opening_note	12	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_opening_note	13	Amount	decimal(18,2)	NOT NULL	
+t_opening_note	14	Remarks	nvarchar(200)	NULL	
+t_opening_project	1	LineId	int	NOT NULL	PK ID
+t_opening_project	2	OpeningId	int	NOT NULL	 FK→t_opening_batch
+t_opening_project	3	LineNo	int	NOT NULL	
+t_opening_project	4	ProjectCode	nvarchar(40)	NOT NULL	
+t_opening_project	5	ProjectName	nvarchar(200)	NOT NULL	
+t_opening_project	6	PartnerCode	nvarchar(10)	NULL	
+t_opening_project	7	ConstTypeCode	nvarchar(4)	NULL	
+t_opening_project	8	StartDate	date	NULL	
+t_opening_project	9	EndDate	date	NULL	
+t_opening_project	10	ContractAmount	decimal(18,2)	NOT NULL	
+t_opening_project	11	BudgetAmount	decimal(18,2)	NOT NULL	
+t_opening_project	12	CostToDate	decimal(18,2)	NOT NULL	
+t_opening_project	13	ProgressAmount	decimal(18,2)	NOT NULL	
+t_opening_project	14	BilledAmount	decimal(18,2)	NOT NULL	
+t_opening_project	15	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_opening_project	16	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_opening_project	17	Remarks	nvarchar(200)	NULL	
+t_opening_stock	1	LineId	int	NOT NULL	PK ID
+t_opening_stock	2	OpeningId	int	NOT NULL	 FK→t_opening_batch
+t_opening_stock	3	LineNo	int	NOT NULL	
+t_opening_stock	4	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_opening_stock	5	StockState	nvarchar(12)	NOT NULL	
+t_opening_stock	6	StoreCode	nvarchar(20)	NULL	 FK→m_store
+t_opening_stock	7	Quantity	decimal(18,3)	NOT NULL	
+t_opening_stock	8	UnitCost	decimal(18,4)	NOT NULL	
+t_opening_stock	9	Amount	decimal(18,2)	NOT NULL	
+t_opening_stock	10	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_opening_stock	11	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_opening_stock	12	Remarks	nvarchar(200)	NULL	
+t_order_acceptance	1	AcceptanceId	int	NOT NULL	PK ID
+t_order_acceptance	2	PurchaseOrderId	int	NOT NULL	 FK→t_purchase_order
+t_order_acceptance	3	SendMethod	nvarchar(10)	NOT NULL	
+t_order_acceptance	4	SentDate	date	NULL	
+t_order_acceptance	5	SentByUserId	int	NULL	 FK→m_user
+t_order_acceptance	6	Status	nvarchar(10)	NOT NULL	
+t_order_acceptance	7	DueDate	date	NULL	
+t_order_acceptance	8	ReceivedDate	date	NULL	
+t_order_acceptance	9	ReceivedByUserId	int	NULL	 FK→m_user
+t_order_acceptance	10	ReceiveMethod	nvarchar(10)	NULL	
+t_order_acceptance	11	AcceptedAmount	decimal(18,2)	NOT NULL	
+t_order_acceptance	12	AmountDiff	decimal(18,2)	NOT NULL	
+t_order_acceptance	13	EvidenceId	int	NULL	 FK→t_evidence
+t_order_acceptance	14	ReminderCount	int	NOT NULL	
+t_order_acceptance	15	LastReminderAt	datetime2(0)	NULL	
+t_order_acceptance	16	Remarks	nvarchar(500)	NULL	
+t_order_acceptance	17	CreatedAt	datetime2(0)	NOT NULL	
+t_order_acceptance	18	CreatedByUserId	int	NOT NULL	
+t_order_acceptance	19	UpdatedAt	datetime2(0)	NOT NULL	
+t_order_acceptance	20	UpdatedByUserId	int	NOT NULL	
+t_order_acceptance	21	RowVer	timestamp	NOT NULL	
+t_payable	1	PayableId	int	NOT NULL	PK ID
+t_payable	2	PayableNo	nvarchar(20)	NOT NULL	
+t_payable	3	PayeeType	nvarchar(10)	NOT NULL	
+t_payable	4	PayeeUserId	int	NULL	 FK→m_user
+t_payable	5	PayeePartnerCode	nvarchar(10)	NULL	 FK→m_partner
+t_payable	6	SourceType	nvarchar(20)	NOT NULL	
+t_payable	7	SourceId	int	NULL	
+t_payable	8	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_payable	9	DueDate	date	NOT NULL	
+t_payable	10	Amount	decimal(18,2)	NOT NULL	
+t_payable	11	PaidAmount	decimal(18,2)	NOT NULL	
+t_payable	12	Status	nvarchar(10)	NOT NULL	
+t_payable	13	Description	nvarchar(200)	NULL	
+t_payable	14	CreatedAt	datetime2(0)	NOT NULL	
+t_payment	1	PaymentId	int	NOT NULL	PK ID
+t_payment	2	PaymentNo	nvarchar(20)	NOT NULL	
+t_payment	3	PaymentDate	date	NOT NULL	
+t_payment	4	PayFromAccount	nvarchar(10)	NOT NULL	 FK→m_account
+t_payment	5	TotalAmount	decimal(18,2)	NOT NULL	
+t_payment	6	Status	nvarchar(10)	NOT NULL	
+t_payment	7	JournalId	int	NULL	 FK→t_journal
+t_payment	8	FbFileName	nvarchar(260)	NULL	
+t_payment	9	Remarks	nvarchar(200)	NULL	
+t_payment	10	CreatedAt	datetime2(0)	NOT NULL	
+t_payment	11	CreatedByUserId	int	NOT NULL	
+t_payment_detail	1	PaymentDetailId	int	NOT NULL	PK ID
+t_payment_detail	2	PaymentId	int	NOT NULL	 FK→t_payment
+t_payment_detail	3	LineNo	int	NOT NULL	
+t_payment_detail	4	PayableId	int	NOT NULL	 FK→t_payable
+t_payment_detail	5	Amount	decimal(18,2)	NOT NULL	
+t_payroll	1	PayrollId	int	NOT NULL	PK ID
+t_payroll	2	PeriodYm	char(6)	NOT NULL	
+t_payroll	3	PayDate	date	NOT NULL	
+t_payroll	4	Title	nvarchar(100)	NOT NULL	
+t_payroll	5	Status	nvarchar(10)	NOT NULL	
+t_payroll	6	TotalEarning	decimal(18,2)	NOT NULL	
+t_payroll	7	TotalDeduction	decimal(18,2)	NOT NULL	
+t_payroll	8	TotalNet	decimal(18,2)	NOT NULL	
+t_payroll	9	EmployeeCount	int	NOT NULL	
+t_payroll	10	JournalId	int	NULL	 FK→t_journal
+t_payroll	11	FixedAt	datetime2(0)	NULL	
+t_payroll	12	FixedByUserId	int	NULL	 FK→m_user
+t_payroll	13	Remarks	nvarchar(500)	NULL	
+t_payroll	14	CreatedAt	datetime2(0)	NOT NULL	
+t_payroll	15	CreatedByUserId	int	NOT NULL	
+t_payroll	16	UpdatedAt	datetime2(0)	NOT NULL	
+t_payroll	17	UpdatedByUserId	int	NOT NULL	
+t_payroll	18	RowVer	timestamp	NOT NULL	
+t_payroll_detail	1	PayrollDetailId	int	NOT NULL	PK ID
+t_payroll_detail	2	PayrollId	int	NOT NULL	 FK→t_payroll
+t_payroll_detail	3	EmployeeId	int	NOT NULL	 FK→m_employee
+t_payroll_detail	4	WorkDays	decimal(9,2)	NOT NULL	
+t_payroll_detail	5	OvertimeHours	decimal(9,2)	NOT NULL	
+t_payroll_detail	6	TotalEarning	decimal(18,2)	NOT NULL	
+t_payroll_detail	7	TaxableEarning	decimal(18,2)	NOT NULL	
+t_payroll_detail	8	InsuranceBase	decimal(18,2)	NOT NULL	
+t_payroll_detail	9	HealthInsurance	decimal(18,2)	NOT NULL	
+t_payroll_detail	10	PensionInsurance	decimal(18,2)	NOT NULL	
+t_payroll_detail	11	EmploymentInsurance	decimal(18,2)	NOT NULL	
+t_payroll_detail	12	IncomeTax	decimal(18,2)	NOT NULL	
+t_payroll_detail	13	ResidentTax	decimal(18,2)	NOT NULL	
+t_payroll_detail	14	TotalDeduction	decimal(18,2)	NOT NULL	
+t_payroll_detail	15	NetPay	decimal(18,2)	NOT NULL	
+t_payroll_detail	16	Remarks	nvarchar(300)	NULL	
+t_payroll_line	1	PayrollLineId	int	NOT NULL	PK ID
+t_payroll_line	2	PayrollDetailId	int	NOT NULL	 FK→t_payroll_detail
+t_payroll_line	3	PayItemCode	nvarchar(20)	NOT NULL	 FK→m_pay_item
+t_payroll_line	4	Amount	decimal(18,2)	NOT NULL	
+t_product_cost	1	CostId	int	NOT NULL	PK ID
+t_product_cost	2	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_product_cost	3	AppliedAt	datetime2(0)	NOT NULL	
+t_product_cost	4	LotId	int	NULL	
+t_product_cost	5	LotNo	nvarchar(20)	NULL	
+t_product_cost	6	CompletedQty	decimal(18,3)	NOT NULL	
+t_product_cost	7	LotUnitCost	decimal(18,4)	NOT NULL	
+t_product_cost	8	BeforeCost	decimal(18,4)	NOT NULL	
+t_product_cost	9	AfterCost	decimal(18,4)	NOT NULL	
+t_product_cost	10	Method	nvarchar(20)	NOT NULL	
+t_product_cost	11	Remarks	nvarchar(200)	NULL	
+t_product_cost	12	AppliedByUserId	int	NULL	 FK→m_user
+t_production_plan	1	PlanId	int	NOT NULL	PK ID
+t_production_plan	2	PlanNo	nvarchar(20)	NOT NULL	
+t_production_plan	3	Title	nvarchar(120)	NOT NULL	
+t_production_plan	4	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_production_plan	5	PlanFrom	date	NOT NULL	
+t_production_plan	6	PlanTo	date	NOT NULL	
+t_production_plan	7	Bucket	nvarchar(6)	NOT NULL	
+t_production_plan	8	Status	nvarchar(10)	NOT NULL	
+t_production_plan	9	FixedAt	datetime2(0)	NULL	
+t_production_plan	10	FixedByUserId	int	NULL	
+t_production_plan	11	Remarks	nvarchar(500)	NULL	
+t_production_plan	12	CreatedAt	datetime2(0)	NOT NULL	
+t_production_plan	13	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_production_plan	14	UpdatedAt	datetime2(0)	NOT NULL	
+t_production_plan	15	UpdatedByUserId	int	NOT NULL	
+t_production_plan	16	RowVer	timestamp	NOT NULL	
+t_production_plan_line	1	PlanLineId	int	NOT NULL	PK ID
+t_production_plan_line	2	PlanId	int	NOT NULL	 FK→t_production_plan
+t_production_plan_line	3	LineNo	int	NOT NULL	
+t_production_plan_line	4	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_production_plan_line	5	DueDate	date	NOT NULL	
+t_production_plan_line	6	PlanQty	decimal(18,2)	NOT NULL	
+t_production_plan_line	7	DemandType	nvarchar(10)	NOT NULL	
+t_production_plan_line	8	SalesQuotationId	int	NULL	
+t_production_plan_line	9	ReleasedQty	decimal(18,2)	NOT NULL	
+t_production_plan_line	10	Remarks	nvarchar(300)	NULL	
+t_production_plan_line	11	SalesPlanLineId	int	NULL	 FK→t_sales_plan_line
+t_project_budget	1	BudgetId	int	NOT NULL	PK ID
+t_project_budget	2	ProjectId	int	NOT NULL	 FK→m_project
+t_project_budget	3	Version	int	NOT NULL	
+t_project_budget	4	Title	nvarchar(100)	NOT NULL	
+t_project_budget	5	BudgetDate	date	NOT NULL	
+t_project_budget	6	TotalAmount	decimal(18,2)	NOT NULL	
+t_project_budget	7	NetAmount	decimal(18,2)	NOT NULL	
+t_project_budget	8	Status	nvarchar(10)	NOT NULL	
+t_project_budget	9	IsCurrent	bit	NOT NULL	
+t_project_budget	10	FixedAt	datetime2(0)	NULL	
+t_project_budget	11	FixedByUserId	int	NULL	 FK→m_user
+t_project_budget	12	Remarks	nvarchar(500)	NULL	
+t_project_budget	13	CreatedAt	datetime2(0)	NOT NULL	
+t_project_budget	14	CreatedByUserId	int	NOT NULL	
+t_project_budget	15	UpdatedAt	datetime2(0)	NOT NULL	
+t_project_budget	16	UpdatedByUserId	int	NOT NULL	
+t_project_budget	17	RowVer	timestamp	NOT NULL	
+t_project_budget_line	1	BudgetLineId	int	NOT NULL	PK ID
+t_project_budget_line	2	BudgetId	int	NOT NULL	 FK→t_project_budget
+t_project_budget_line	3	LineNo	int	NOT NULL	
+t_project_budget_line	4	CostCategory	nvarchar(10)	NOT NULL	
+t_project_budget_line	5	ItemName	nvarchar(120)	NOT NULL	
+t_project_budget_line	6	Spec	nvarchar(200)	NULL	
+t_project_budget_line	7	Quantity	decimal(18,2)	NOT NULL	
+t_project_budget_line	8	UnitName	nvarchar(10)	NULL	
+t_project_budget_line	9	UnitPrice	decimal(18,2)	NOT NULL	
+t_project_budget_line	10	Amount	decimal(18,2)	NOT NULL	
+t_project_budget_line	11	Remarks	nvarchar(200)	NULL	
+t_project_labor	1	LaborId	int	NOT NULL	PK ID
+t_project_labor	2	ProjectId	int	NOT NULL	 FK→m_project
+t_project_labor	3	UserId	int	NOT NULL	 FK→m_user
+t_project_labor	4	WorkDate	date	NOT NULL	
+t_project_labor	5	Hours	decimal(9,2)	NOT NULL	
+t_project_labor	6	HourlyRate	decimal(18,2)	NOT NULL	
+t_project_labor	7	Amount	decimal(18,2)	NOT NULL	
+t_project_labor	8	WorkType	nvarchar(30)	NULL	
+t_project_labor	9	Description	nvarchar(200)	NULL	
+t_project_labor	10	JournalId	int	NULL	 FK→t_journal
+t_project_labor	11	CreatedAt	datetime2(0)	NOT NULL	
+t_project_labor	12	CreatedByUserId	int	NOT NULL	
+t_project_progress	1	ProgressId	int	NOT NULL	PK ID
+t_project_progress	2	ProjectId	int	NOT NULL	 FK→m_project
+t_project_progress	3	PeriodYm	char(6)	NOT NULL	
+t_project_progress	4	AssessmentDate	date	NOT NULL	
+t_project_progress	5	ProgressRate	decimal(7,4)	NOT NULL	
+t_project_progress	6	AssessedAmount	decimal(18,2)	NOT NULL	
+t_project_progress	7	PreviousAmount	decimal(18,2)	NOT NULL	
+t_project_progress	8	Status	nvarchar(10)	NOT NULL	
+t_project_progress	9	AssessedByUserId	int	NULL	 FK→m_user
+t_project_progress	10	Remarks	nvarchar(300)	NULL	
+t_project_progress	11	CreatedAt	datetime2(0)	NOT NULL	
+t_project_progress	12	CreatedByUserId	int	NOT NULL	
+t_project_progress	13	UpdatedAt	datetime2(0)	NOT NULL	
+t_project_progress	14	UpdatedByUserId	int	NOT NULL	
+t_project_progress	15	RowVer	timestamp	NOT NULL	
+t_project_revenue	1	ProjectRevenueId	int	NOT NULL	PK ID
+t_project_revenue	2	ProjectId	int	NOT NULL	 FK→m_project
+t_project_revenue	3	FiscalYear	int	NOT NULL	
+t_project_revenue	4	PeriodNo	int	NOT NULL	
+t_project_revenue	5	RecognizedRate	decimal(7,4)	NOT NULL	
+t_project_revenue	6	RevenueAmount	decimal(18,2)	NOT NULL	
+t_project_revenue	7	CostAmount	decimal(18,2)	NOT NULL	
+t_project_revenue	8	JournalId	int	NULL	 FK→t_journal
+t_project_revenue	9	Status	nvarchar(10)	NOT NULL	
+t_project_revenue	10	Remarks	nvarchar(300)	NULL	
+t_project_revenue	11	CreatedAt	datetime2(0)	NOT NULL	
+t_project_revenue	12	CreatedByUserId	int	NOT NULL	
+t_purchase_order	1	PurchaseOrderId	int	NOT NULL	PK ID
+t_purchase_order	2	OrderNo	nvarchar(20)	NOT NULL	
+t_purchase_order	3	RequestId	int	NULL	 FK→t_general_request
+t_purchase_order	4	QuotationId	int	NULL	 FK→t_quotation
+t_purchase_order	5	SalesQuotationId	int	NULL	 FK→t_sales_quotation
+t_purchase_order	6	ProjectId	int	NULL	 FK→m_project
+t_purchase_order	7	ExternalNo	nvarchar(40)	NULL	
+t_purchase_order	8	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_purchase_order	9	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_purchase_order	10	Title	nvarchar(100)	NOT NULL	
+t_purchase_order	11	OrderDate	date	NOT NULL	
+t_purchase_order	12	DeliveryDate	date	NULL	
+t_purchase_order	13	DeliveryPlace	nvarchar(100)	NULL	
+t_purchase_order	14	PaymentTerms	nvarchar(100)	NULL	
+t_purchase_order	15	Amount	decimal(18,2)	NOT NULL	
+t_purchase_order	16	TaxAmount	decimal(18,2)	NOT NULL	
+t_purchase_order	17	NetAmount	decimal(18,2)	NOT NULL	
+t_purchase_order	18	DeductibleTax	decimal(18,2)	NOT NULL	
+t_purchase_order	19	NonDeductibleTax	decimal(18,2)	NOT NULL	
+t_purchase_order	20	Status	nvarchar(10)	NOT NULL	
+t_purchase_order	21	OrderedAt	datetime2(0)	NULL	
+t_purchase_order	22	OrderedByUserId	int	NULL	 FK→m_user
+t_purchase_order	23	ReceivedDate	date	NULL	
+t_purchase_order	24	ReceivedByUserId	int	NULL	 FK→m_user
+t_purchase_order	25	ReceiptNote	nvarchar(300)	NULL	
+t_purchase_order	26	JournalId	int	NULL	 FK→t_journal
+t_purchase_order	27	PayableId	int	NULL	 FK→t_payable
+t_purchase_order	28	Remarks	nvarchar(500)	NULL	
+t_purchase_order	29	CreatedAt	datetime2(0)	NOT NULL	
+t_purchase_order	30	CreatedByUserId	int	NOT NULL	
+t_purchase_order	31	UpdatedAt	datetime2(0)	NOT NULL	
+t_purchase_order	32	UpdatedByUserId	int	NOT NULL	
+t_purchase_order	33	RowVer	timestamp	NOT NULL	
+t_purchase_order_line	1	OrderLineId	int	NOT NULL	PK ID
+t_purchase_order_line	2	PurchaseOrderId	int	NOT NULL	 FK→t_purchase_order
+t_purchase_order_line	3	LineNo	int	NOT NULL	
+t_purchase_order_line	4	ProductCode	nvarchar(20)	NULL	 FK→m_product
+t_purchase_order_line	5	ItemName	nvarchar(120)	NOT NULL	
+t_purchase_order_line	6	Spec	nvarchar(200)	NULL	
+t_purchase_order_line	7	Quantity	decimal(18,2)	NOT NULL	
+t_purchase_order_line	8	UnitName	nvarchar(10)	NULL	
+t_purchase_order_line	9	UnitPrice	decimal(18,2)	NOT NULL	
+t_purchase_order_line	10	Amount	decimal(18,2)	NOT NULL	
+t_purchase_order_line	11	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_purchase_order_line	12	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_purchase_order_line	13	TaxCode	nvarchar(10)	NOT NULL	 FK→m_tax_class
+t_purchase_order_line	14	TaxAmount	decimal(18,2)	NOT NULL	
+t_purchase_order_line	15	NetAmount	decimal(18,2)	NOT NULL	
+t_purchase_order_line	16	DeductibleTax	decimal(18,2)	NOT NULL	
+t_purchase_order_line	17	NonDeductibleTax	decimal(18,2)	NOT NULL	
+t_purchase_order_line	18	Remarks	nvarchar(200)	NULL	
+t_quotation	1	QuotationId	int	NOT NULL	PK ID
+t_quotation	2	QuotationNo	nvarchar(20)	NOT NULL	
+t_quotation	3	RequestId	int	NULL	 FK→t_general_request
+t_quotation	4	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_quotation	5	PartnerQuoteNo	nvarchar(40)	NULL	
+t_quotation	6	Title	nvarchar(100)	NOT NULL	
+t_quotation	7	QuotationDate	date	NOT NULL	
+t_quotation	8	ValidUntil	date	NULL	
+t_quotation	9	DeliveryDays	int	NULL	
+t_quotation	10	PaymentTerms	nvarchar(100)	NULL	
+t_quotation	11	Amount	decimal(18,2)	NOT NULL	
+t_quotation	12	TaxAmount	decimal(18,2)	NOT NULL	
+t_quotation	13	NetAmount	decimal(18,2)	NOT NULL	
+t_quotation	14	Status	nvarchar(10)	NOT NULL	
+t_quotation	15	DecidedAt	datetime2(0)	NULL	
+t_quotation	16	DecidedByUserId	int	NULL	 FK→m_user
+t_quotation	17	DecisionReason	nvarchar(300)	NULL	
+t_quotation	18	Remarks	nvarchar(500)	NULL	
+t_quotation	19	CreatedAt	datetime2(0)	NOT NULL	
+t_quotation	20	CreatedByUserId	int	NOT NULL	
+t_quotation	21	UpdatedAt	datetime2(0)	NOT NULL	
+t_quotation	22	UpdatedByUserId	int	NOT NULL	
+t_quotation	23	RowVer	timestamp	NOT NULL	
+t_quotation_line	1	QuotationLineId	int	NOT NULL	PK ID
+t_quotation_line	2	QuotationId	int	NOT NULL	 FK→t_quotation
+t_quotation_line	3	LineNo	int	NOT NULL	
+t_quotation_line	4	ItemName	nvarchar(120)	NOT NULL	
+t_quotation_line	5	Spec	nvarchar(200)	NULL	
+t_quotation_line	6	Quantity	decimal(18,2)	NOT NULL	
+t_quotation_line	7	UnitName	nvarchar(10)	NULL	
+t_quotation_line	8	UnitPrice	decimal(18,2)	NOT NULL	
+t_quotation_line	9	Amount	decimal(18,2)	NOT NULL	
+t_quotation_line	10	TaxCode	nvarchar(10)	NOT NULL	 FK→m_tax_class
+t_quotation_line	11	TaxAmount	decimal(18,2)	NOT NULL	
+t_quotation_line	12	NetAmount	decimal(18,2)	NOT NULL	
+t_quotation_line	13	Remarks	nvarchar(200)	NULL	
+t_receipt	1	ReceiptId	int	NOT NULL	PK ID
+t_receipt	2	ReceiptNo	nvarchar(20)	NOT NULL	
+t_receipt	3	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_receipt	4	ReceiptDate	date	NOT NULL	
+t_receipt	5	DepositAccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_receipt	6	Amount	decimal(18,2)	NOT NULL	
+t_receipt	7	FeeAmount	decimal(18,2)	NOT NULL	
+t_receipt	8	Status	nvarchar(10)	NOT NULL	
+t_receipt	9	JournalId	int	NULL	 FK→t_journal
+t_receipt	10	ConfirmedAt	datetime2(0)	NULL	
+t_receipt	11	ConfirmedByUserId	int	NULL	 FK→m_user
+t_receipt	12	Remarks	nvarchar(500)	NULL	
+t_receipt	13	CreatedAt	datetime2(0)	NOT NULL	
+t_receipt	14	CreatedByUserId	int	NOT NULL	
+t_receipt	15	UpdatedAt	datetime2(0)	NOT NULL	
+t_receipt	16	UpdatedByUserId	int	NOT NULL	
+t_receipt	17	RowVer	timestamp	NOT NULL	
+t_receipt_detail	1	ReceiptDetailId	int	NOT NULL	PK ID
+t_receipt_detail	2	ReceiptId	int	NOT NULL	 FK→t_receipt
+t_receipt_detail	3	InvoiceId	int	NOT NULL	 FK→t_invoice
+t_receipt_detail	4	AppliedAmount	decimal(18,2)	NOT NULL	
+t_sales_plan	1	PlanId	int	NOT NULL	PK ID
+t_sales_plan	2	PlanNo	nvarchar(40)	NOT NULL	
+t_sales_plan	3	Title	nvarchar(120)	NOT NULL	
+t_sales_plan	4	PlanFrom	date	NOT NULL	
+t_sales_plan	5	PlanTo	date	NOT NULL	
+t_sales_plan	6	Status	nvarchar(20)	NOT NULL	
+t_sales_plan	7	FixedAt	datetime2(0)	NULL	
+t_sales_plan	8	FixedByUserId	int	NULL	 FK→m_user
+t_sales_plan	9	ProductionPlanId	int	NULL	
+t_sales_plan	10	ReleasedAt	datetime2(0)	NULL	
+t_sales_plan	11	Remarks	nvarchar(400)	NULL	
+t_sales_plan	12	CreatedAt	datetime2(0)	NOT NULL	
+t_sales_plan	13	CreatedByUserId	int	NULL	 FK→m_user
+t_sales_plan	14	UpdatedAt	datetime2(0)	NOT NULL	
+t_sales_plan	15	RowVer	timestamp	NOT NULL	
+t_sales_plan_line	1	PlanLineId	int	NOT NULL	PK ID
+t_sales_plan_line	2	PlanId	int	NOT NULL	 FK→t_sales_plan
+t_sales_plan_line	3	LineNo	int	NOT NULL	
+t_sales_plan_line	4	StoreCode	nvarchar(20)	NULL	 FK→m_store
+t_sales_plan_line	5	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_sales_plan_line	6	TargetMonth	nvarchar(7)	NOT NULL	
+t_sales_plan_line	7	PlanQty	decimal(18,3)	NOT NULL	
+t_sales_plan_line	8	PlanPrice	decimal(18,2)	NOT NULL	
+t_sales_plan_line	9	PlanAmount	decimal(18,2)	NOT NULL	
+t_sales_plan_line	10	ReleasedQty	decimal(18,3)	NOT NULL	
+t_sales_plan_line	11	Remarks	nvarchar(200)	NULL	
+t_sales_quotation	1	SalesQuotationId	int	NOT NULL	PK ID
+t_sales_quotation	2	QuoteNo	nvarchar(20)	NOT NULL	
+t_sales_quotation	3	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_sales_quotation	4	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_sales_quotation	5	Title	nvarchar(100)	NOT NULL	
+t_sales_quotation	6	QuoteDate	date	NOT NULL	
+t_sales_quotation	7	ExpiryDate	date	NULL	
+t_sales_quotation	8	DeliveryDate	date	NULL	
+t_sales_quotation	9	DeliveryPlace	nvarchar(100)	NULL	
+t_sales_quotation	10	PaymentTerms	nvarchar(100)	NULL	
+t_sales_quotation	11	Amount	decimal(18,2)	NOT NULL	
+t_sales_quotation	12	TaxAmount	decimal(18,2)	NOT NULL	
+t_sales_quotation	13	NetAmount	decimal(18,2)	NOT NULL	
+t_sales_quotation	14	CostAmount	decimal(18,2)	NOT NULL	
+t_sales_quotation	15	CostNetAmount	decimal(18,2)	NOT NULL	
+t_sales_quotation	16	GrossProfit	decimal(18,2)	NOT NULL	
+t_sales_quotation	17	Status	nvarchar(10)	NOT NULL	
+t_sales_quotation	18	DecidedAt	datetime2(0)	NULL	
+t_sales_quotation	19	DecidedByUserId	int	NULL	 FK→m_user
+t_sales_quotation	20	ResultReason	nvarchar(300)	NULL	
+t_sales_quotation	21	Remarks	nvarchar(500)	NULL	
+t_sales_quotation	22	CreatedAt	datetime2(0)	NOT NULL	
+t_sales_quotation	23	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_sales_quotation	24	UpdatedAt	datetime2(0)	NOT NULL	
+t_sales_quotation	25	UpdatedByUserId	int	NOT NULL	
+t_sales_quotation	26	RowVer	timestamp	NOT NULL	
+t_sales_quotation_line	1	SalesQuotationLineId	int	NOT NULL	PK ID
+t_sales_quotation_line	2	SalesQuotationId	int	NOT NULL	 FK→t_sales_quotation
+t_sales_quotation_line	3	LineNo	int	NOT NULL	
+t_sales_quotation_line	4	ProductCode	nvarchar(20)	NULL	 FK→m_product
+t_sales_quotation_line	5	ItemName	nvarchar(120)	NOT NULL	
+t_sales_quotation_line	6	Spec	nvarchar(200)	NULL	
+t_sales_quotation_line	7	Quantity	decimal(18,2)	NOT NULL	
+t_sales_quotation_line	8	UnitName	nvarchar(10)	NULL	
+t_sales_quotation_line	9	UnitPrice	decimal(18,2)	NOT NULL	
+t_sales_quotation_line	10	Amount	decimal(18,2)	NOT NULL	
+t_sales_quotation_line	11	TaxCode	nvarchar(10)	NOT NULL	 FK→m_tax_class
+t_sales_quotation_line	12	TaxAmount	decimal(18,2)	NOT NULL	
+t_sales_quotation_line	13	NetAmount	decimal(18,2)	NOT NULL	
+t_sales_quotation_line	14	SupplierPartnerCode	nvarchar(10)	NULL	 FK→m_partner
+t_sales_quotation_line	15	CostUnitPrice	decimal(18,2)	NOT NULL	
+t_sales_quotation_line	16	CostAmount	decimal(18,2)	NOT NULL	
+t_sales_quotation_line	17	CostTaxAmount	decimal(18,2)	NOT NULL	
+t_sales_quotation_line	18	CostNetAmount	decimal(18,2)	NOT NULL	
+t_sales_quotation_line	19	AccountCode	nvarchar(10)	NOT NULL	 FK→m_account
+t_sales_quotation_line	20	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_sales_quotation_line	21	Remarks	nvarchar(200)	NULL	
+t_store_move	1	MoveId	int	NOT NULL	PK ID
+t_store_move	2	MoveDate	date	NOT NULL	
+t_store_move	3	MoveType	nvarchar(20)	NOT NULL	
+t_store_move	4	FromStoreCode	nvarchar(20)	NULL	 FK→m_store
+t_store_move	5	ToStoreCode	nvarchar(20)	NULL	 FK→m_store
+t_store_move	6	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_store_move	7	Quantity	decimal(18,3)	NOT NULL	
+t_store_move	8	UnitCost	decimal(18,4)	NOT NULL	
+t_store_move	9	Amount	decimal(18,2)	NOT NULL	
+t_store_move	10	SalePrice	decimal(18,2)	NULL	
+t_store_move	11	SaleAmount	decimal(18,2)	NULL	
+t_store_move	12	SourceType	nvarchar(40)	NULL	
+t_store_move	13	SourceId	int	NULL	
+t_store_move	14	Description	nvarchar(200)	NULL	
+t_store_move	15	CreatedAt	datetime2(0)	NOT NULL	
+t_store_move	16	CreatedByUserId	int	NULL	 FK→m_user
+t_store_stock	1	StoreCode	nvarchar(20)	NOT NULL	PK FK→m_store
+t_store_stock	2	ProductCode	nvarchar(20)	NOT NULL	PK FK→m_product
+t_store_stock	3	Quantity	decimal(18,3)	NOT NULL	
+t_store_stock	4	UnitCost	decimal(18,4)	NOT NULL	
+t_store_stock	5	Amount	decimal(18,2)	NOT NULL	
+t_store_stock	6	ReceivedQty	decimal(18,3)	NOT NULL	
+t_store_stock	7	SoldQty	decimal(18,3)	NOT NULL	
+t_store_stock	8	SalesAmount	decimal(18,2)	NOT NULL	
+t_store_stock	9	CostAmount	decimal(18,2)	NOT NULL	
+t_store_stock	10	FirstReceivedAt	date	NULL	
+t_store_stock	11	LastSoldAt	date	NULL	
+t_store_stock	12	UpdatedAt	datetime2(0)	NOT NULL	
+t_store_stock	13	RowVer	timestamp	NOT NULL	
+t_subcontract_line	1	SubcontractLineId	int	NOT NULL	PK ID
+t_subcontract_line	2	SubcontractId	int	NOT NULL	 FK→t_subcontract_order
+t_subcontract_line	3	LineNo	int	NOT NULL	
+t_subcontract_line	4	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_subcontract_line	5	SupplyQty	decimal(18,3)	NOT NULL	
+t_subcontract_line	6	UnitPrice	decimal(18,2)	NOT NULL	
+t_subcontract_line	7	Amount	decimal(18,2)	NOT NULL	
+t_subcontract_line	8	SuppliedDate	date	NULL	
+t_subcontract_line	9	InventoryMoveId	int	NULL	
+t_subcontract_line	10	Remarks	nvarchar(200)	NULL	
+t_subcontract_order	1	SubcontractId	int	NOT NULL	PK ID
+t_subcontract_order	2	SubcontractNo	nvarchar(20)	NOT NULL	
+t_subcontract_order	3	PartnerCode	nvarchar(10)	NOT NULL	 FK→m_partner
+t_subcontract_order	4	WorkcenterCode	nvarchar(20)	NULL	 FK→m_workcenter
+t_subcontract_order	5	DeptCode	nvarchar(10)	NOT NULL	 FK→m_department
+t_subcontract_order	6	ProductCode	nvarchar(20)	NOT NULL	 FK→m_product
+t_subcontract_order	7	ProcessCode	nvarchar(20)	NULL	 FK→m_process
+t_subcontract_order	8	LotId	int	NULL	 FK→t_lot
+t_subcontract_order	9	OrderQty	decimal(18,3)	NOT NULL	
+t_subcontract_order	10	ReceivedQty	decimal(18,3)	NOT NULL	
+t_subcontract_order	11	DefectQty	decimal(18,3)	NOT NULL	
+t_subcontract_order	12	OrderDate	date	NOT NULL	
+t_subcontract_order	13	DueDate	date	NULL	
+t_subcontract_order	14	ReceivedDate	date	NULL	
+t_subcontract_order	15	SupplyType	nvarchar(6)	NOT NULL	
+t_subcontract_order	16	ProcessingFee	decimal(18,2)	NOT NULL	
+t_subcontract_order	17	SupplyAmount	decimal(18,2)	NOT NULL	
+t_subcontract_order	18	Status	nvarchar(10)	NOT NULL	
+t_subcontract_order	19	PurchaseOrderId	int	NULL	 FK→t_purchase_order
+t_subcontract_order	20	Remarks	nvarchar(500)	NULL	
+t_subcontract_order	21	CreatedAt	datetime2(0)	NOT NULL	
+t_subcontract_order	22	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_subcontract_order	23	UpdatedAt	datetime2(0)	NOT NULL	
+t_subcontract_order	24	UpdatedByUserId	int	NOT NULL	
+t_subcontract_order	25	RowVer	timestamp	NOT NULL	
+t_task	1	TaskId	int	NOT NULL	PK ID
+t_task	2	TaskNo	nvarchar(20)	NOT NULL	
+t_task	3	Title	nvarchar(120)	NOT NULL	
+t_task	4	Description	nvarchar(MAX)	NULL	
+t_task	5	TaskType	nvarchar(20)	NOT NULL	
+t_task	6	Priority	nvarchar(10)	NOT NULL	
+t_task	7	Status	nvarchar(12)	NOT NULL	
+t_task	8	ProgressRate	int	NOT NULL	
+t_task	9	RequesterUserId	int	NOT NULL	 FK→m_user
+t_task	10	AssigneeUserId	int	NULL	 FK→m_user
+t_task	11	DeptCode	nvarchar(10)	NULL	 FK→m_department
+t_task	12	ParentTaskId	int	NULL	 FK→t_task
+t_task	13	StartDate	date	NULL	
+t_task	14	DueDate	date	NULL	
+t_task	15	DoneDate	date	NULL	
+t_task	16	EstimatedHours	decimal(9,2)	NOT NULL	
+t_task	17	ActualHours	decimal(9,2)	NOT NULL	
+t_task	18	RelatedType	nvarchar(20)	NULL	
+t_task	19	RelatedId	int	NULL	
+t_task	20	CreatedAt	datetime2(0)	NOT NULL	
+t_task	21	CreatedByUserId	int	NOT NULL	
+t_task	22	UpdatedAt	datetime2(0)	NOT NULL	
+t_task	23	UpdatedByUserId	int	NOT NULL	
+t_task	24	RowVer	timestamp	NOT NULL	
+t_task_comment	1	TaskCommentId	int	NOT NULL	PK ID
+t_task_comment	2	TaskId	int	NOT NULL	 FK→t_task
+t_task_comment	3	Comment	nvarchar(MAX)	NULL	
+t_task_comment	4	StatusBefore	nvarchar(12)	NULL	
+t_task_comment	5	StatusAfter	nvarchar(12)	NULL	
+t_task_comment	6	ProgressBefore	int	NULL	
+t_task_comment	7	ProgressAfter	int	NULL	
+t_task_comment	8	AssigneeBefore	int	NULL	 FK→m_user
+t_task_comment	9	AssigneeAfter	int	NULL	 FK→m_user
+t_task_comment	10	SpentHours	decimal(9,2)	NOT NULL	
+t_task_comment	11	CreatedAt	datetime2(0)	NOT NULL	
+t_task_comment	12	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_task_watcher	1	TaskId	int	NOT NULL	PK FK→t_task
+t_task_watcher	2	UserId	int	NOT NULL	PK FK→m_user
+t_tax_adjustment	1	TaxAdjustmentId	int	NOT NULL	PK ID
+t_tax_adjustment	2	FiscalYear	int	NOT NULL	 FK→m_fiscal_year
+t_tax_adjustment	3	AdjustItemCode	nvarchar(20)	NOT NULL	 FK→m_tax_adjust_item
+t_tax_adjustment	4	Amount	decimal(18,0)	NOT NULL	
+t_tax_adjustment	5	Remarks	nvarchar(300)	NULL	
+t_tax_adjustment	6	UpdatedAt	datetime2(0)	NOT NULL	
+t_tax_adjustment	7	UpdatedByUserId	int	NOT NULL	 FK→m_user
+t_tax_return	1	TaxReturnId	int	NOT NULL	PK ID
+t_tax_return	2	FiscalYear	int	NOT NULL	 FK→m_fiscal_year
+t_tax_return	3	ReturnType	nvarchar(20)	NOT NULL	
+t_tax_return	4	TaxMethod	nvarchar(10)	NULL	
+t_tax_return	5	PeriodFrom	date	NOT NULL	
+t_tax_return	6	PeriodTo	date	NOT NULL	
+t_tax_return	7	TaxableBase	decimal(18,0)	NOT NULL	
+t_tax_return	8	NationalTax	decimal(18,0)	NOT NULL	
+t_tax_return	9	LocalTax	decimal(18,0)	NOT NULL	
+t_tax_return	10	TotalTax	decimal(18,0)	NOT NULL	
+t_tax_return	11	Status	nvarchar(10)	NOT NULL	
+t_tax_return	12	FixedAt	datetime2(0)	NULL	
+t_tax_return	13	FixedByUserId	int	NULL	 FK→m_user
+t_tax_return	14	Remarks	nvarchar(500)	NULL	
+t_tax_return	15	CreatedAt	datetime2(0)	NOT NULL	
+t_tax_return	16	CreatedByUserId	int	NOT NULL	 FK→m_user
+t_tax_return_line	1	TaxReturnLineId	int	NOT NULL	PK ID
+t_tax_return_line	2	TaxReturnId	int	NOT NULL	 FK→t_tax_return
+t_tax_return_line	3	LineNo	int	NOT NULL	
+t_tax_return_line	4	BoxNo	nvarchar(10)	NULL	
+t_tax_return_line	5	ItemName	nvarchar(80)	NOT NULL	
+t_tax_return_line	6	Amount	decimal(18,0)	NOT NULL	
+t_tax_return_line	7	SubAmount	decimal(18,0)	NULL	
+t_tax_return_line	8	Category	nvarchar(20)	NULL	
+t_tax_return_line	9	IsTotal	bit	NOT NULL	
+t_tax_return_line	10	Remarks	nvarchar(300)	NULL	
+t_withholding_slip	1	SlipId	int	NOT NULL	PK ID
+t_withholding_slip	2	TargetYear	int	NOT NULL	
+t_withholding_slip	3	EmployeeId	int	NOT NULL	 FK→m_employee
+t_withholding_slip	4	PaymentAmount	decimal(18,2)	NOT NULL	
+t_withholding_slip	5	EmploymentDeduction	decimal(18,2)	NOT NULL	
+t_withholding_slip	6	IncomeAfterDeduction	decimal(18,2)	NOT NULL	
+t_withholding_slip	7	SocialInsurance	decimal(18,2)	NOT NULL	
+t_withholding_slip	8	DeductionTotal	decimal(18,2)	NOT NULL	
+t_withholding_slip	9	WithholdingTax	decimal(18,2)	NOT NULL	
+t_withholding_slip	10	DependentCount	int	NOT NULL	
+t_withholding_slip	11	HasSpouse	bit	NOT NULL	
+t_withholding_slip	12	Status	nvarchar(10)	NOT NULL	
+t_withholding_slip	13	Remarks	nvarchar(300)	NULL	
+t_withholding_slip	14	CreatedAt	datetime2(0)	NOT NULL	
+t_withholding_slip	15	CreatedByUserId	int	NOT NULL	
+t_workcenter_load	1	LoadId	int	NOT NULL	PK ID
+t_workcenter_load	2	PlanId	int	NOT NULL	 FK→t_production_plan
+t_workcenter_load	3	WorkcenterCode	nvarchar(20)	NOT NULL	 FK→m_workcenter
+t_workcenter_load	4	LoadDate	date	NOT NULL	
+t_workcenter_load	5	CapacityHours	decimal(12,2)	NOT NULL	
+t_workcenter_load	6	LoadHours	decimal(12,2)	NOT NULL	
+t_workcenter_load	7	LoadRate	decimal(9,4)	NOT NULL	
+t_workcenter_load	8	IsOverload	bit	NOT NULL	

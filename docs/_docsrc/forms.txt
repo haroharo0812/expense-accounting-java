@@ -1,0 +1,133 @@
+EdiRunner [] EDI 連携のスケジュール実行 (コンソール版。C# の ExpenseAccounting.EdiRunner)。  アプリを開いていなくても連携を動かすためのもので、Windows のタスクスケジューラに 登録して使う。既定は「予定が来ている連携をすべて実行して終了」する動作。  <pre>   java -cp ... kikan.app.EdiRunner                  | T:
+Program [] 起動の入口 (C# 版 Program と同じ)。  設定ファイルを読み、DB に繋がるか確かめる (繋がらなければ接続設定の画面を出す)。 その後、ログイン画面とメイン画面の行き来を {@link ShellContext} が受け持つ。 | T:
+Session [] アプリケーション全体で共有する状態とサービス群 (C# 版 Session と同じ)。  C# のプロパティ {@code Session.Expense} は、Java ではフィールド {@code session.expense}。 計算するもの ({@code CurrentUser} / {@code CanSee} / {@code Config} など) はメソッド。 | T:
+Ui [] 画面共通の色・フォント・部品生成 (C# 版 Ui クラスと同じ)。  フォントの大きさは C# と同じポイント数で指定する。Java は 72dpi で計算するため、 {@link #font(String, float, int)} で 96dpi 相当 (×4/3) に直して作る。 | T:
+ChartKind []  | T:
+ChartPanel [WPanel] グラフ表示。外部ライブラリを足さずに済むよう Java2D で自前描画する (C# 版は GDI+)。  業務データのグラフに要るのは   ・月次の推移 (棒 + 折れ線)   ・部門別の比較 (横棒)   ・構成比 (円) の 3 つなので、その範囲に絞っている。  金額は桁が大きいので、縦軸は千円・百万円へ自動で丸めて表示する。  <pre> C#: _chart.Kind = ChartKi | T:
+ChartSeries [] グラフの 1 系列 (C# の ChartSeries)。  <pre> C#: new ChartSeries("収益", Ui.Primary, list.Select(x => x.Revenue)) { AsLine = true } Java: var s = new ChartSeries("収益", Ui.Primary, list.stream().map(x -> x.reven | T:
+CodeItem [] コード付きマスタの1件を表す、候補表示用の項目。 | T:
+CodePickerBox [JPanel] コードの直接入力と候補表示を組み合わせた選択コントロール。  <ul>   <li>コードを入力すると前方一致で確定する (例: 6210 → 旅費交通費)</li>   <li>名称・カナの一部を入力すると候補リストを表示する</li>   <li>▼ ボタンまたは Alt+↓ で全件のプルダウンを表示する</li>   <li>Enter / Tab で確定、Esc で取消</li> </ul | T:該当なし 候補   件
+EvidenceAddForm [FormBase] 証憑の登録方法を選ぶダイアログ。 | T:証憑の登録方法 || heading: 証憑の登録方法 || button: 登録する/キャンセル || caption: 備考 || check: 証憑保管フォルダへ取り込む (推奨)/選択した場所のファイルパスを登録する/登録後、そのフォルダをロックする (書き込み・削除を拒否)
+EvidencePanel [WPanel] 証憑 (領収書・請求書などの添付) の一覧と操作。  申請がまだ保存されていない (SourceId = 0) 状態でも追加操作を受け付け、 保存後に {@link #commitPending(int)} でまとめて登録する。 | T: || button: 証憑を添付/開く/フォルダを開く/登録解除/フォルダをロック/ロック解除/整合性チェック/操作 ▼ || col: ファイル名/登録方法/サイズ/フォルダ/登録者/登録日時/保存先/状態
+LabelText [] 複数行のラベル (C# の Label { AutoSize = false } や改行入りの Label) を JLabel の HTML で出すための文字列。  Swing の HTML は既定で CSS の「px」を 1.3 倍に広げて扱う (「pt」が画面の 1 ピクセルになる)。 C# と同じ幅で折り返すため、幅は pt で指定する。 | T:
+MenuBoard [JComponent] 業務メニューの盤面。区分ごとのカードに、流れ (レーン) を 1 行ずつ並べ、 機能をアイコンのタイルで描く。業務の流れのレーンはタイルを矢印でつなぎ、番号を振る。  幅に合わせて折り返し、必要な高さを推奨サイズの高さにする (縦のスクロールは親のスクロール枠に任せる)。 | T:
+ReportLayoutEditor [WPanel] 帳票レイアウトの設定。  左に列の一覧 (出す / 出さない・順・見出し・幅・寄せ・書式・合計)、 右に用紙の設定を置く。どちらも画面の中だけで完結し、 保存するまでデータベースには触らない。  この部品を、帳票の画面から開くダイアログ (ReportLayoutForm) と、 メニューの「帳票レイアウト設定」(ReportLayoutView) の両方で使う。 | T: || button: 既定に戻す/↑ 上へ/↓ 下へ/全部出す/全部隠す/幅を用紙に合わせる/保存/見本を印刷プレビュー/この設定を削除 || caption: 帳票/設定 || check: 会社名を出す/出力した日時を出す/ページ番号を出す/ページごとに見出しを繰り返す/1 行おきに色を敷く/罫線を引く/最後に合計を出す/この帳票の既定にする/自分だけ/全社/Visible/Total || card: 出力する列/用紙と見出し
+SideNav [JComponent] 左のナビゲーション。区分 (見出し) → 流れ (小見出し) → 機能 の 3 段を 1 枚に描く。  ボタンを並べると数十個の部品になり、折りたたみや細い表示への切り替えで 再配置がちらつくため、行の位置だけを持って自前で描く。   - 見出しを押すと区分を折りたたむ   - {@link #setCompact(boolean)} にするとアイコンだけの細い表示になる (名前はツールチップ) | T:
+WrapFlowPanel [FlowPanel] 幅が足りないときに折り返して、行数に合わせて高さが伸びる並び (上・下にドッキングして使う)。  C# の FlowLayoutPanel { WrapContents = true, AutoSize = true } と同じ動き。 中の画面の幅が狭いとき (メイン画面を最小にしたとき) に、検索条件やボタンが重なったり 画面の外へはみ出したりしないよう、G1a の画面で使う。 最初の配置のとき | T:
+AcceptanceIssueForm [FormBase] 発注書の発行。 | T:発注書の発行 || button: 発行/キャンセル
+AcceptanceReceiveForm [FormBase] 請書の受領。 | T:請書の受領/発注額と一致しています。 発注額との差 :   円 || button: 受領/キャンセル
+AccountEditForm [MasterEditFormBase] 勘定科目の新規登録・編集。 | T: || caption: 科目コード/科目名/カナ/区分/正常残高/表示帳票/表示区分/表示順 || check: 部門の入力を必須にする/取引先の入力を必須にする/消費税の科目/集計専用 (直接仕訳できない)/有効
+AssignmentEditForm [FormBase] 人員手配の登録・編集。社員と期間を決めると、その期間に他の手配がどれだけ入っているかを その場で表示する。重なっていても保存はできる (応援や掛け持ちは実務で起こるため)。 | T:人員手配の登録 人員手配の編集/この期間、  に他の手配はありません。/この期間は他の手配が最大  % あり、合わせて  % になります (上限  %)。/この期間は他の手配が最大  % あり、合わせて  % です (上限  %)。 || button: 保存/閉じる || caption: 種別/状態/手配先/社員/役割/期間/稼働率/予定工数/備考 || card: 内容
+BiLayoutForm [FormBase] BI 画面の表示設定。  「何を」「どの形で」「どの順で」「何枚」出すかを、この 1 画面で決める。 カードは指標ごとに 1 行あり、出す / 出さないをチェックで切り替える。  保存するまでデータベースには触らない。 「自分だけ」で保存すればその人の画面だけが変わり、 「全社」で保存すると、自分用の設定を持たない人の画面が変わる。 | T:BI 画面の表示設定/出すカード   枚　横に   枚ずつ並べます。 || button: 既定に戻す/↑ 上へ/↓ 下へ/保存して反映/削除/閉じる || caption: 設定/横に並べる枚数/カードの高さ/保存先/名前 || check: 上に売上高と営業利益を出す/この設定を既定にする/自分だけ/全社/Visible/Legend/Value || card: 出すカード
+BudgetCopyForm [FormBase] 既存の予算から、年度を変えて複製する。 | T:予算の複製 || button: 作成/閉じる || caption: 複製元/作成する年度/増減率 || card: 複製
+BudgetEditForm [FormBase] 予算の登録・編集。勘定科目ごとに 12 か月分を横に並べて入力する。 年額を入れて「12 か月へ均等割り」を押すと、各月へ配分する。 | T:予算の作成 予算の編集 - /年度  予算/収益   円 − 費用   円 = 予算利益   円 || button: 年額を12か月へ均等割り/保存/閉じる || caption: 年度/部門/名称/備考 || col: 年間合計/備考 || card: 明細
+BulletinEditForm [FormBase] 掲示の作成・編集。宛先は複数指定できる。 | T:掲示の作成 掲示の編集 -  || button: 保存/保存して公開/閉じる || caption: 件名/分類/重要度/掲載期間 || check: 期限なし/先頭に固定/既読の確認を求める || col: 説明 || card: 宛先/本文
+CategoryEditForm [MasterEditFormBase] 経費費目の新規登録・編集。 | T: || caption: 費目コード/費目名/対応する勘定科目/既定の税区分/1件あたり上限/領収書必須の超過額/運用ルール/表示順 || check: 1件あたりの上限を設ける/取引先の入力を必須にする/参加者・相手先の入力を必須にする/有効
+ChangePasswordForm [FormBase] パスワード変更。 | T:パスワード変更/新しいパスワードが一致しません。 || heading: パスワード変更 || button: 変更する/キャンセル
+CommentForm [FormBase] コメント入力の汎用ダイアログ。承認・差戻し・取消の理由入力に使う。 | T: || button: キャンセル
+CompanyEditForm [FormBase] グループ会社の登録・編集。 | T:グループ会社の追加 グループ会社の編集 - / _/接続できます。 || button: 接続を確認/保存/キャンセル || caption: 会社コード/会社名/略称/データベース/サーバー/親会社/持株比率 (%)/連結の範囲/決算月/法人番号/登録番号/表示順 || check: この会社を連結の頂点 (親会社) にする/使用する
+CompositePickerForm [FormBase] 複合単価 (歩掛) から 1 件選ぶ。内訳も見せる。 | T:複合単価 (歩掛) || button: 選択/キャンセル || col: コード/名称/規格/単位/材料/労務/機械/合計単価/内訳/区分/歩掛/単価/金額 || card: 複合単価/内訳 (1 単位あたり)
+ConnectionSettingsForm [FormBase] 接続文字列の設定。起動時に接続できなかった場合に表示する。 | T:データベース接続設定/Data Source /ExpenseAccountingDb/User ID  || heading: データベースに接続できません || button: 接続テスト/保存して続行/終了 || check: Windows 認証を使用する
+ConsolEliminationForm [FormBase] 消去仕訳の入力。 | T:消去仕訳の編集 - No. 消去仕訳の追加/借方   / 貸方    (一致)   ★不一致 || button: 保存/キャンセル || caption: 種類/内容 || col: 金額/摘要
+ConsolidationCreateForm [FormBase] 連結パッケージの新規作成。 | T:連結パッケージの新規作成/年度 連結決算 || button: 作成/キャンセル || caption: 会計年度/対象/件名/連結決算日
+DemoClearForm [FormBase] 伝票データを消す前の確認。  決められた語を入力させる。 「はい / いいえ」だけだと、押し慣れた人ほど中身を読まずに押す。 | T:伝票データを消す || button: 消す/やめる || check: 監査ログも消す (通常は残します) || col: 機能/テーブル/消える行数 || card: これから消えるもの
+DeptEditForm [MasterEditFormBase] 部門の新規登録・編集。 | T: || caption: 部門コード/部門名/上位部門/部門長/表示順 || check: 有効
+DetailDrillForm [FormBase] 集計から明細へ降りるための画面。  集計画面はどれも「会計年度・期間・科目・部門」で数字を出しているので、 その座標を渡せば、その数字を作っている仕訳明細が出る。  合計が集計の数字と合うかを下に出し、その場で確かめられるようにしている。 合わなければ、集計か明細のどちらかに漏れがあるということになる。 | T:明細 : /yyyy-MM-dd  〜  yyyy-MM-dd  　科目   　部門  || button: CSV出力/閉じる || check: すべての伝票を見る (経費・請求・発注も含む) || col: 日付/種類/伝票番号/科目/部門/取引先/金額/摘要
+EbAccountEditForm [FormBase] 取引先の振込依頼人名を、手で登録・編集する。 | T:振込依頼人名の登録 振込依頼人名の編集/突合に使う形 : (突き合わせに使える文字がありません) 突合に使う形 :  || button: 保存/閉じる || check: 使用する
+EbCandidateForm [FormBase] 相手の分からない入金に、取引先を割り当てる。  上に明細の内容、下に候補を出す。候補は <pre>   ・登録済みの名義に似ているか   ・取引先名・カナに似ているか   ・同じ金額の未入金があるか </pre> の 3 つで並べる。候補に無ければ、下の欄から直接選べる。  [次回から自動で一致させる] を入れたまま確定すると、 この名義を取引先に覚えさせる (m_partner_account) | T:取引先を選ぶ || button: この取引先で確定/閉じる || caption: 取引先 || check: 次回から自動で一致させる (この名義を取引先に覚える) || col: 似ている度/取引先/取引先名/登録済みの名義/未入金の残額/同額/根拠 || card: 候補 (似ている順)
+EbFormatEditForm [FormBase] 取込形式 1 つの編集。  上にファイルの読み方、下に項目の一覧を置く。 固定長なら「開始位置 + 長さ」、CSV なら「列の位置」を入れる。 | T:取込形式の新規作成 取込形式の編集 - /項目   件/問題は見つかりませんでした。/エラー   / 注意  || button: 行を足す/行を消す/↑ 上へ/↓ 下へ/確かめる/保存/閉じる || check: 見出し行がある/既定にする/使用する/Required || card: 項目の割り付け
+EdiInterfaceEditForm [FormBase] EDI 連携インターフェースの設定。 ファイル形式・取得方法・スケジュール・通知先と、ファイルレイアウトを 1 画面で編集する。 | T:EDI 連携の登録 EDI 連携の編集 - /*.csv/取り込み先 :   /   が必須/カンマ区切りで複数指定できます。 ※ メール送信が未設定のため、通知は実行ログに残るだけになります ( ) || button: 参照/項目を追加/項目を削除/↑/↓/必須項目を自動で追加/保存/設定を検証/閉じる || caption: 連携コード */連携名 */データ種別 */取引先/説明/形式 */文字コード */区切り/囲み/先頭の読み飛ばし/行/末尾の読み飛ばし/取得方法 */ファイル名 */取得元 */取得後 */移動先/実行 */間隔/分/時刻/実行者 */失敗通知先 || check: 有効/1行目は項目名/取込後に発注確定まで行う/起票した仕訳を転記まで行う/成功時も通知する/Required || card: 連携の設定/ファイルレイアウト
+EdiJobDetailForm [FormBase] EDI 実行ログの詳細。取り込んだファイル・明細のエラー・失敗通知を確認する。 | T:EDI 実行ログの詳細/EDI 実行ログ -   ( yyyy/MM/dd HH:mm )/ ( )     契機 :    /  \r\n yyyy/MM/dd HH:mm:ss  〜  HH:mm:ss    ( )      ファイル   / 行   / 取込   / エラー  \r\n || button: 通知を再送/通知本文をコピー/閉じる || col: ファイル/行/項目/内容/元の行/ファイル名/結果/行数/取込/エラー/処理後の場所/メッセージ/宛先/件名/状態/送信日時 || card: 明細のエラー/取り込んだファイル/失敗通知
+EmployeeEditForm [FormBase] 社員の登録・編集。個人情報・所属・給与の情報をひとつの画面でまとめて扱う。 マイナンバーは取り扱いに別の管理体制が要るため、この画面では持たない。 | T:社員の登録 社員 - /月額の目安 : 基本給   + 役職手当   + 通勤手当   =   円 (固定の手当は別) || button: 保存/閉じる || caption: 社員番号/利用者/在籍/姓/名/性別/セイ/メイ/生年月日/所属/役職/雇用区分/入社日/退職日/郵便番号/住所/電話/緊急連絡先/基本給/通勤手当/住民税/扶養親族/加入/備考 || check: 生年月日あり/退職日あり/配偶者あり/健康保険/厚生年金/雇用保険 || col: 金額/備考 || card: 基本情報/固定の手当
+EmployeeHistoryForm [FormBase] 人事異動を手で登録する。所属・役職・基本給の変更は社員の保存時に自動で残るが、 発令日をさかのぼって記録したいときや、休職・復職を記録したいときにこの画面を使う。 | T:人事異動の登録 -  || button: 登録/閉じる || caption: 発令日/種別/異動後の所属/異動後の役職/基本給/説明 || check: 基本給を記録する || card: 内容
+EngineerEditForm [FormBase] 技術職員の登録・編集。 | T:技術職員 -  技術職員の追加 || button: 保存/削除/キャンセル || check: 生年月日あり/入社日あり/退職
+EntraLinkForm [FormBase] Microsoft アカウントを既存の利用者に紐づける画面。  Entra ID のサインインには成功したが、対応する利用者がまだ登録されていないときに出す。 ログインID とパスワードで本人であることを確かめてから紐づけるため、 管理者を待たずに利用者自身で復旧できる。 | T:Microsoft アカウントの紐づけ/紐づけできませんでした。 || heading: Microsoft アカウントの紐づけ || button: 紐づけてログイン/キャンセル || caption: ログインID/パスワード
+EstimateEditForm [FormBase] 積算書の編集。明細は階層 (大科目 / 中科目 / 細目) を持ち、 細目だけが金額を持つ。単価は単価マスタか複合単価から引ける。 | T:積算 -  積算の新規作成/直接工事費  　(材料   / 労務   /  外注   / 機械   / 経費  ) \r\n 共通仮設費  　現場管理費  　 工事原価  　一般管理費等  \r\n 工事価格 (税抜)  　消費税  　工事費 (税込)  　値引   → 提出   　予定粗利率  0 || button: 単価マスタから/複合単価から/行を削除/保存/キャンセル || col: 名称/規格/単位/数量/単価/金額/備考 || card: 内訳 (大科目 / 中科目 / 細目)
+ExpenseDetailForm [FormBase] 経費申請の詳細表示。承認者はここから承認・差戻し・却下を行う。 | T:経費申請の詳細/経費申請の詳細 - /   /申請者 :   ( )     申請日 :  yyyy/MM/dd       支払方法 :    /  \r\n 申請日時 :  yyyy/MM/dd HH:mm      完了日時 :  - yyyy/MM/dd HH:mm       仕訳 :   || button: 承認する/差戻し/却下/仕訳を起票/領収書を開く/閉じる || col: No/発生日/費目/勘定科目/部門/取引先/摘要/参加者/税込金額/消費税/費用計上額/領収書/適格/段階/承認ステップ/承認者/状態/日時/操作/実施者/コメント || card: 経費明細/承認ルート/証憑/処理履歴
+ExpenseEditForm [FormBase] 経費申請の作成・編集。 | T:経費申請の作成 経費申請の編集 - /(保存時に採番) || tab: 入力チェック/証憑の添付 || button: 明細を追加/編集/複製/削除/↑/↓/入力チェック/下書き保存/申請する/閉じる || caption: 仮払金額/カード会社/申請番号/状態/申請日/件名/負担部門/支払方法/備考 || col: No/発生日/費目/勘定科目/部門/取引先/摘要/税込金額/税区分/消費税/領収書/適格 || card: 経費明細
+ExpenseLineForm [FormBase] 経費明細1件の入力ダイアログ。 | T:経費明細の追加 経費明細の編集/  -/税込金額     円\r\n 税抜金額     円     消費税   円\r\n 費用計上額   円     控除対象   円 / 控除対象外   円 || button: 参照/確定/キャンセル || caption: 発生日/費目/勘定科目/部門/取引先/摘要/参加者・相手先/金額 (税込)/税区分/登録番号/領収書ファイル || check: 領収書あり/適格請求書 (インボイス) あり
+G1bLayoutFit []  | T:
+G2Layouts [WPanel]  | T:
+G3WrapPanel [FlowPanel]  | T:
+G4Layout [FlowPanel]  | T:
+G5aLayout [WPanel]  | T:
+G5bLayout []  | T:
+G6Layout []  | T:
+G7Responsive []  | T:
+G9bLayout []  | T:
+GeneralRequestDetailForm [FormBase] 汎用申請の詳細表示。承認者はここから承認・差戻し・却下を行う。 | T:申請の詳細/申請の詳細 - /       /申請者 :   ( )     申請日 :  yyyy/MM/dd        :   円  \r\n 申請日時 :  yyyy/MM/dd HH:mm      完了日時 :  - yyyy/MM/dd HH:mm       備考 :  || button: 承認する/差戻し/却下/閉じる || col: 項目/内容/区分/番号/取引先/税込金額/日付/状態/備考/段階/承認ステップ/承認者/日時/操作/実施者/コメント || card: 入力項目/本文/この申請に紐づく見積・発注/承認ルート/証憑・添付資料/処理履歴
+GeneralRequestEditForm [FormBase] 稟議・購買・出張などの汎用申請の作成・編集。入力項目は申請種別マスタから組み立てる。 | T: - 新規作成  - /(保存時に採番) || button: 入力チェック/下書き保存/申請する/閉じる || caption: 金額/申請番号/状態/申請日/件名/申請部門/備考 || card: 入力項目/証憑・添付資料/入力チェック
+InventoryReceiveForm [FormBase] 在庫の入庫入力。仕入や期首の受け入れに使う (C# では InventoryView.cs の中のクラス)。 | T:入庫/1/仕入/入庫額   円 || heading: 在庫の入庫 || button: 入庫する/キャンセル || caption: 商品/状態/入庫日/数量/単価 (税抜)/摘要
+InvoiceEditForm [FormBase] 請求書の入力。明細は数量 × 税込単価で計算する。 | T:請求書の作成 請求書の編集 - / の支払条件 :   → 請求日から入金期日を自動計算します。  は支払条件が未設定のため、入金期日は翌月末を初期値にしています。/請求金額 (税込)   円   (税抜   円 / 消費税   円)    原価 (税抜)   円 / 粗利   円  || button: 行追加 (F2)/行削除/科目を全行に反映/保存/閉じる || caption: 得意先 */計上部門 */請求日 */件名 */入金期日 */備考 || check: 請求対象期間 || card: 請求の内容/明細 (単価・金額は税込。売上科目は発行時の貸方科目)/証憑 (請求書控え・検収書など)
+IssueInvoiceForm [FormBase] 請求書の発行確認。起票される売上・売掛金の仕訳を確認してから発行する。 | T:請求書の発行 - /借方合計   円   貸方合計   円    貸借一致    ※ 貸借不一致 || button: 発行する/キャンセル || caption: 得意先 /請求金額 (税込)  || check: 発行と同時に仕訳を転記する || col: 貸借/勘定科目/部門/取引先/金額/摘要 || card: 発行する請求書/起票される仕訳
+JournalEditForm [FormBase] 仕訳の入力・修正。転記済みの場合は参照のみ。 | T:仕訳の新規入力 仕訳 /(保存時に採番)/この日付を含む会計期間が登録されていません。/ :  締め済み オープン/借方合計   円      貸方合計   円      差額   円 || button: 保存/保存して転記/行削除/閉じる || caption: 仕訳番号/状態/計上日/種別/摘要 || card: 仕訳明細
+JournalPreviewForm [FormBase] 経費精算から起票される仕訳のプレビュー。計上日を指定して確定する。 | T:仕訳プレビュー/　借方合計   円      貸方合計   円       貸借一致       ※ 貸借不一致/　/この日付を含む会計期間が登録されていません。/ :  締め済み — この日付では起票できません オープン || button: 起票する/キャンセル || caption: 計上日 || col: 貸借/勘定科目/部門/取引先/借方金額/貸方金額/摘要
+KeishinCreateForm [FormBase] 経審の新規作成。 | T:経営事項審査の新規作成/年度 経営事項審査 || button: 作成/キャンセル
+LoginForm [JFrame] ログイン画面。  C# 版では最初に出る独立した画面 (Form.Show)。Java ではタスクバーに出るよう JFrame にしている。 閉じたときの結果は {@link #getDialogResult()} (OK ならログイン成功)。 | T:<html><u> </u></html>/サインインしています.../Microsoft アカウントでサインイン || heading: ログイン || button: ログイン/Microsoft アカウントでサインイン || caption: 会社/ログインID/パスワード
+LotEditForm [FormBase] 製造ロットの発行と進行。 新規のときは製品と数量から標準工順・構成品を写し、 発行後は材料の払出・工程の完了・完成入庫をこの画面から行う。 | T:製造ロットの発行 製造ロット/1/新規/製造ロット - /0.##/入力 || button: 保存/製造指示/材料を払い出す/工程を完了/完成入庫/閉じる/OK/キャンセル || caption: ロット番号/状態/製造予定日/製品/計画数量/部門/備考 || col: 順/工程/標準時間/実績時間/労務費/製造経費/作業者/完了時の状態/状態/材料/数量/単位/払出単価/金額/払出日 || card: 工程/材料
+MainForm [JFrame] メイン画面。上部バー・左のメニュー・中央の画面・下の状態表示。 C# 版の MainForm と同じ構成。 | T:会計年度  年度   |       |   接続先 
+MasterEditFormBase [FormBase] マスタ編集ダイアログの共通土台。 | T: || button: 保存/キャンセル
+NoteActionForm [FormBase] 証書に対する操作 — 決済・割引・裏書譲渡・ファクタリング・不渡・期日の延期。  やることごとに聞く項目が違うだけで流れは同じなので、1 つの画面にまとめ、 必要な入力だけを出す。 | T: || button: 実行/やめる || caption: 日付/入出金の口座/消し込む債務/新しい期日/備考 || card: 入力
+NoteEditForm [FormBase] 証書の登録 — 受取と振出。  上半分に券面の内容、下半分に消し込む請求書 / 債務を出す。 消し込む額は一覧の中で直接入れる。 受取と振出で聞く項目がわずかに違うだけなので、1 つの画面にしている。 | T:受取の登録 振出の登録/充当の合計   円 / 券面   円 || button: 登録/やめる || caption: 種類/手形番号/支払期日/金額/振出人名/支払場所/備考 || col: 伝票番号/取引先/期日/金額/残額/充当額 || card: 券面の内容
+OpeningCreateForm [FormBase] 導入残高の登録を始める。  基準日は「使い始める日の前日」。 使い始める日そのものを入れると、初日の取引と残高が二重になる。 | T:導入残高の登録/ 年度 導入残高 || button: 作成/閉じる || caption: 名称/年度/基準日/備考
+PartnerEditForm [MasterEditFormBase] 取引先の新規登録・編集。 | T: || caption: 取引先コード/取引先名/カナ/登録番号/銀行コード/支店コード/預金種目/口座番号/口座名義 (半角カナ)/締日 (31=末日)/支払月 (翌月=1)/支払日 (31=末日) || check: 有効
+PasswordInputForm [FormBase] パスワード入力ダイアログ。 | T:パスワードの設定 || heading: パスワードの設定 || button: 設定する/キャンセル || caption: 新しいパスワード/確認のため再入力
+PaySlipForm [FormBase] 給与明細書。支給と控除を左右に並べ、差引支給額で締める。 印刷は既定のプリンタへ 1 枚で出す。 | T:給与明細 -    || button: 印刷/閉じる || caption: 社員番号/氏名/所属/勤務日数/時間外/標準報酬月額 || col: 項目/金額 || card: 支給/控除
+PaymentCreateForm [FormBase] 支払データ作成のパラメータ入力 (C# では PayableView.cs の中のクラス)。 | T:支払データの作成/       /yyyy年M月  支払分 || heading: 支払データの作成 || button: 作成する/キャンセル || caption: 支払日/出金元科目/備考
+PayrollCreateForm [FormBase] 対象年月と支給日を決めて給与計算を作る。 | T:対象年月の作成 || button: 作成/閉じる || caption: 対象年月/支給日/名称 || card: 対象
+PayrollInputForm [FormBase] 勤務日数・時間外時間・その他控除を入れる。金額は再計算で反映する。 | T:勤怠の入力 -  || button: 保存して再計算/閉じる || caption: 勤務日数/時間外/その他控除/備考
+PercentSplitPanel [WPanel]  | T:
+ProcessCompleteForm [FormBase] 工程完了の入力ダイアログ (C# では LotEditForm.cs の中のクラス)。 | T:工程の完了/0.##/労務費   円 (賃率  /時) +  製造経費   円 =   円 || button: 完了/キャンセル || caption: 実績時間/作業者/備考
+ProcessEditForm [FormBase] 工程マスタの入力ダイアログ (C# では ProcessListView.cs の中のクラス)。 | T:工程の登録 工程の編集 - /1 時間あたりの加工費   円 (賃率 + 製造経費率) || button: 保存/キャンセル || caption: 工程コード/工程名/担当部門/賃率/製造経費率/完了時の状態/表示順/説明 || check: 有効
+ProductCostForm [FormBase] 製造ロットの原価を、商品の標準原価へ引き継ぐ。  完成したロットには実際にかかった原価が付いている。 それを商品の原価に反映しないと、店で売ったときの粗利が いつまでも標準原価のまま計算され、実際とずれ続ける。  引き継ぎ方は 2 つ。   直近ロット : いちばん新しいロットの単価をそのまま使う (材料費の動きに追いつく)   加重平均   : 完成したロット全体の平均を使う (1 本の特異なロ | T:製造原価を商品原価へ反映/引き継ぐものはありません。完成したロットが無いか、既に同じ原価になっています。  件の商品で、いまの標準原価と完成ロットの単価が違います。 || button: 反映する/すべて反映/閉じる || col: 商品コード/商品名/完成ロット/完成数/いまの原価/引き継ぎ後/差/変化率/直近ロット/完成日/反映日時/商品/前の原価/後の原価/引き継ぎ方/もとのロット/実施者 || card: 引き継げる商品 (行を選んで [反映する])/これまでの反映
+ProductEditForm [FormBase] 商品の登録・編集。 「基本情報」「仕入先」「構成品」の 3 タブ。 セット品・加工品を選ぶと構成品タブが有効になり、原価は構成品から積み上げる。 | T:商品の登録 商品の編集 -   /粗利   円 (粗利率  0.# %)   ※ 税込どうしの目安/原価   円 = 構成品   円 + 加工費   円  || tab: 基本情報/仕入先/構成品 || button: 保存/構成から原価を反映/閉じる || caption: 商品コード/種別/商品名/カナ/分類/規格・型番/単位/標準売価 (税込)/標準原価 (税込)/加工費 (税込)/売上の税区分/仕入の税区分/売上科目/仕入科目/表示順/備考 || check: 有効/Primary/Active || col: 先方品番/仕入単価 (税込)/最低数量/納期(日)/優先順位/備考/数量/単位/単位原価 (税込)/金額 || card: この商品を仕入れられる取引先 (複数登録できます)/セット品・加工品の中身 (子商品と数量)
+ProductionPlanEditForm [FormBase] 生産計画の編集。 | T:生産計画 -  生産計画の新規作成 || button: 行を削除/保存/キャンセル || col: 完成希望日/計画数量/備考 || card: 明細
+ProgressEditForm [FormBase] 出来高査定の入力ダイアログ。 | T:出来高査定 -   /0.##/前回までの累計   円 → 当月   円 \r\n 請負金額 ×  0.## % =   円 (税込ベースの目安) || button: 保存/キャンセル || caption: 査定日/出来高率/累計出来高/備考
+ProjectBudgetForm [FormBase] 実行予算。版を選んで内容を編集し、確定すると有効な版になる。 原価区分ごとの小計と、請負金額に対する見込み利益をその場で表示する。 | T:実行予算/実行予算 -   /有効/新しい版 (未保存)/予算合計   円 (税込)   /請負金額が未登録のため、見込み利益は計算できません。 請負金額   円 − 予算   円 = 見込み利益   円 ( 0.# %) || button: 新しい版を作る/保存/確定して有効化/削除/閉じる || caption: 版/状態/予算日/件名/備考 || col: 名称/規格・仕様/数量/単位/単価/金額/備考 || card: 予算明細
+ProjectEditForm [FormBase] 工事の登録・編集。基本情報と JV の構成を 1 画面で扱う。 | T:工事の登録 工事の編集 -   /0.##/単独施工です。JV にする場合はチェックしてください。/構成員の比率合計  0.## %   自社の取り分   円 (請負   円 ×  0.## %) || button: 保存/閉じる || caption: 工事番号/状態/工事名/カナ/発注者/施工部門/工事責任者/現場/請負金額/契約日/収益認識/工期/自社の比率/備考 || check: JV (共同企業体)/幹事会社/有効/Self/Sponsor || col: 構成員名/出資比率(%)/備考 || card: JV の構成員 (出資比率の合計を 100% にします)
+Prompt []  | T: || button: OK/キャンセル
+PurchaseOrderEditForm [FormBase] 発注の入力。明細ごとに検収時の計上科目を指定する。 | T:発注の作成 発注の編集 - / 見積   より/※   は適格請求書発行事業者ではありません。控除できない消費税は費用に算入されます。    || button: 行追加 (F2)/行削除/科目を全行に反映/保存/閉じる || caption: 発注先 */負担部門 */発注日 */件名 */納入場所/根拠の申請/支払条件/備考 || check: 納期 || card: 発注の内容/明細 (単価・金額は税込。計上科目は検収時の借方科目)/証憑 (注文書・仕様書など)
+QuotationEditForm [FormBase] 見積の入力。明細は数量 × 税込単価で計算する。 | T:見積の登録 見積の編集 - / ※   は適格請求書発行事業者として登録されていません。仕入税額控除は経過措置の割合が適用されます。/税込合計   円   (税抜   円 / 消費税   円) || button: 行追加 (F2)/行削除/保存/閉じる || caption: 取引先 */先方の見積番号/見積日 */件名 */納期/日/紐づく申請/支払条件/備考 || check: 有効期限 || card: 見積の内容/明細 (単価・金額は税込)/証憑 (見積書)
+ReasonForm [FormBase] 理由を入力させる小さなダイアログ。 取り消しのように、あとから「なぜそうしたか」を聞かれる操作で使う。  (C# では OpeningCreateForm.cs の中にあるクラス) | T: || button: 実行/閉じる
+ReceiptEditForm [FormBase] 入金の登録と消込。得意先の未入金の請求書を並べ、入金額を充当する。 起票される仕訳をその場で確認できる。 | T:入金の登録 入金の編集 - /借方合計   円   貸方合計   円    貸借一致    ※ 貸借不一致 || button: 期日の古い順に自動充当/充当をクリア/下書き保存/保存して確定/閉じる || caption: 得意先 */入金日 */入金口座 */入金額 */振込手数料/(先方が差し引いた当社負担分)/備考 || check: 確定と同時に仕訳を転記する || col: 貸借/勘定科目/部門/取引先/金額/摘要 || card: 入金の内容/消込 (この得意先の未入金の請求書)/起票される仕訳
+ReceiveOrderForm [FormBase] 検収の確認画面。検収日を計上日として起票される仕訳をその場で確認し、 転記まで行うかを選んでから実行する。 | T:検収 - /支払期日  yyyy/MM/dd    ( )    (支払条件が未設定のため翌月末)/借方合計   円   貸方合計   円    貸借一致    ※ 貸借不一致 || button: 検収する/キャンセル || caption: 発注先 /検収日 */(この日付で費用を計上します)/検収メモ || check: 検収と同時に仕訳を転記する || col: 貸借/勘定科目/部門/取引先/金額/摘要 || card: 検収の内容/起票される仕訳
+ReportLayoutForm [FormBase] 帳票レイアウトの設定 (帳票の画面から開くほう)。 開いた画面の帳票に固定して出すので、帳票の選択は動かせない。 | T:帳票レイアウト設定 -  || button: 閉じる
+RequestTypePickerForm [FormBase] 申請種別 (稟議・購買・出張・押印・休暇など) を選ぶダイアログ。 | T:申請種別の選択 || heading: 申請種別の選択 || button: この種別で作成/キャンセル
+RowWrap [] 横 1 列に並べた部品を、幅が足りないときだけ次の行へ折り返す (G8 の画面用)。  C# の画面は 1440 幅を前提に部品を固定の位置へ置いているが、メイン画面を小さくすると 右端の部品が切れたり重なったりする。画面の doLayout で、いまの幅に合わせて 位置を決め直し、必要な高さを返す。幅が足りていれば C# と同じ位置になる。  部品は「まとまり」(見出しと入力欄など) ごとに折り | T:
+SalesPlanEditForm [FormBase] 販売計画の作成と編集。  明細は直接入力する表にしてある。 店舗 × 商品 × 月の行数は多くなるので、 1 行ずつダイアログを開かせると入力にならない。 | T:販売計画の作成 販売計画/(保存時に採番)/ 点 /  || button: 保存/店舗ごとに展開/閉じる || caption: 計画番号/状態/合計/名称/期間/〜/備考 || col: 対象月 (yyyy-MM)/計画数/計画売価/計画金額/備考 || card: 明細
+SalesPlanReleaseForm [FormBase] 販売計画を生産計画へ展開する。  押す前に、作る数と<b>その数になった理由</b>を見せる。 「計画 300 − 在庫 80 + 安全在庫 20」のように並べておかないと、 出てきた数が正しいかどうかを誰も確かめられない。 | T:生産計画へ展開/作る行   件 / 合計   個/この計画はまだ確定していません。確定してから展開してください。 この計画は既に生産計画    へ展開済みです。 在庫でまかなえる行 (薄い文字) は生産計画に入りません。 || button: 生産計画を作る/閉じる || caption: 販売計画/作る部門 || col: 商品コード/商品名/対象月/計画数/本部在庫/店舗在庫/安全在庫/ロット単位/作る数/計算の内訳 || card: 正味所要量
+SalesQuotationEditForm [FormBase] 販売見積の作成・編集。  1 行に「いくらで売るか」と「どこからいくらで仕入れるか」を並べ、明細ごとの粗利を出す。 商品を選ぶと売価・原価・仕入先が商品マスタから入る (その場で上書きもできる)。 | T:販売見積 - 新規 販売見積 - /(保存時に採番)/ 展開済み :     /売価合計   円 (税込)   原価合計   円 (税込)/粗利 (税込ベースの概算)   円   粗利率  0.# %     ※ 保存済みの税抜粗利   円/入力 || button: 保存/提出済にする/受注する/失注にする/判断を取消/発注を作成/請求書を作成/閉じる/OK/キャンセル || caption: 見積番号/状態/見積日/有効期限/納品予定日/得意先/部門/支払条件/件名/納品場所/備考 || col: 品名/規格/数量/単位/売単価/売価金額/仕入単価/原価金額/粗利/粗利率/備考 || card: 明細 (売価と仕入原価)
+SlipPrintPreview [FormBase]  | T:印刷プレビュー || button: 印刷.../閉じる
+StoreEditForm [FormBase] 店舗の登録と修正。  閉店した店舗は削除せず、閉店日を入れて残す。 消してしまうと、その店で売った過去の売上がどこのものか分からなくなる。 | T:店舗の登録 店舗の修正/ 0.## || button: 保存/削除/閉じる || caption: 店舗コード/種類/店舗名/店舗名カナ/部門/エリア/売場面積 (㎡)/表示順/開店日/閉店日/備考 || check: 開店日を入れる/閉店日を入れる/使う
+StoreMoveForm [FormBase] 店舗在庫を動かす。出荷・店舗間の移動・返品・棚卸調整を 1 つの画面で扱う。  動かす種類によって要る項目が違うので、選んだ種類に合わせて出し入れする。 項目を全部出したまま「使わない欄は空で」にすると、必ず誤入力が出る。 | T:店舗在庫を動かす/1/移動元/出荷先の店舗/出荷数/移動元の店舗/移動先の店舗/移動数/返品する店舗/返品数/店舗/数えた数/本部の在庫 : 0 本部の在庫 :   (単価  )/この店の在庫 : 0 この店の在庫 :   (単価  ) || button: 実行/閉じる || caption: 移動元/移動先/数量/動かす種類/日付/商品/内容・理由
+StoreSaleForm [FormBase] 店頭売上の登録。  売価は商品マスタの標準売価を初期値にするが、必ず直せるようにしてある。 値引きして売ることのほうが多く、標準売価のまま記録すると 粗利が実際より大きく出る。 | T:店頭売上の登録/1/この店の在庫 : 0 この店の在庫 :   (原価  )/0/売上   − 原価   = 粗利  || button: 登録/閉じる || caption: 店舗/日付/商品/販売数/売価 (1 点)/備考
+SubcontractEditForm [FormBase] 外注加工の登録・編集。 | T:外注加工 -  外注加工の新規作成 || button: 行を削除/保存/キャンセル || col: 支給数量/単価 (有償のみ)/備考 || card: 支給する材料
+SubcontractReceiveForm [FormBase] 外注加工の受入。 | T:外注加工の受入/有償支給のため、受入時の原価は「支給額 + 加工賃」になります。 受入れた良品を、加工賃と支給した材料の原価で在庫に入れます。 || button: 受入/キャンセル || caption: 受入日/良品数/不良数/メモ
+TaskEditForm [FormBase] 作業依頼の登録・編集と、対応履歴の閲覧。 上半分で内容を編集し、下半分で経過 (状態・進捗・担当の変更とコメント) を追う。 | T:作業依頼の作成 作業依頼 - /0/(保存時に採番)/0.## || button: 履歴に追加/保存/閉じる || caption: 番号/状態/優先度/進捗/件名/依頼者/担当者/担当部門/開始/期限/見積工数/状態を変更/関連/コメント/作業時間 || col: 日時/記録者/変更内容/作業時間/コメント || card: 内容/対応履歴
+TaskProgressForm [FormBase] 進捗更新の入力ダイアログ。 | T:進捗の更新/ %/0 || button: 更新/キャンセル || caption: 状態/進捗/作業時間/コメント
+UnitPricePickerForm [FormBase] 単価マスタから 1 件選ぶ。 | T:単価マスタ || button: 検索/選択/キャンセル || col: コード/名称/規格/原価区分/単位/単価/出典
+UserEditForm [MasterEditFormBase] 利用者の新規登録・編集。 | T: || caption: ログインID/氏名/ロール/所属部門/メールアドレス/初期パスワード/オブジェクト ID/銀行コード/支店コード/預金種目/口座番号/口座名義 (半角カナ) || check: 有効
+ViewBase [WPanel] メイン画面のコンテンツ領域に表示する画面の基底 (C# の ViewBase : UserControl)。 | T:
+VoucherEntryForm [FormBase] 紙の振替伝票と同じ形式の仕訳入力画面。  1行に「借方科目・借方金額・摘要・貸方金額・貸方科目」を並べ、 借方だけ / 貸方だけの行も入力できるため、複合仕訳 (多対多) をそのまま起票できる。 | T:振替伝票 - 新規 振替伝票 - /, /消費税 : 伝票単位で計算 (調整額   円)/ 貸借一致/差額 /この日付を含む会計期間が登録されていません。/ :  締め済み オープン/(保存時に採番) || button: 行追加 (F2)/行クリア/差額を入れる/消費税を伝票単位で計算/保存 (Ctrl+Enter)/保存して転記/閉じる || caption: 伝票番号/状態/計上日/種別/伝票摘要
+WithholdingSlipForm [FormBase] 源泉徴収票 1 枚の表示と印刷。 | T:源泉徴収票 -  年  || button: 印刷/閉じる || caption: 氏名/役職/住所/控除対象扶養親族 || col: 項目/金額/説明 || card: 内容
+ReportOutput [] 一覧を Excel に出す・紙に刷る・レイアウトを直す、の入口。  画面ごとに書くと同じ処理が 10 か所に散るので、ここにまとめる。 画面がすることは {@link #buttons} でボタンを足すことだけ。  値は画面の表から取る。集計をやり直さないので、 <b>画面に出ている数字と、出力した数字が必ず一致する</b>。 列の名前 (DataGridView の列名) を ReportCat | T: || button: Excel出力/印刷/レイアウト
+ReportPrinter [FormBase] 帳票を紙に出す。  用紙・余白・列の幅は m_report_layout の設定をそのまま使うので、 Excel に出したものと同じ形で刷れる。  座標の単位は 1/100 インチ (C# 版の GDI+ の既定と同じ)。 描く前に Graphics2D を拡大縮小して、印刷 (1/72 インチ) とプレビュー (画面の画素) のどちらにも同じ座標で描く。 設定はミリで持っているため、描く直前に  | T:印刷プレビュー - / /   ページ || button: < 前/次 >/印刷.../閉じる || caption: 倍率
+CellStyle [] 表のセルの見た目 (C# の DataGridViewCellStyle)。 指定の無い項目 (null) は、優先順位の低い書式 (行 → 交互行 → 列 → 表全体) から引き継ぐ。  <pre> C#: _grid.Rows[i].Cells["Status"].Style.ForeColor = Ui.Danger; Java: grid.rows.get(i).cells("Status | T:
+ComboBox [JComboBox] 選択欄 (C# の ComboBox)。既定は選ぶだけ (DropDownList)。  <pre> C#: _status.Items.AddRange(new object[] { "すべて", "下書き" }); _status.SelectedIndex = 0; Java: status.addItems("すべて", "下書き"); status.setSelectedIndex(0) | T:
+DatePicker [JPanel] 日付の入力 (C# の DateTimePicker、書式 yyyy/MM/dd)。右の ▼ でカレンダーを開く。 ↑↓ キーで日を増減できる。  <pre> C#: _from.Value = new DateTime(2026, 4, 1);  var d = _from.Value.Date; Java: from.setValue(LocalDate.of(2026, 4, 1));  v | T:年 月
+DialogResult []  | T:
+Dock []  | T:
+FileDialogs [] ファイルの保存先・読み込み元を選ぶ画面 (C# の SaveFileDialog / OpenFileDialog / FolderBrowserDialog)。 Windows の標準の画面 (java.awt.FileDialog) を使う。  <pre> C#: using var dlg = new SaveFileDialog { Title = "CSV出力", Filter = "C | T:
+FlatButton [JButton] 平らなボタン (C# の Button { FlatStyle = Flat })。背景色・文字色・枠線の色を持つ。 マウスを乗せると少し明るく、押すと少し暗くなる (WinForms の Flat と同じ)。 | T:
+FlowPanel [WPanel] C# の FlowLayoutPanel。部品を順に並べる。各部品の外側の余白 (Margin、既定 3) を空ける。  <pre> C#: var flow = new FlowLayoutPanel { Dock = DockStyle.Left, AutoSize = true, WrapContents = false };     flow.Controls.AddRange(new C | T:
+FormBase [FormBase] C# の Form (ダイアログとして開く画面) にあたる。  <pre> C#: public sealed class XxxForm : Form { ... Text = "タイトル"; ClientSize = new Size(800, 600); Controls.Add(x); }     using var f = new XxxForm(...); if (f.ShowDial | T:タイトル
+GridCell [] 表のセル (C# の DataGridViewCell)。 値を変えるときは {@link #setValue(Object)} (表示の更新と CellValueChanged が起きる。C# と同じ)。 | T:
+GridColumn [] 表の列 (C# の DataGridViewColumn と、その種類)。  <pre> C#: new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "コード", Width = 80, ReadOnly = true } Java: GridColumn.text("Code", "コード", 80).readOnly(true | T: || check: Use
+GridRow [] 表の 1 行 (C# の DataGridViewRow)。  <pre> C#: var i = _grid.Rows.Add(a, b, c); _grid.Rows[i].Tag = id;     _grid.Rows[i].Cells["Status"].Style.ForeColor = Ui.Danger;     row.Cells["Amount"].Value Java: va | T:
+NumericUpDown [JSpinner] 数値の入力 (C# の NumericUpDown)。値は BigDecimal。  <pre> C#: _amount.Value = 1000m; var v = _amount.Value;   _amount.Maximum = 999_999_999m; _amount.DecimalPlaces = 0; Java: amount.setValue(new BigDecimal("10 | T:
+PageHeader [WPanel] 画面上部の見出し行 (Ui.pageHeader)。  C# 版は説明文を 1 行で描くため、狭い窓では右端が切れる。Java 版では幅に合わせて折り返し、 そのぶん見出しの高さを伸ばす (広い窓では C# と同じ 62 / 46)。 明示的に高さを指定した画面 (Win.height) ではその高さのまま。 | T:</html>
+TextArea [JScrollPane] 複数行の入力欄 (C# の TextBox { Multiline = true, ScrollBars = Vertical })。 スクロールバー付きの入れ物ごと親に加える。文字は {@link #getText()} / {@link #setText(String)}。 | T: \r\n \n
+TextBox [JTextField] 1 行の入力欄 (C# の TextBox)。PlaceholderText (未入力のときの薄い説明) と TextChanged を持つ。 複数行 (Multiline) は {@link TextArea} を使う。 | T:
+WPanel [JPanel] C# の Panel にあたる入れ物。{@link WinLayout} で Dock / Location どおりに並べる。  <pre> C#: var p = new Panel { Dock = DockStyle.Top, Height = 60, BackColor = Color.White, Padding = new Padding(12, 8, 12, 8) };     p. | T:
+Win [CompoundBorder] WinForms のレイアウト指定 (Dock / Location / Size / Padding / Margin / Anchor) を Swing の部品に付けるための小道具。  {@link WinLayout} を使うコンテナ ({@link WPanel} / {@link FormBase} の中身 / {@link kikan.app.forms.ViewBase}) に入れた | T:
+WinLayout [] WinForms と同じ並べ方をするレイアウト。  <ul>   <li>Dock の付いた部品は、<b>後から加えたもの (= 背面) から順に</b>端へ沿わせる (WinForms と同じ)。       よくある「Fill を先に Add、Top を後に Add」で、Top が上・Fill が残りになる。</li>   <li>Dock の無い部品は Location (親の左上からの座標 | T:
